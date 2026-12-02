@@ -13,6 +13,9 @@ const OVERPASS_SERVERS = [
   'https://overpass.kumi.systems/api/interpreter',
 ];
 
+// Overpass met les requêtes en file d'attente quand il est chargé : 25 s ne suffisaient plus.
+const OVERPASS_TIMEOUT_MS = 60000;
+
 const BBOX_PATTERN = /^-?\d+(\.\d+)?,-?\d+(\.\d+)?,-?\d+(\.\d+)?,-?\d+(\.\d+)?$/;
 
 const pendingGenerations = new Map();
@@ -46,7 +49,7 @@ async function fetchOverpassStreets(osmId, bboxLimits, cityKey) {
   let lastError = null;
   for (const server of OVERPASS_SERVERS) {
     const controller = new AbortController();
-    const timeoutId = setTimeout(() => controller.abort(), 25000);
+    const timeoutId = setTimeout(() => controller.abort(), OVERPASS_TIMEOUT_MS);
     try {
       const response = await fetch(server, {
         method: 'POST',
