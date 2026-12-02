@@ -136,6 +136,8 @@ test("HUD de jeu : positionné sous la barre de navigation", () => {
 test("PWA Auto-Update: SW install uses cache reload, index.html handles controllerchange and updateViaCache", () => {
   const swContent = fs.readFileSync(path.resolve("public/sw.js"), "utf8");
   const indexHtml = fs.readFileSync(path.resolve("public/index.html"), "utf8");
+  const pwaJs = fs.readFileSync(path.resolve("public/assets/js/pwa.js"), "utf8");
+  assert.match(indexHtml, /<script src="\/assets\/js\/pwa\.js/, "index.html must load pwa.js");
 
   // sw.js cache reload
   assert.match(
@@ -149,19 +151,19 @@ test("PWA Auto-Update: SW install uses cache reload, index.html handles controll
     "sw.js must listen for SKIP_WAITING message",
   );
 
-  // index.html controllerchange and updateViaCache
+  // pwa.js : controllerchange et updateViaCache
   assert.match(
-    indexHtml,
+    pwaJs,
     /controllerchange/,
     "index.html must listen to controllerchange to refresh active clients",
   );
   assert.match(
-    indexHtml,
+    pwaJs,
     /updateViaCache:\s*["']none["']/,
     "index.html must register sw.js with updateViaCache: 'none'",
   );
   assert.match(
-    indexHtml,
+    pwaJs,
     /visibilitychange/,
     "index.html must check for updates on visibilitychange when mobile PWA resumes",
   );

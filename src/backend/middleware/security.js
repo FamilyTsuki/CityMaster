@@ -7,8 +7,11 @@ export const configureHelmet = () => {
     contentSecurityPolicy: {
       directives: {
         defaultSrc: ["'self'"],
-        scriptSrc: ["'self'", "'unsafe-inline'", "'unsafe-eval'", "https://unpkg.com", "https://cdn.jsdelivr.net", "https://accounts.google.com"],
-        scriptSrcAttr: ["'unsafe-inline'"],
+        // Aucun script inline ni attribut on*= : une injection HTML ne peut pas
+        // exécuter de code. 'unsafe-eval' reste requis par Turf.js, qui génère
+        // des fonctions avec new Function dès son chargement.
+        scriptSrc: ["'self'", "'unsafe-eval'", "https://unpkg.com", "https://cdn.jsdelivr.net", "https://accounts.google.com"],
+        scriptSrcAttr: ["'none'"],
         styleSrc: ["'self'", "'unsafe-inline'", "https://unpkg.com", "https://cdn.jsdelivr.net", "https://fonts.googleapis.com", "https://accounts.google.com"],
         imgSrc: ["'self'", "data:", "blob:", "https://*.global.ssl.fastly.net", "https://*.cartocdn.com", "https://*.tile.openstreetmap.org", "https://*.openstreetmap.org", "https://server.arcgisonline.com", "https://*.arcgisonline.com", "https://unpkg.com", "https://*.googleusercontent.com"],
         fontSrc: ["'self'", "data:", "https://fonts.gstatic.com", "https://fonts.googleapis.com"],
@@ -44,6 +47,24 @@ export const globalRateLimiter = rateLimit({
   legacyHeaders: false,
   skip: (req) => req.originalUrl?.startsWith('/api/rooms'),
   message: { error: 'Rate limit exceeded. Please slow down your requests.' }
+});
+
+// Génération d'une commune : requêtes Overpass lourdes et fichier écrit sur disque.
+export const cityGenerationRateLimiter = rateLimit({
+  windowMs: 60 * 60 * 1000,
+  max: 30,
+  standardHeaders: true,
+  legacyHeaders: false,
+  message: { error: 'Too many city generations. Please try again later.' }
+});
+
+// Relais Overpass : secours du client quand le fichier de la ville manque.
+export const overpassRateLimiter = rateLimit({
+  windowMs: 15 * 60 * 1000,
+  max: 60,
+  standardHeaders: true,
+  legacyHeaders: false,
+  message: { error: 'Too many map requests. Please slow down.' }
 });
 
 export const roomRateLimiter = rateLimit({

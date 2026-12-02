@@ -120,13 +120,16 @@ test('i18n code: all t() key paths in src/*.js exist in dictionaries', () => {
 
 test('i18n anti-FOUC: index.html and navbar.css prevent flash of French text', () => {
   const indexHtml = fs.readFileSync(path.resolve('public/index.html'), 'utf8');
+  const bootJs = fs.readFileSync(path.resolve('public/assets/js/boot.js'), 'utf8');
   const navbarCss = fs.readFileSync(path.resolve('public/assets/styles/navbar.css'), 'utf8');
 
-  // Verify early detection in index.html head
-  assert.match(indexHtml, /localStorage\.getItem\(["']lang["']\)/, 'index.html must check localStorage lang in head');
-  assert.match(indexHtml, /classList\.add\(["']i18n-loading["']\)/, 'index.html must add i18n-loading class in head');
+  // Détection précoce : boot.js est chargé dans le <head>, avant le corps de la page.
+  const head = indexHtml.slice(0, indexHtml.indexOf('</head>'));
+  assert.match(head, /<script src="\/assets\/js\/boot\.js/, 'boot.js must be loaded in head');
+  assert.match(bootJs, /localStorage\.getItem\(["']lang["']\)/, 'boot.js must check localStorage lang');
+  assert.match(bootJs, /classList\.add\(["']i18n-loading["']\)/, 'boot.js must add i18n-loading class');
   assert.match(indexHtml, /id=["']loading-message["']/, 'index.html must contain #loading-message');
-  assert.match(indexHtml, /Loading CityMaster\.\.\./, 'index.html must pre-set English loading text when lang is en');
+  assert.match(bootJs, /Loading CityMaster\.\.\./, 'boot.js must pre-set English loading text when lang is en');
 
   // Verify navbar.css conceals navbar during i18n-loading
   assert.match(navbarCss, /html\.i18n-loading\s+#main-nav\s*\{[^}]*opacity:\s*0/s, 'navbar.css must hide #main-nav during i18n-loading');

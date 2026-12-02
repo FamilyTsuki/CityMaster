@@ -37,7 +37,14 @@ export function createApp() {
   app.use(configureHelmet());
   app.use(globalRateLimiter);
 
-  app.use(cors());
+  // Le site appelle l'API depuis sa propre origine : aucun en-tête CORS par
+  // défaut. CORS_ORIGINS (liste séparée par des virgules) ouvre l'API à
+  // d'autres origines si besoin.
+  const corsOrigins = (process.env.CORS_ORIGINS || '')
+    .split(',')
+    .map((origin) => origin.trim())
+    .filter(Boolean);
+  app.use(cors({ origin: corsOrigins.length > 0 ? corsOrigins : false }));
   app.use(express.json());
 
   app.use(compression());

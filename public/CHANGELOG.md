@@ -7,9 +7,17 @@ Le format est basé sur [Keep a Changelog](https://keepachangelog.com/fr/1.0.0/)
 
 ### Corrigé
 - Équipe : un administrateur ne peut plus changer le rôle d'un autre administrateur ni nommer un administrateur depuis le site. Ce rôle se donne sur le serveur avec `npm run make-admin`.
+- `ADMIN_USERS` / `ADMINS` ne sont plus lus : créer un compte (ou se connecter par Google) avec un pseudo listé donnait le rôle administrateur. Un avertissement s'affiche au démarrage si la variable est encore définie.
+- Bonus de temps : le serveur mesure lui-même le temps de réponse. La rue n'est révélée qu'à l'affichage de la manche (`POST /api/game/prompt`) ; le temps annoncé par le client ne peut pas être inférieur au temps mesuré, moins 2 s de marge. Le mode hors-ligne n'est pas concerné.
+
+### Modifié
+- CSP : plus de script inline ni d'attribut `on*=` (`'unsafe-inline'` retiré de `script-src`). Les scripts de `index.html` sont déplacés dans `assets/js/boot.js` et `assets/js/pwa.js`. `'unsafe-eval'` reste requis par Turf.js.
+- CORS fermé par défaut ; `CORS_ORIGINS` permet d'autoriser d'autres origines.
+- Limites de débit : 30 générations de commune par heure et 60 requêtes Overpass par 15 minutes, par adresse IP. Les communes déjà générées ne comptent pas.
 
 ### Tests
-- Refus de rétrograder un administrateur et de nommer un administrateur par l'API.
+- Refus de rétrograder un administrateur et de nommer un administrateur par l'API ; pseudo listé dans `ADMIN_USERS` sans droits.
+- Révélation de la consigne, temps mesuré par le serveur, bascule hors-ligne à la révélation, en-têtes CSP et CORS.
 
 ---
 

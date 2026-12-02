@@ -70,6 +70,8 @@ const STATIC_ASSETS = [
   "/assets/i18n/fr.json",
   "/assets/i18n/en.json",
   "/src/app.js",
+  "/assets/js/boot.js",
+  "/assets/js/pwa.js",
   "/src/Router.js",
   "/src/models/GameSession.js",
   "/src/utils/security.js",

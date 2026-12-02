@@ -99,7 +99,12 @@ test('Partie en cours : la connexion coupée, la manche est évaluée localement
       return jsonResponse({
         gameToken: 'v2.token',
         isFinished: false,
-        nextPrompt: { roundIndex: 0, totalRounds: 3, mode: 'target', streetName: 'Rue B', timeLimit: 60 },
+        nextPrompt: { roundIndex: 0, totalRounds: 3, mode: 'target', timeLimit: 60, pending: true },
+      });
+    }
+    if (url === '/api/game/prompt') {
+      return jsonResponse({
+        prompt: { roundIndex: 0, totalRounds: 3, mode: 'target', streetName: 'Rue B', timeLimit: 60 },
       });
     }
     if (url === '/assets/data/paris.json') {
@@ -134,6 +139,11 @@ test('Partie en cours : la connexion coupée, la manche est évaluée localement
   await callbacks.onStart('alice', city, 'target', 'hard');
   assert.deepEqual(errors, []);
   assert.equal(JSON.parse(store.citymaster_session).gameToken, 'v2.token');
+  assert.equal(
+    JSON.parse(store.citymaster_session).currentPrompt.streetName,
+    'Rue B',
+    'la rue est révélée par le serveur au moment de l’afficher',
+  );
 
   serverDown = true;
   callbacks.onClickMap(48.851, 2.3525);
@@ -145,6 +155,92 @@ test('Partie en cours : la connexion coupée, la manche est évaluée localement
   assert.equal(saved.nextPrompt.roundIndex, 1, 'numérotation des manches conservée');
   assert.equal(saved.nextPrompt.totalRounds, 3, 'nombre total de manches conservé');
   assert.notEqual(saved.nextPrompt.streetName, 'Rue B', 'la manche suivante porte sur une autre rue');
+
+  controller.abandonSession();
+  NetworkService.getInstance().reportReachable();
+});
+
+test('Manche suivante : serveur injoignable au moment de révéler la rue, la partie continue hors-ligne', async () => {
+  installDomStubs();
+  const store = { username: 'alice' };
+  global.localStorage = {
+    getItem: (key) => (key in store ? store[key] : null),
+    setItem: (key, value) => {
+      store[key] = String(value);
+    },
+    removeItem: (key) => {
+      delete store[key];
+    },
+  };
+
+  let serverDown = false;
+  global.fetch = async (url) => {
+    if (serverDown) throw new TypeError('Failed to fetch');
+    if (url === '/api/cities/generate') return jsonResponse({ ok: true });
+    if (url === '/api/game/start') {
+      return jsonResponse({
+        gameToken: 'v2.token',
+        isFinished: false,
+        nextPrompt: { roundIndex: 0, totalRounds: 3, mode: 'target', timeLimit: 60, pending: true },
+      });
+    }
+    if (url === '/api/game/prompt') {
+      return jsonResponse({
+        prompt: { roundIndex: 0, totalRounds: 3, mode: 'target', streetName: 'Rue B', timeLimit: 60 },
+      });
+    }
+    if (url === '/api/game/submit-round') {
+      return jsonResponse({
+        gameToken: 'v2.token2',
+        isFinished: false,
+        totalScore: 40,
+        feedback: { pointsEarned: 40, isCorrect: false, message: 'ok', geometry: STREETS[1].geometry },
+        nextPrompt: { roundIndex: 1, totalRounds: 3, mode: 'target', timeLimit: 60, pending: true },
+      });
+    }
+    if (url === '/assets/data/paris.json') {
+      return jsonResponse({ type: 'FeatureCollection', features: STREETS });
+    }
+    return jsonResponse({});
+  };
+
+  const callbacks = {};
+  const recorder = (overrides = {}) =>
+    new Proxy(overrides, {
+      get: (target, prop) => {
+        if (prop in target) return target[prop];
+        if (typeof prop === 'string' && prop.startsWith('on')) {
+          return (cb) => {
+            callbacks[prop] = cb;
+          };
+        }
+        return () => Promise.resolve();
+      },
+    });
+  const gameView = recorder({ isReportModalOpen: () => false });
+  const mapView = recorder({ getTempMarkerLatLng: () => ({ lat: 48.851, lng: 2.3525 }) });
+  const errors = [];
+  gameView.showError = (msg) => errors.push(msg);
+
+  const { GameController } = await import('../src/controllers/GameController.js');
+  const { NetworkService } = await import('../src/services/NetworkService.js');
+  const controller = new GameController(gameView, mapView, recorder(), { navigate: () => {} }, recorder());
+
+  const city = { key: 'paris', name: 'Paris', bbox: '48.84,2.34,48.86,2.36', center: [48.85, 2.35], osmId: 1 };
+  await callbacks.onStart('alice', city, 'target', 'hard');
+  callbacks.onClickMap(48.851, 2.3525);
+  await callbacks.onValidate();
+
+  serverDown = true;
+  await callbacks.onNextStreet();
+
+  assert.deepEqual(errors, [], 'aucune erreur affichée au joueur');
+  const saved = JSON.parse(store.citymaster_session);
+  assert.equal(saved.gameToken, 'offline_token', 'la partie continue hors-ligne');
+  assert.equal(saved.currentPrompt.roundIndex, 1, 'numérotation des manches conservée');
+  assert.equal(saved.currentPrompt.totalRounds, 3);
+  assert.ok(saved.currentPrompt.streetName, 'une rue est tirée sur place');
+  assert.equal(saved.currentPrompt.pending, undefined);
 
   controller.abandonSession();
   NetworkService.getInstance().reportReachable();

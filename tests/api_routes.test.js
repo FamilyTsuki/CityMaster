@@ -76,3 +76,25 @@ test('signalement : validation des champs et route inconnue', async () => {
   const unknown = await fetch(`${baseUrl}/api/nope`);
   assert.equal(unknown.status, 404);
 });
+
+test('sécurité : pas de CORS ouvert, CSP sans script inline, limites sur la génération et Overpass', async () => {
+  const server = createApp().listen(0);
+  await new Promise((resolve) => server.once('listening', resolve));
+  try {
+    const res = await fetch(`http://127.0.0.1:${server.address().port}/api/version`, {
+      headers: { Origin: 'https://evil.example' },
+    });
+    assert.equal(res.headers.get('access-control-allow-origin'), null);
+    const csp = res.headers.get('content-security-policy');
+    const scriptSrc = csp.split(';').find((d) => d.trim().startsWith('script-src '));
+    assert.ok(!scriptSrc.includes("'unsafe-inline'"));
+    assert.match(csp, /script-src-attr 'none'/);
+  } finally {
+    server.close();
+  }
+
+  assert.match(fs.readFileSync('src/backend/routes/cities.routes.js', 'utf8'), /limitNewCities, CityController\.generateCity/);
+  assert.match(fs.readFileSync('src/backend/routes/overpass.routes.js', 'utf8'), /overpassRateLimiter/);
+  const index = fs.readFileSync('public/index.html', 'utf8');
+  assert.doesNotMatch(index, /<script>/, 'aucun script inline dans index.html');
+});

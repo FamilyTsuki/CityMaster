@@ -61,16 +61,23 @@ test('requireAdmin reads admin rights from the account store, not from the token
 });
 
 test('requireAdmin never grants admin rights to guest sessions', async () => {
-  process.env.ADMIN_USERS = 'reserved_boss';
+  const guest = await runRequireAdmin({
+    id: null,
+    username: 'reserved_boss',
+    is_admin: true,
+    is_guest: true,
+  });
+  assert.equal(guest.passed, false);
+  assert.equal(guest.res.statusCode, 403);
+});
+
+test("un pseudo listé dans ADMIN_USERS ne donne plus le rôle administrateur", async () => {
+  process.env.ADMIN_USERS = 'squatted_boss';
   try {
-    const guest = await runRequireAdmin({
-      id: null,
-      username: 'reserved_boss',
-      is_admin: false,
-      is_guest: true,
-    });
-    assert.equal(guest.passed, false);
-    assert.equal(guest.res.statusCode, 403);
+    const squatter = await User.create('squatted_boss', 'hash');
+    assert.equal(squatter.role, 'player');
+    const res = await runRequireAdmin({ id: squatter.id, username: 'squatted_boss' });
+    assert.equal(res.passed, false);
   } finally {
     process.env.ADMIN_USERS = '';
   }

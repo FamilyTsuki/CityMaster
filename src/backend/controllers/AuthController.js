@@ -1,7 +1,7 @@
 import bcrypt from "bcrypt";
 import jwt from "jsonwebtoken";
 import { OAuth2Client } from "google-auth-library";
-import { User, getEnvAdmins } from "../models/User.js";
+import { User } from "../models/User.js";
 
 let googleClientInstance = null;
 
@@ -206,8 +206,7 @@ export class AuthController {
       }
 
       const existingUser = await User.findByUsername(trimmedUsername);
-      const isReservedAdminName = getEnvAdmins().includes(trimmedUsername.toLowerCase());
-      if (existingUser || isReservedAdminName) {
+      if (existingUser) {
         return res.status(409).json({
           error: "This username is already taken by a registered player",
         });

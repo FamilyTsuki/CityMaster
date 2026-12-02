@@ -128,3 +128,61 @@ test('submitRound: en compétition, la durée suit la difficulté de chaque rue'
   const res = await submit(encryptGameToken(session, secret()), null);
   assert.equal(res.body.nextPrompt.timeLimit, 45);
 });
+
+async function reveal(gameToken, username = 'player_one') {
+  const res = createMockRes();
+  await GameController.revealPrompt({ body: { gameToken }, user: { username } }, res);
+  return res;
+}
+
+async function submitWithTime(gameToken, guess, elapsedSeconds, username = 'player_one') {
+  const res = createMockRes();
+  await GameController.submitRound({ body: { gameToken, guess, elapsedSeconds }, user: { username } }, res);
+  return res;
+}
+
+test('la rue n’est donnée qu’à la révélation, propre au joueur et refusée après la manche', async () => {
+  const { body } = await startGame({ seriesCount: 2 });
+  assert.equal(body.nextPrompt.pending, true);
+  assert.equal(body.nextPrompt.streetName, undefined);
+  assert.equal(body.nextPrompt.geometry, undefined);
+
+  assert.equal((await reveal(body.gameToken, 'someone_else')).statusCode, 403);
+  const shown = await reveal(body.gameToken);
+  assert.equal(shown.statusCode, 200);
+  const session = decryptGameToken(body.gameToken, secret());
+  assert.equal(shown.body.prompt.streetName, session.streets[0].name);
+
+  const played = await submitWithTime(body.gameToken, null, 1);
+  assert.equal(played.body.nextPrompt.pending, true);
+  assert.equal(played.body.nextPrompt.streetName, undefined);
+  assert.equal((await reveal(body.gameToken)).statusCode, 409, 'manche déjà jouée');
+});
+
+test('le temps de réponse est mesuré par le serveur : annoncer 0 s ne donne pas le bonus', async (t) => {
+  const start = async () => {
+    const { body } = await startGame({ seriesCount: 1 });
+    const session = decryptGameToken(body.gameToken, secret());
+    return { token: body.gameToken, guess: firstPoint(session, 0) };
+  };
+
+  const fast = await start();
+  await reveal(fast.token);
+  const honest = await submitWithTime(fast.token, fast.guess, 1);
+  assert.ok(honest.body.feedback.timeBonus > 0, 'réponse rapide : bonus conservé');
+
+  const slow = await start();
+  const realNow = Date.now;
+  await reveal(slow.token);
+  t.mock.method(Date, 'now', () => realNow() + 80_000);
+  const cheat = await submitWithTime(slow.token, slow.guess, 0);
+  t.mock.restoreAll();
+  assert.ok(
+    (cheat.body.feedback.timeBonus || 0) < honest.body.feedback.timeBonus,
+    'le temps annoncé ne descend pas sous le temps mesuré',
+  );
+
+  const hidden = await start();
+  const unrevealed = await submitWithTime(hidden.token, hidden.guess, 0);
+  assert.equal(unrevealed.body.feedback.timeBonus || 0, 0, 'manche jamais révélée : pas de bonus');
+});

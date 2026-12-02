@@ -22,20 +22,14 @@ const PUBLIC_COLUMNS = 'id, username, profile_image_url, is_admin, role';
 export const ROLES = ['player', 'moderator', 'super_moderator', 'admin'];
 export const ZONE_ROLES = ['moderator', 'super_moderator'];
 
-export function getEnvAdmins() {
-  const envAdmins = process.env.ADMIN_USERS || process.env.ADMINS || '';
-  return envAdmins
-    .split(',')
-    .map((s) => s.trim().toLowerCase())
-    .filter(Boolean);
-}
-
+/**
+ * Le rôle administrateur vient uniquement du stockage des comptes
+ * (npm run make-admin). Un pseudo seul ne donne aucun droit : quiconque
+ * crée le compte, y compris par Google, en hériterait.
+ */
 export function isUserAdmin(user) {
   if (!user) return false;
-  if (user.role === 'admin') return true;
-  if (user.is_admin === true || user.is_admin === 'true') return true;
-  const username = (user.username || '').toLowerCase().trim();
-  return getEnvAdmins().includes(username);
+  return user.role === 'admin' || user.is_admin === true || user.is_admin === 'true';
 }
 
 /**

@@ -52,6 +52,7 @@ export class GameController {
   #lastClickedStreetName;
   #lastFeedback;
   #isOfflineGame;
+  #isRevealingPrompt = false;
   #offlineStreets;
   #offlineRoundIndex;
   #offlineScores;
@@ -349,7 +350,7 @@ export class GameController {
 
       this.#gameView.showScreen("game");
       this.#mapView.invalidateSize();
-      this.#loadNextQuestion();
+      await this.#loadNextQuestion();
       if (this.roomCode) {
         this.#router.navigate(`/room/${this.roomCode}/play`);
       } else {
@@ -604,8 +605,8 @@ export class GameController {
     }
   }
 
-  #loadNextQuestion() {
-    if (!this.#session) return;
+  async #loadNextQuestion() {
+    if (!this.#session || this.#isRevealingPrompt) return;
 
     if (this.#session.nextPrompt) {
       this.#session.currentPrompt = this.#session.nextPrompt;
@@ -615,6 +616,15 @@ export class GameController {
     if (this.#session.isFinished()) {
       this.#endGame();
       return;
+    }
+
+    if (this.#session.currentPrompt?.pending && !this.#isOfflineGame) {
+      this.#isRevealingPrompt = true;
+      try {
+        if (!(await this.#revealPrompt())) return;
+      } finally {
+        this.#isRevealingPrompt = false;
+      }
     }
 
     const prompt = this.#session.currentPrompt;
@@ -665,6 +675,47 @@ export class GameController {
     }
 
     this.#startRoundTimer();
+  }
+
+  /**
+   * Le serveur ne donne la rue d'une manche qu'au moment de l'afficher : il
+   * mesure ainsi lui-même le temps de réponse. Serveur injoignable : la partie
+   * continue hors-ligne.
+   * @returns {Promise<boolean>} true si la manche peut être affichée.
+   */
+  async #revealPrompt() {
+    const res = await ApiService.post("/game/prompt", {
+      gameToken: this.#session.gameToken,
+    });
+    if (!this.#session) return false;
+
+    if (res.offline && this.#switchToOfflineGame()) {
+      this.#session.gameToken = OFFLINE_GAME_TOKEN;
+      this.#session.currentPrompt = this.#buildOfflinePrompt(
+        0,
+        this.#session.currentMode,
+        this.#session.difficulty,
+      );
+      return true;
+    }
+
+    if (!res.ok || !res.data?.prompt) {
+      const code = res.data?.code;
+      if (!code && (res.status === 401 || res.status === 403)) {
+        this.#handleAuthError();
+        return false;
+      }
+      const error = new Error(I18nService.getInstance().formatError(res.data?.error));
+      error.code = code;
+      if (!this.#recoverFromInvalidSession(error)) {
+        this.#gameView.showError(error.message);
+      }
+      return false;
+    }
+
+    this.#session.currentPrompt = res.data.prompt;
+    this.#saveState();
+    return true;
   }
 
   #handleMapClick(lat, lng) {
@@ -760,7 +811,7 @@ export class GameController {
       if (result.isFinished) {
         this.#endGame();
       } else {
-        this.#loadNextQuestion();
+        await this.#loadNextQuestion();
       }
     } catch (err) {
       this.#currentStepState = "guessing";
@@ -925,8 +976,9 @@ export class GameController {
     const prompt = this.#session?.currentPrompt;
     if (this.roomCode || !prompt) return false;
 
-    const currentStreet = this.#findPromptStreet(prompt);
-    if (!currentStreet) return false;
+    // Manche pas encore révélée par le serveur : sa rue est tirée sur place.
+    const currentStreet = prompt.pending ? null : this.#findPromptStreet(prompt);
+    if (!prompt.pending && !currentStreet) return false;
 
     const roundIndex = typeof prompt.roundIndex === "number" ? prompt.roundIndex : 0;
     const totalRounds =
@@ -934,12 +986,13 @@ export class GameController {
     const remaining = Math.max(1, totalRounds - roundIndex);
     const center = this.#session.city?.center;
     const others = this.#getEligibleStreets(this.#session.difficulty, center, remaining)
-      .filter((f) => f.properties.name !== currentStreet.properties.name)
+      .filter((f) => !currentStreet || f.properties.name !== currentStreet.properties.name)
       .sort(() => 0.5 - Math.random())
-      .slice(0, remaining - 1);
+      .slice(0, currentStreet ? remaining - 1 : remaining);
+    if (!currentStreet && others.length === 0) return false;
 
     this.#isOfflineGame = true;
-    this.#offlineStreets = [currentStreet, ...others];
+    this.#offlineStreets = currentStreet ? [currentStreet, ...others] : others;
     this.#offlineRoundIndex = 0;
     this.#offlineScores = [];
     this.#offlineStreakCount = 0;
@@ -1140,7 +1193,7 @@ export class GameController {
 
   #nextStreet() {
     if (!this.#session) return;
-    this.#loadNextQuestion();
+    return this.#loadNextQuestion();
   }
 
   async #checkTextAnswer(answer, forced = false) {
