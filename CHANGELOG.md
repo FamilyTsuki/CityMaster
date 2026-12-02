@@ -3,6 +3,18 @@
 Toutes les modifications notables apportées au projet CityMaster sont documentées dans ce fichier.
 Le format est basé sur [Keep a Changelog](https://keepachangelog.com/fr/1.0.0/) et ce projet adhère à [Semantic Versioning](https://semver.org/lang/fr/).
 
+## [2.25.8] - 2026-12-02
+
+### Corrigé
+- La page ne se recharge plus juste après la première visite : l'installation du service worker déclenchait un rechargement complet.
+- Après un déploiement, le rechargement vers la nouvelle version n'a lieu qu'au démarrage (3 premières secondes) ou quand l'onglet passe en arrière-plan, jamais en pleine partie.
+
+### Amélioré
+- La barre de navigation apparaît en fondu au lieu de surgir après le chargement des traductions.
+- Préchargement de la police des titres pour éviter le changement de police visible au démarrage.
+
+---
+
 ## [2.25.7] - 2026-12-02
 
 ### Modifié

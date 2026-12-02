@@ -1,3 +1,7 @@
+#main-nav {
+  transition: opacity 0.25s ease;
+}
+
 html.i18n-loading #main-nav {
   opacity: 0 !important;
   visibility: hidden !important;

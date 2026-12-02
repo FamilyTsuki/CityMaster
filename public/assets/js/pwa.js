@@ -1,11 +1,24 @@
 const appVersion = new URL(document.currentScript.src).searchParams.get("v");
 if ("serviceWorker" in navigator) {
   let refreshing = false;
+  const hadController = Boolean(navigator.serviceWorker.controller);
+  const bootTime = Date.now();
 
-  navigator.serviceWorker.addEventListener("controllerchange", () => {
+  const reload = () => {
     if (refreshing) return;
     refreshing = true;
     window.location.reload();
+  };
+
+  navigator.serviceWorker.addEventListener("controllerchange", () => {
+    if (!hadController) return;
+    if (Date.now() - bootTime < 3000 || document.visibilityState === "hidden") {
+      reload();
+      return;
+    }
+    document.addEventListener("visibilitychange", () => {
+      if (document.visibilityState === "hidden") reload();
+    });
   });
 
   window.addEventListener("load", () => {
