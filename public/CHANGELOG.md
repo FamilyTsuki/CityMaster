@@ -3,6 +3,14 @@
 Toutes les modifications notables apportées au projet CityMaster sont documentées dans ce fichier.
 Le format est basé sur [Keep a Changelog](https://keepachangelog.com/fr/1.0.0/) et ce projet adhère à [Semantic Versioning](https://semver.org/lang/fr/).
 
+## [2.25.4] - 2026-12-02
+
+### Corrigé
+- Lien « Aller au contenu principal » : fond opaque, il était presque transparent en thème sombre et illisible par-dessus la page.
+- Ce lien déplace maintenant le focus sur le contenu principal. Avant, le routeur interprétait `#app` comme une route et rien ne se passait.
+
+---
+
 ## [2.25.3] - 2026-12-02
 
 ### Corrigé

@@ -22,6 +22,17 @@ export class Router {
         const link = e.target.closest('a');
         if (link) {
           const href = link.getAttribute('href');
+          // Ancre interne (ex. lien d'évitement « #app ») : déplacer le focus
+          // sans modifier le hash, sinon le routeur l'interprète comme une route.
+          if (href && href.startsWith('#') && !href.startsWith('#/')) {
+            const target = document.getElementById(href.slice(1));
+            if (target) {
+              e.preventDefault();
+              target.focus();
+              target.scrollIntoView({ block: 'start' });
+              return;
+            }
+          }
           if (href && (href.startsWith('/') || href.startsWith('#/'))) {
             e.preventDefault();
             const cleanPath = href.replace(/^#/, '');

@@ -35,10 +35,10 @@ html, body {
   position: absolute;
   top: -7.5rem;
   left: 1rem;
-  background-color: var(--paper-badge-bg);
-  color: var(--landing-ink);
+  background-color: var(--surface);
+  color: var(--text-main);
   padding: 0.5rem 1.125rem;
-  border: 1.5px solid var(--border-color);
+  border: 1.5px solid var(--primary);
   border-radius: var(--border-radius-sm);
   box-shadow: var(--shadow-md);
   font-family: inherit;
@@ -58,6 +58,11 @@ html, body {
   pointer-events: auto;
   outline: 3px solid var(--primary) !important;
   outline-offset: 2px !important;
+}
+
+/* Cible du lien d'évitement : focus programmatique sans contour sur toute la page */
+#app:focus {
+  outline: none !important;
 }
 
 img {
