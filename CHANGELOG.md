@@ -8,6 +8,9 @@ Le format est basé sur [Keep a Changelog](https://keepachangelog.com/fr/1.0.0/)
 ### Corrigé
 - Menu burger mobile : le bouton Admin Quartiers et les autres boutons masqués ne s'affichent plus pour les utilisateurs sans accès.
 - Connexion : le message « Mode hors-ligne » ne s'affiche plus juste avant la redirection. La requête `/profile` est attendue avant le rechargement de la page.
+- Thème clair : le bouton Installer reste lisible au survol (icône blanche sur fond clair, variable `--surface-hover` non définie).
+- Variables `--surface` et `--surface-hover` définies pour les deux thèmes. Elles étaient utilisées dans douze feuilles de style sans exister, les fonds concernés restaient transparents.
+- Profil : la carte « Score Total » ne réagit plus au survol, elle n'est pas cliquable.
 
 ---
 

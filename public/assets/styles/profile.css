@@ -182,7 +182,6 @@
   min-width: 7rem;
   flex: 1;
   box-shadow: var(--neu-flat) !important;
-  transition: transform 0.15s ease, box-shadow 0.15s ease, border-color 0.15s ease;
 }
 
 .stat-box > * {
@@ -192,11 +191,6 @@
 
 .stat-box::after {
   display: none !important;
-}
-
-.stat-box:hover {
-  box-shadow: var(--neu-raised) !important;
-  border-color: var(--border-color-focus) !important;
 }
 
 .stat-label {

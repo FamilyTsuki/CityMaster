@@ -7,6 +7,8 @@
   --bg-sidebar: #f2ede4;
   --bg-glass: rgba(255, 255, 255, 0.88);
   --glass-border: rgba(31, 27, 22, 0.1);
+  --surface: #ffffff;
+  --surface-hover: #f2ede4;
 
   --white: #ffffff;
   --on-primary: #ffffff;
@@ -138,6 +140,8 @@
   --bg-sidebar: #161b27;
   --bg-glass: rgba(26, 31, 44, 0.85);
   --glass-border: rgba(238, 240, 245, 0.08);
+  --surface: #1a1f2c;
+  --surface-hover: #232a3b;
 
   --white: #ffffff;
   --on-primary: #1a1208;

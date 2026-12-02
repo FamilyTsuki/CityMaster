@@ -204,16 +204,16 @@ html.i18n-loading #main-nav {
 
 #pwa-install-btn:hover,
 .pwa-install-btn-style:hover {
-  background: var(--surface-hover) !important;
-  color: var(--text-main) !important;
-  border-color: var(--border-color) !important;
+  background: var(--primary-light) !important;
+  color: var(--primary) !important;
+  border-color: var(--primary) !important;
   box-shadow: var(--shadow-sm);
 }
 
 #pwa-install-btn:hover svg,
 .pwa-install-btn-style:hover svg {
-  color: var(--white) !important;
-  stroke: var(--white) !important;
+  color: var(--primary) !important;
+  stroke: var(--primary) !important;
   transform: translateY(1px);
 }
 
@@ -654,7 +654,7 @@ html.i18n-loading #main-nav {
   .navbar-actions.open .nav-admin-link:hover,
   .navbar-actions.open .menu-theme-btn:hover,
   .navbar-actions.open .profile-link:hover {
-    background: var(--surface-hover) !important;
+    background: var(--primary-light) !important;
     color: var(--primary) !important;
     border-color: var(--primary) !important;
     box-shadow: var(--shadow-sm) !important;
