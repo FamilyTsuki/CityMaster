@@ -3,6 +3,13 @@
 Toutes les modifications notables apportées au projet CityMaster sont documentées dans ce fichier.
 Le format est basé sur [Keep a Changelog](https://keepachangelog.com/fr/1.0.0/) et ce projet adhère à [Semantic Versioning](https://semver.org/lang/fr/).
 
+## [2.25.7] - 2026-12-02
+
+### Modifié
+- `start.sh` installe les dépendances avec `npm ci --omit=dev` : `package-lock.json` n'est plus réécrit sur le serveur, ce qui bloquait le `git pull` suivant. Repli sur `npm install --no-package-lock` si `npm ci` échoue.
+
+---
+
 ## [2.25.6] - 2026-12-02
 
 ### Modifié

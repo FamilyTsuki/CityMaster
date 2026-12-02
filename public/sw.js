@@ -1,4 +1,4 @@
-const CACHE_NAME = 'citymaster-v112';
+const CACHE_NAME = 'citymaster-v113';
 const TILE_CACHE = 'citymaster-tiles-v1';
 const DATA_CACHE = 'citymaster-data-v1';
 const MAX_TILES = 4000;
