@@ -2,7 +2,8 @@ import { ApiService } from '../services/ApiService.js';
 import { I18nService } from '../services/I18nService.js';
 import { canReviewProposals, isAdminSession } from '../utils/roles.js';
 
-const ROLE_KEYS = ['player', 'moderator', 'super_moderator', 'admin'];
+/** Rôles attribuables depuis la page Équipe (administrateur : npm run make-admin). */
+const ROLE_KEYS = ['player', 'moderator', 'super_moderator'];
 const DIFFICULTY_KEYS = { easy: 'admin.diff_easy', medium: 'admin.diff_medium', hard: 'admin.diff_hard' };
 const PREVIEW_TILES = 'https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}';
 
@@ -394,16 +395,21 @@ export class ModerationPanels {
     const who = el('div', 'admin-application-who');
     who.append(el('strong', '', member.username));
 
-    const roleSelect = el('select', 'input admin-input-small');
-    roleSelect.setAttribute('aria-label', t('admin.staff_role_label', 'Rôle'));
-    ROLE_KEYS.forEach((role) => {
-      const option = el('option', '', roleLabel(role));
-      option.value = role;
-      option.selected = role === member.role;
-      roleSelect.appendChild(option);
-    });
-    roleSelect.addEventListener('change', () => this.#setRole(member.username, roleSelect.value));
-    who.appendChild(roleSelect);
+    // Le rôle administrateur se gère sur le serveur : il reste en lecture seule ici.
+    if (member.role === 'admin') {
+      who.appendChild(el('span', 'admin-application-status', roleLabel('admin')));
+    } else {
+      const roleSelect = el('select', 'input admin-input-small');
+      roleSelect.setAttribute('aria-label', t('admin.staff_role_label', 'Rôle'));
+      ROLE_KEYS.forEach((role) => {
+        const option = el('option', '', roleLabel(role));
+        option.value = role;
+        option.selected = role === member.role;
+        roleSelect.appendChild(option);
+      });
+      roleSelect.addEventListener('change', () => this.#setRole(member.username, roleSelect.value));
+      who.appendChild(roleSelect);
+    }
 
     const cities = el('div', 'admin-staff-cities');
     if (member.role === 'moderator' || member.role === 'super_moderator') {

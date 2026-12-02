@@ -210,3 +210,19 @@ test("le rôle choisi à l'accord fait un super-modérateur, sans rétrograder u
   });
   assert.equal((await User.findByUsername('roles_other_admin')).role, 'admin');
 });
+
+test("un administrateur ne nomme pas d'administrateur et ne change pas le rôle d'un autre", async () => {
+  await User.create('roles_rival_admin', 'hash');
+  await User.setAdminStatus('roles_rival_admin', true);
+  const demote = await call('PATCH', '/api/moderation/staff/roles_rival_admin/role', adminHeaders, { role: 'player' });
+  assert.equal(demote.status, 403);
+  assert.equal((await User.findByUsername('roles_rival_admin')).role, 'admin');
+
+  await User.create('roles_accomplice', 'hash');
+  const promote = await call('PATCH', '/api/moderation/staff/roles_accomplice/role', adminHeaders, { role: 'admin' });
+  assert.equal(promote.status, 403);
+  assert.equal((await User.findByUsername('roles_accomplice')).role, 'player');
+
+  const moderator = await call('PATCH', '/api/moderation/staff/roles_accomplice/role', adminHeaders, { role: 'moderator' });
+  assert.equal(moderator.status, 200);
+});

@@ -3,6 +3,16 @@
 Toutes les modifications notables apportées au projet CityMaster sont documentées dans ce fichier.
 Le format est basé sur [Keep a Changelog](https://keepachangelog.com/fr/1.0.0/) et ce projet adhère à [Semantic Versioning](https://semver.org/lang/fr/).
 
+## [2.25.3] - 2026-12-02
+
+### Corrigé
+- Équipe : un administrateur ne peut plus changer le rôle d'un autre administrateur ni nommer un administrateur depuis le site. Ce rôle se donne sur le serveur avec `npm run make-admin`.
+
+### Tests
+- Refus de rétrograder un administrateur et de nommer un administrateur par l'API.
+
+---
+
 ## [2.25.2] - 2026-12-02
 
 ### Modifié

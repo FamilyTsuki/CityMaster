@@ -4,7 +4,7 @@ import {
   ModeratorApplication,
 } from '../models/ModeratorApplication.js';
 import { City } from '../models/City.js';
-import { User, ROLES } from '../models/User.js';
+import { User, ROLES, getUserRole } from '../models/User.js';
 import { StaffService } from '../services/StaffService.js';
 import { isValidCityKey } from '../config/paths.js';
 import { sameUsername, parsePositiveId } from '../utils/identifiers.js';
@@ -132,16 +132,29 @@ export class ModerationController {
     }
   }
 
+  /**
+   * Change le rôle d'un membre. Le rôle administrateur ne se donne ni ne se
+   * retire depuis l'API : un administrateur compromis ne peut ni nommer un
+   * complice ni écarter les autres. Il se gère sur le serveur (npm run make-admin).
+   */
   static async setRole(req, res) {
     try {
       const { role } = req.body || {};
       if (!ROLES.includes(role)) {
         return res.status(400).json({ error: 'Invalid role' });
       }
-      if (sameUsername(req.params.username, req.user.username) && role !== 'admin') {
+      if (role === 'admin') {
+        return res.status(403).json({ error: 'The administrator role can only be granted on the server' });
+      }
+      if (sameUsername(req.params.username, req.user.username)) {
         return res.status(400).json({ error: 'An administrator cannot remove their own role' });
       }
-      const user = await StaffService.setRole(req.params.username, role, req.user.username);
+      const target = await User.findByUsername(req.params.username);
+      if (!target) return res.status(404).json({ error: 'User not found' });
+      if (getUserRole(target) === 'admin') {
+        return res.status(403).json({ error: 'The role of an administrator cannot be changed' });
+      }
+      const user = await StaffService.setRole(target.username, role, req.user.username);
       if (!user) return res.status(404).json({ error: 'User not found' });
       return res.json({ user: await staffEntry(user) });
     } catch (err) {
