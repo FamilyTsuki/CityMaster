@@ -88,7 +88,10 @@
     "hero_title": "Find every street in <span class=\"title-highlight\">your city</span>",
     "hero_subtitle": "A street name appears, you point to it on the map. Play solo or in a room with friends, on any commune in France.",
     "play_now": "Play now",
-    "team_rooms": "Play with friends"
+    "team_rooms": "Play with friends",
+    "preview_prompt": "Where is: Rue des Tanneurs?",
+    "preview_feedback": "Not bad! You are 48 m from the street.",
+    "preview_next": "Next street"
   },
   "auth": {
     "login_title": "Sign In",

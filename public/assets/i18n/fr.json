@@ -88,7 +88,10 @@
     "hero_title": "Retrouvez chaque rue de <span class=\"title-highlight\">votre ville</span>",
     "hero_subtitle": "Un nom de rue s'affiche, vous la pointez sur la carte. Seul ou en salon avec vos amis, sur n'importe quelle commune de France.",
     "play_now": "Jouer maintenant",
-    "team_rooms": "Jouer entre amis"
+    "team_rooms": "Jouer entre amis",
+    "preview_prompt": "Où se trouve : Rue des Tanneurs ?",
+    "preview_feedback": "Pas mal ! Vous êtes à 48 m de la rue.",
+    "preview_next": "Rue suivante"
   },
   "auth": {
     "login_title": "Connexion",
