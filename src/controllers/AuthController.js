@@ -82,7 +82,11 @@ export class AuthController {
     this.isAuthenticated();
   }
 
-  #persistAuthSession(data) {
+  /**
+   * La redirection qui suit recharge la page : la requête /profile doit être
+   * terminée avant, sinon elle est interrompue et signalée comme hors-ligne.
+   */
+  async #persistAuthSession(data) {
     localStorage.removeItem("is_guest");
     ApiService.setToken(data.token);
     localStorage.setItem("username", data.username);
@@ -93,7 +97,7 @@ export class AuthController {
     }
     setModeratorCities([]);
     setSessionRole(data.role);
-    this.#refreshEditorAccess();
+    await this.#refreshEditorAccess();
     const avatar = data.profileImageUrl || data.profile_image_url;
     if (avatar) {
       localStorage.setItem("citymaster_profile_image", avatar);
@@ -124,7 +128,7 @@ export class AuthController {
       const data = res.data;
 
       if (this.#isLoginMode) {
-        this.#persistAuthSession(data);
+        await this.#persistAuthSession(data);
         this.#authView.clearInputs();
         window.location.href = "/";
       } else {
@@ -159,7 +163,7 @@ export class AuthController {
         throw new Error(res.data?.error || "Erreur Google Auth");
       }
 
-      this.#persistAuthSession(res.data);
+      await this.#persistAuthSession(res.data);
       this.#authView.clearInputs();
       window.location.href = "/";
     } catch (err) {

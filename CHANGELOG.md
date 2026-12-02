@@ -7,6 +7,7 @@ Le format est basé sur [Keep a Changelog](https://keepachangelog.com/fr/1.0.0/)
 
 ### Corrigé
 - Menu burger mobile : le bouton Admin Quartiers et les autres boutons masqués ne s'affichent plus pour les utilisateurs sans accès.
+- Connexion : le message « Mode hors-ligne » ne s'affiche plus juste avant la redirection. La requête `/profile` est attendue avant le rechargement de la page.
 
 ---
 
