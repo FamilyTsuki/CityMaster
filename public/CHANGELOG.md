@@ -3,6 +3,13 @@
 Toutes les modifications notables apportées au projet CityMaster sont documentées dans ce fichier.
 Le format est basé sur [Keep a Changelog](https://keepachangelog.com/fr/1.0.0/) et ce projet adhère à [Semantic Versioning](https://semver.org/lang/fr/).
 
+## [2.25.2] - 2026-12-02
+
+### Corrigé
+- Menu burger mobile : le bouton Admin Quartiers et les autres boutons masqués ne s'affichent plus pour les utilisateurs sans accès.
+
+---
+
 ## [2.25.1] - 2026-11-19
 
 ### Amélioré

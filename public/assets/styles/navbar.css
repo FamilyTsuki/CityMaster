@@ -551,10 +551,10 @@ html.i18n-loading #main-nav {
     cursor: pointer;
   }
 
-  .navbar-actions.open #nav-login-btn,
-  .navbar-actions.open .pwa-install-btn-style,
-  .navbar-actions.open .nav-admin-link,
-  .navbar-actions.open .profile-link {
+  .navbar-actions.open #nav-login-btn:not(.hidden),
+  .navbar-actions.open .pwa-install-btn-style:not(.hidden),
+  .navbar-actions.open .nav-admin-link:not(.hidden),
+  .navbar-actions.open .profile-link:not(.hidden) {
     display: flex !important;
   }
 
