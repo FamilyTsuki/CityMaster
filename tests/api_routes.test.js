@@ -1,6 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'fs';
+import http from 'http';
 import jwt from 'jsonwebtoken';
 import { createApp } from '../src/backend/app.js';
 
@@ -96,4 +97,25 @@ test('sécurité : pas de CORS ouvert, CSP sans script inline, limites sur la g�
   assert.match(fs.readFileSync('src/backend/routes/overpass.routes.js', 'utf8'), /overpassRateLimiter/);
   const index = fs.readFileSync('public/index.html', 'utf8');
   assert.doesNotMatch(index, /<script>/, 'aucun script inline dans index.html');
+});
+
+test('Leaflet et les polices sont servis par le serveur, sans CDN tiers dans la CSP', async () => {
+  const leaflet = await fetch(`${baseUrl}/vendor/leaflet/leaflet.js`);
+  assert.equal(leaflet.status, 200);
+  const font = await fetch(
+    `${baseUrl}/vendor/fonts/plus-jakarta-sans/plus-jakarta-sans-latin-400-normal.woff2`,
+  );
+  assert.equal(font.status, 200);
+  const traversal = await new Promise((resolve, reject) => {
+    http
+      .get({ port: server.address().port, path: '/vendor/leaflet/../package.json' }, (r) => {
+        r.resume();
+        resolve(r.statusCode);
+      })
+      .on('error', reject);
+  });
+  assert.equal(traversal, 404);
+
+  const csp = leaflet.headers.get('content-security-policy');
+  assert.doesNotMatch(csp, /unpkg\.com|jsdelivr\.net|fonts\.googleapis\.com|fonts\.gstatic\.com/);
 });

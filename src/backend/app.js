@@ -82,6 +82,23 @@ export function createApp() {
       maxAge: '7d',
     });
   });
+  const vendorStatic = (dir) => [
+    express.static(path.join(ROOT_DIR, 'node_modules', dir), { maxAge: '7d' }),
+    (req, res) => res.sendStatus(404),
+  ];
+  app.use('/vendor/leaflet', vendorStatic('leaflet/dist'));
+  app.use(
+    '/vendor/fonts/bricolage-grotesque',
+    vendorStatic('@fontsource-variable/bricolage-grotesque/files'),
+  );
+  app.use(
+    '/vendor/fonts/jetbrains-mono',
+    vendorStatic('@fontsource/jetbrains-mono/files'),
+  );
+  app.use(
+    '/vendor/fonts/plus-jakarta-sans',
+    vendorStatic('@fontsource/plus-jakarta-sans/files'),
+  );
   app.use(
     '/uploads',
     express.static(UPLOADS_DIR, {

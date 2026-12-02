@@ -1,4 +1,4 @@
-const CACHE_NAME = 'citymaster-v111';
+const CACHE_NAME = 'citymaster-v112';
 const TILE_CACHE = 'citymaster-tiles-v1';
 const DATA_CACHE = 'citymaster-data-v1';
 const MAX_TILES = 4000;
@@ -6,8 +6,9 @@ const TILE_TRIM_EVERY = 50;
 const KEPT_CACHES = [CACHE_NAME, TILE_CACHE, DATA_CACHE];
 
 const STATIC_ASSETS = [
-  "https://unpkg.com/leaflet@1.9.4/dist/leaflet.css",
-  "https://unpkg.com/leaflet@1.9.4/dist/leaflet.js",
+  "/vendor/leaflet/leaflet.css",
+  "/vendor/leaflet/leaflet.js",
+  "/assets/styles/fonts.css",
   "/vendor/turf.min.js",
   "/",
   "/index.html",
@@ -179,12 +180,6 @@ self.addEventListener("fetch", (event) => {
     return;
   }
 
-  const isAllowedCdn =
-    url.hostname === "unpkg.com" ||
-    url.hostname.endsWith(".unpkg.com") ||
-    url.hostname === "cdn.jsdelivr.net" ||
-    url.hostname.endsWith(".jsdelivr.net");
-
   const isCityDataFile =
     url.pathname.startsWith("/assets/data/") &&
     !url.pathname.startsWith("/assets/data/custom_");
@@ -194,12 +189,11 @@ self.addEventListener("fetch", (event) => {
     self.location.hostname === "localhost" ||
     self.location.hostname === "127.0.0.1";
   const isAppShell =
-    isAllowedCdn ||
-    (url.origin === self.location.origin &&
-      /^\/(src|screens|vendor|assets\/(styles|js|i18n))\//.test(url.pathname));
+    url.origin === self.location.origin &&
+    /^\/(src|screens|vendor|assets\/(styles|js|i18n))\//.test(url.pathname);
 
   if (isAppShell && !isLocalDev) {
-    event.respondWith(staleWhileRevalidate(event, isAllowedCdn));
+    event.respondWith(staleWhileRevalidate(event));
     return;
   }
 
@@ -210,8 +204,7 @@ self.addEventListener("fetch", (event) => {
           !isCityDataFile &&
           networkResponse &&
           networkResponse.status === 200 &&
-          (networkResponse.type === "basic" ||
-            (networkResponse.type === "cors" && isAllowedCdn));
+          networkResponse.type === "basic";
 
         if (isCacheable) {
           const responseToCache = networkResponse.clone();
@@ -235,7 +228,7 @@ self.addEventListener("fetch", (event) => {
   );
 });
 
-async function staleWhileRevalidate(event, isCdn) {
+async function staleWhileRevalidate(event) {
   const cache = await caches.open(CACHE_NAME);
   const cached = await cache.match(event.request, { ignoreSearch: true });
 
@@ -244,10 +237,10 @@ async function staleWhileRevalidate(event, isCdn) {
       const ok =
         response &&
         response.status === 200 &&
-        (response.type === "basic" || (isCdn && response.type === "cors"));
+        response.type === "basic";
       if (ok) {
         const key = new URL(event.request.url);
-        if (!isCdn) key.search = "";
+        key.search = "";
         cache.put(key.href, response.clone());
       }
       return response;

@@ -3,6 +3,21 @@
 Toutes les modifications notables apportées au projet CityMaster sont documentées dans ce fichier.
 Le format est basé sur [Keep a Changelog](https://keepachangelog.com/fr/1.0.0/) et ce projet adhère à [Semantic Versioning](https://semver.org/lang/fr/).
 
+## [2.25.6] - 2026-12-02
+
+### Modifié
+- Leaflet et les polices (Bricolage Grotesque, JetBrains Mono, Plus Jakarta Sans) sont servis par le serveur depuis `node_modules`, sous `/vendor/`. La page ne charge plus rien depuis unpkg ni Google Fonts.
+- Turf passe de 6.5.0 à 7.5.1. Écart de distance mesuré sur Paris et Bordeaux : 1,5 cm au plus.
+
+### Corrigé
+- CSP : retrait de unpkg.com, cdn.jsdelivr.net, Google Fonts et de `'unsafe-eval'`. Tout script publié sur npm pouvait être chargé via ces CDN.
+- Dépendances de développement : correction des failles signalées dans `cross-spawn` et `minimatch` (override porté à `^11.0.10`).
+
+### Tests
+- Vérification des routes `/vendor/` (fichiers servis, traversée refusée) et de l'absence de CDN tiers dans la CSP.
+
+---
+
 ## [2.25.5] - 2026-12-02
 
 ### Amélioré
