@@ -307,6 +307,11 @@
   font-size: 13px;
 }
 
+select.admin-input-small {
+  padding-right: 2.25rem;
+  background-position: right 0.5rem center;
+}
+
 .admin-difficulty-select {
   width: auto;
 }
@@ -1276,11 +1281,7 @@
   color: var(--text-muted);
 }
 
-/* Candidatures de modération (tableau de bord admin) */
-.admin-applications-card {
-  grid-column: 1 / -1;
-}
-
+/* Candidatures de modération et équipe (vues dédiées) */
 .admin-applications-list {
   margin: 0;
   padding: 0;
@@ -1377,6 +1378,11 @@
 .proposal-reject-form .input,
 .admin-staff-form .input,
 .admin-staff-city-form .input {
+  flex: 1 1 12rem;
+  min-width: 0;
+}
+
+.admin-staff-city-form .moderation-city-field {
   flex: 1 1 12rem;
   min-width: 0;
 }

@@ -20,6 +20,8 @@ const ADMIN_VIEWS = [
   "admin-reports-view",
   "admin-proposals-view",
   "admin-history-view",
+  "admin-applications-view",
+  "admin-staff-view",
 ];
 
 const t = (key, fallback, params = {}) => I18nService.getInstance().t(key, params, fallback);
@@ -212,6 +214,10 @@ export class AdminController {
     }
     document.querySelectorAll("#admin-screen .admin-panel-back").forEach((btn) => {
       btn.addEventListener("click", () => this.showDashboard());
+    });
+    document.getElementById("admin-go-applications-btn")?.addEventListener("click", () => {
+      this.#showView("admin-applications-view");
+      this.#loadApplications();
     });
 
     const statusFilterSelect = document.getElementById(

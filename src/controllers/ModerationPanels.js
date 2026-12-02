@@ -90,6 +90,7 @@ export class ModerationPanels {
     const on = (id, event, handler) => document.getElementById(id)?.addEventListener(event, handler);
     on('admin-go-proposals-btn', 'click', () => this.showProposals());
     on('admin-go-history-btn', 'click', () => this.showHistory());
+    on('admin-go-staff-btn', 'click', () => this.showStaff());
     on('admin-proposals-status-filter', 'change', () => this.loadProposals());
     on('admin-refresh-proposals-btn', 'click', () => this.loadProposals());
     on('admin-history-filters', 'submit', (e) => {
@@ -106,10 +107,9 @@ export class ModerationPanels {
     this.#adminView.showToast(message, type);
   }
 
-  /** Badges et listes du tableau de bord. */
+  /** Badges du tableau de bord. */
   refreshDashboard() {
     this.#loadProposalsBadge();
-    if (isAdminSession()) this.loadStaff();
   }
 
   async #loadProposalsBadge() {
@@ -375,6 +375,11 @@ export class ModerationPanels {
 
   // ---- Équipe ---------------------------------------------------------------
 
+  showStaff() {
+    this.#showView('admin-staff-view');
+    this.loadStaff();
+  }
+
   async loadStaff() {
     const list = document.getElementById('admin-staff-list');
     if (!list) return;
@@ -412,21 +417,83 @@ export class ModerationPanels {
         cities.appendChild(chip);
       });
       const form = el('form', 'admin-staff-city-form');
-      const input = el('input', 'input admin-input-small');
-      input.placeholder = t('admin.staff_city_placeholder', 'Clé de commune (ex. paris)');
-      input.setAttribute('aria-label', input.placeholder);
-      input.required = true;
+      const picker = this.#cityPicker();
       const add = el('button', 'btn btn-small btn-secondary', t('admin.staff_add_city', 'Ajouter la commune'));
       add.type = 'submit';
-      form.append(input, add);
+      form.append(picker.field, add);
       form.addEventListener('submit', (e) => {
         e.preventDefault();
-        this.#grantCity(member.username, input.value.trim().toLowerCase());
+        const cityKey = picker.selectedKey() || picker.input.value.trim().toLowerCase();
+        if (cityKey) this.#grantCity(member.username, cityKey);
       });
       cities.appendChild(form);
     }
     li.append(who, cities);
     return li;
+  }
+
+  /**
+   * Champ de commune avec suggestions, comme sur la page de candidature.
+   * Sans choix dans la liste, le texte saisi sert de clé.
+   */
+  #cityPicker() {
+    const field = el('div', 'moderation-city-field');
+    const input = el('input', 'input admin-input-small');
+    input.type = 'text';
+    input.autocomplete = 'off';
+    input.required = true;
+    input.placeholder = t('admin.staff_city_placeholder', 'Rechercher une commune');
+    input.setAttribute('aria-label', input.placeholder);
+    input.setAttribute('aria-autocomplete', 'list');
+    const results = el('ul', 'moderation-city-results hidden');
+    results.setAttribute('role', 'listbox');
+    field.append(input, results);
+
+    let selected = null;
+    let timer = null;
+    const close = () => results.classList.add('hidden');
+
+    const search = async (query) => {
+      const res = await ApiService.get(`/cities?q=${encodeURIComponent(query)}`);
+      if (input.value.trim() !== query) return;
+      const cities = res.ok && Array.isArray(res.data) ? res.data.slice(0, 8) : [];
+      results.replaceChildren();
+      cities.forEach((city) => {
+        const li = el('li', '', city.name);
+        li.setAttribute('role', 'option');
+        li.tabIndex = 0;
+        const choose = () => {
+          selected = city.key;
+          input.value = city.name;
+          close();
+        };
+        li.addEventListener('click', choose);
+        li.addEventListener('keydown', (e) => {
+          if (e.key === 'Enter') {
+            e.preventDefault();
+            choose();
+          }
+        });
+        results.appendChild(li);
+      });
+      results.classList.toggle('hidden', cities.length === 0);
+    };
+
+    input.addEventListener('input', () => {
+      selected = null;
+      clearTimeout(timer);
+      const query = input.value.trim();
+      if (!query) {
+        close();
+        return;
+      }
+      timer = setTimeout(() => search(query), 300);
+    });
+    field.addEventListener('focusout', (e) => {
+      if (!field.contains(e.relatedTarget)) close();
+    });
+
+    return { field, input, selectedKey: () => selected };
   }
 
   async #staffRequest(request) {

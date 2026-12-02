@@ -177,14 +177,16 @@
         </div>
       </div>
 
-      <div class="glass-card admin-card admin-only admin-applications-card">
+      <div class="glass-card admin-card admin-only">
         <div class="admin-card-header">
           <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="admin-card-icon" aria-hidden="true"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"></path><circle cx="9" cy="7" r="4"></circle><polyline points="16 11 18 13 22 9"></polyline></svg>
           <h2 class="admin-card-title" data-i18n="admin.applications_title">Modérateurs</h2>
           <span id="admin-pending-applications-badge" class="admin-pending-badge badge-zero">0</span>
         </div>
         <p class="admin-card-desc" data-i18n="admin.applications_desc">Candidatures en attente et modérateurs actifs, par commune.</p>
-        <ul id="admin-applications-list" class="admin-applications-list"></ul>
+        <button id="admin-go-applications-btn" class="btn admin-btn-full" data-i18n="admin.view_applications">
+          Voir les candidatures
+        </button>
       </div>
 
       <div class="glass-card admin-card">
@@ -210,23 +212,47 @@
         </button>
       </div>
 
-      <div class="glass-card admin-card admin-only admin-applications-card">
+      <div class="glass-card admin-card admin-only">
         <div class="admin-card-header">
           <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="admin-card-icon" aria-hidden="true"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path><circle cx="9" cy="7" r="4"></circle><path d="M23 21v-2a4 4 0 0 0-3-3.87"></path><path d="M16 3.13a4 4 0 0 1 0 7.75"></path></svg>
           <h2 class="admin-card-title" data-i18n="admin.staff_title">Équipe</h2>
         </div>
         <p class="admin-card-desc" data-i18n="admin.staff_desc">Rôle et communes de chaque membre de l'équipe.</p>
-        <form id="admin-staff-form" class="admin-staff-form">
-          <input id="admin-staff-username" class="input admin-input-small" required maxlength="255" placeholder="Pseudo" data-i18n-placeholder="admin.staff_username_placeholder" aria-label="Pseudo" data-i18n-aria-label="admin.staff_username_placeholder" />
-          <select id="admin-staff-role" class="input admin-input-small" aria-label="Rôle" data-i18n-aria-label="admin.staff_role_label">
-            <option value="moderator" data-i18n="admin.role_moderator">Modérateur</option>
-            <option value="super_moderator" data-i18n="admin.role_super_moderator">Super-modérateur</option>
-            <option value="admin" data-i18n="admin.role_admin">Administrateur</option>
-          </select>
-          <button type="submit" class="btn" data-i18n="admin.staff_add">Ajouter</button>
-        </form>
-        <ul id="admin-staff-list" class="admin-applications-list"></ul>
+        <button id="admin-go-staff-btn" class="btn admin-btn-full" data-i18n="admin.manage_staff">
+          Gérer l'équipe
+        </button>
       </div>
+    </div>
+  </div>
+
+  <div id="admin-applications-view" class="hidden">
+    <div class="admin-reports-container glass-card">
+      <div class="admin-sidebar-header">
+        <button id="admin-applications-back-btn" class="btn-back-round admin-panel-back" title="Retour" data-i18n-title="common.back" aria-label="Retour" data-i18n-aria-label="common.back"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="action-icon"><line x1="19" y1="12" x2="5" y2="12"></line><polyline points="12 19 5 12 12 5"></polyline></svg></button>
+        <h1 class="admin-sidebar-title"><span data-i18n="admin.applications_title">Modérateurs</span></h1>
+      </div>
+      <p class="admin-card-desc" data-i18n="admin.applications_desc">Candidatures en attente et modérateurs actifs, par commune.</p>
+      <ul id="admin-applications-list" class="admin-applications-list"></ul>
+    </div>
+  </div>
+
+  <div id="admin-staff-view" class="hidden">
+    <div class="admin-reports-container glass-card">
+      <div class="admin-sidebar-header">
+        <button id="admin-staff-back-btn" class="btn-back-round admin-panel-back" title="Retour" data-i18n-title="common.back" aria-label="Retour" data-i18n-aria-label="common.back"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="action-icon"><line x1="19" y1="12" x2="5" y2="12"></line><polyline points="12 19 5 12 12 5"></polyline></svg></button>
+        <h1 class="admin-sidebar-title"><span data-i18n="admin.staff_title">Équipe</span></h1>
+      </div>
+      <p class="admin-card-desc" data-i18n="admin.staff_desc">Rôle et communes de chaque membre de l'équipe.</p>
+      <form id="admin-staff-form" class="admin-staff-form">
+        <input id="admin-staff-username" class="input admin-input-small" required maxlength="255" placeholder="Pseudo" data-i18n-placeholder="admin.staff_username_placeholder" aria-label="Pseudo" data-i18n-aria-label="admin.staff_username_placeholder" />
+        <select id="admin-staff-role" class="input admin-input-small" aria-label="Rôle" data-i18n-aria-label="admin.staff_role_label">
+          <option value="moderator" data-i18n="admin.role_moderator">Modérateur</option>
+          <option value="super_moderator" data-i18n="admin.role_super_moderator">Super-modérateur</option>
+          <option value="admin" data-i18n="admin.role_admin">Administrateur</option>
+        </select>
+        <button type="submit" class="btn" data-i18n="admin.staff_add">Ajouter</button>
+      </form>
+      <ul id="admin-staff-list" class="admin-applications-list"></ul>
     </div>
   </div>
 

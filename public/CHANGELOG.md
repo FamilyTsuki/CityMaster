@@ -6,10 +6,13 @@ Le format est basé sur [Keep a Changelog](https://keepachangelog.com/fr/1.0.0/)
 ## [2.25.2] - 2026-12-02
 
 ### Modifié
+- Administration : les candidatures de modération et la gestion de l'équipe ont chacune leur page, ouverte depuis le tableau de bord comme les propositions et l'historique.
 - Accueil : l'aperçu reprend l'écran de jeu en réduit (bandeau des manches, rue en vert, clic en rouge, bouton « Rue suivante »).
 - Accueil : plan de l'aperçu redessiné. Une rue qui en rejoint une autre s'arrête sur son axe sans déborder, et seuls les ponts traversent la rivière.
 
 ### Corrigé
+- Équipe : le champ « Ajouter la commune » propose les communes pendant la saisie, comme la page de candidature.
+- Administration : la flèche des listes déroulantes (« En attente », rôles, tri) ne recouvre plus le texte.
 - Menu burger mobile : le bouton Admin Quartiers et les autres boutons masqués ne s'affichent plus pour les utilisateurs sans accès.
 - Connexion : le message « Mode hors-ligne » ne s'affiche plus juste avant la redirection. La requête `/profile` est attendue avant le rechargement de la page.
 - Thème clair : le bouton Installer reste lisible au survol (icône blanche sur fond clair, variable `--surface-hover` non définie).
