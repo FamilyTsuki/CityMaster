@@ -210,6 +210,12 @@ input:checked + .slider:before {
   border-radius: 50%;
 }
 
+/* L'input est masqué : le focus clavier s'affiche sur le curseur. */
+.switch input:focus-visible + .slider {
+  outline: 2px solid var(--primary);
+  outline-offset: 2px;
+}
+
 @media (max-width: 640px) {
   input[type="text"],
   input[type="password"],
