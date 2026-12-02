@@ -26,7 +26,6 @@ test('evaluateRound: barème de distance (parfait, proche, raté)', () => {
 });
 
 test("evaluateRound: une distance incalculable n'accorde aucun point", () => {
-  // Régression : le serveur traitait une distance `null` comme un clic parfait (100 pts).
   const result = evaluateRound({ ...base, elapsedSeconds: 10, distanceMeters: null });
   assert.equal(result.pointsEarned, 0);
   assert.equal(result.code, 'passed');

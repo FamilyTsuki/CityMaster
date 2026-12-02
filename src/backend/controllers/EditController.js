@@ -16,10 +16,6 @@ function optionalCityKey(value) {
   return isValidCityKey(value) ? value : undefined;
 }
 
-/**
- * Exécute une action et traduit les EditError en réponses HTTP. Un conflit
- * renvoie aussi ses détails (code: 'CONFLICT').
- */
 async function handle(res, label, action) {
   try {
     return await action();

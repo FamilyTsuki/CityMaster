@@ -3,12 +3,6 @@ import { User, ZONE_ROLES } from '../models/User.js';
 import { StaffService } from '../services/StaffService.js';
 import { isDatabasePending } from '../config/database.js';
 
-/**
- * Extrait le jeton JWT de l'en-tête Authorization.
- * Le paramètre ?token= n'est accepté que pour les flux SSE (GET .../stream),
- * car EventSource ne permet pas d'envoyer d'en-tête ; partout ailleurs il
- * finirait dans les journaux et l'historique du navigateur.
- */
 function extractToken(req) {
   const authHeader = req.headers['authorization'];
   const headerToken = authHeader && authHeader.split(' ')[1];
@@ -39,9 +33,6 @@ export const authenticateToken = (req, res, next) => {
   });
 };
 
-/**
- * Authentification facultative : renseigne req.user si un jeton valide est fourni.
- */
 export const optionalAuth = (req, res, next) => {
   const token = extractToken(req);
   if (!token || !process.env.JWT_SECRET) return next();
@@ -51,11 +42,6 @@ export const optionalAuth = (req, res, next) => {
   });
 };
 
-/**
- * Refuse temporairement (503) les routes qui lisent ou écrivent des comptes ou
- * des données d'administration tant que PostgreSQL est attendu mais pas encore
- * joignable (voir isDatabasePending).
- */
 export const requireAccountStorage = (req, res, next) => {
   if (isDatabasePending()) {
     res.set('Retry-After', '10');
@@ -66,30 +52,12 @@ export const requireAccountStorage = (req, res, next) => {
   next();
 };
 
-/**
- * Communes visées par la requête : chemin (:cityKey ou :key), paramètres et corps.
- * @returns {unknown[]}
- */
 function requestedCityKeys(req) {
   return [req.params?.cityKey, req.params?.key, req.query?.cityKey, req.body?.cityKey].filter(
     (value) => value !== undefined && value !== null && value !== '',
   );
 }
 
-/**
- * Réserve une route à certains rôles ; les administrateurs passent toujours.
- * Les droits sont relus dans le stockage des comptes (et non dans le jeton) :
- * un rôle retiré prend effet immédiatement. Les invités n'ont aucun rôle.
- *
- * Avec `zone: true`, la requête doit citer au moins une commune, et chaque
- * commune citée doit être dans la zone du compte (un administrateur n'a pas
- * de limite). Sans `zone`, le contrôleur filtre lui-même avec req.access.cities.
- *
- * Renseigne req.access = { role, cities, isAdmin }.
- *
- * @param {string[]} roles Rôles admis en plus de admin.
- * @param {{ zone?: boolean }} [options]
- */
 export const requireRole = (roles, { zone = false } = {}) => (req, res, next) => {
   const denied = () => res.status(403).json({ error: 'Access denied' });
   authenticateToken(req, res, () => requireAccountStorage(req, res, async () => {
@@ -116,14 +84,10 @@ export const requireRole = (roles, { zone = false } = {}) => (req, res, next) =>
   }));
 };
 
-/** Réservé aux administrateurs. */
 export const requireAdmin = requireRole([]);
 
-/** Correction de la carte d'une commune : administrateurs, modérateurs et super-modérateurs de la commune. */
 export const requireCityEditor = requireRole(ZONE_ROLES, { zone: true });
 
-/** Validation d'une commune : administrateurs et super-modérateurs de la commune. */
 export const requireCityValidator = requireRole(['super_moderator'], { zone: true });
 
-/** Signalements : administrateurs, modérateurs et super-modérateurs (filtrés par zone dans le contrôleur). */
 export const requireReportReviewer = requireRole(ZONE_ROLES);

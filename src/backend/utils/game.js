@@ -8,13 +8,6 @@ function deriveTokenKey(secret) {
   return crypto.createHash('sha256').update(`citymaster-game-token:${secret}`).digest();
 }
 
-/**
- * Chiffre l'état d'une partie dans un jeton opaque renvoyé au client.
- * AES-256-GCM authentifie le contenu : toute modification du jeton est détectée.
- * @param {object} session
- * @param {string} secret
- * @returns {string}
- */
 export function encryptGameToken(session, secret) {
   const iv = crypto.randomBytes(12);
   const cipher = crypto.createCipheriv(TOKEN_ALGORITHM, deriveTokenKey(secret), iv);
@@ -25,13 +18,6 @@ export function encryptGameToken(session, secret) {
     .join('.');
 }
 
-/**
- * Déchiffre un jeton produit par encryptGameToken.
- * @param {unknown} token
- * @param {string} secret
- * @returns {object} L'état de la partie.
- * @throws {Error} Si le jeton est absent, mal formé, modifié ou signé avec un autre secret.
- */
 export function decryptGameToken(token, secret) {
   if (typeof token !== 'string') throw new Error('Game token must be a string');
   const [version, iv, tag, encrypted] = token.split('.');

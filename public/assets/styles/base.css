@@ -60,7 +60,6 @@ html, body {
   outline-offset: 2px !important;
 }
 
-/* Cible du lien d'évitement : focus programmatique sans contour sur toute la page */
 #app:focus {
   outline: none !important;
 }

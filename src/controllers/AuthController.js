@@ -70,10 +70,6 @@ export class AuthController {
     this.#authView.setMode(isLogin);
   }
 
-  /**
-   * Recharge les communes confiées au joueur, pour afficher l'accès à
-   * l'éditeur dès la connexion.
-   */
   async #refreshEditorAccess() {
     const res = await ApiService.get("/profile");
     if (!res.ok || !res.data) return;
@@ -82,10 +78,6 @@ export class AuthController {
     this.isAuthenticated();
   }
 
-  /**
-   * La redirection qui suit recharge la page : la requête /profile doit être
-   * terminée avant, sinon elle est interrompue et signalée comme hors-ligne.
-   */
   async #persistAuthSession(data) {
     localStorage.removeItem("is_guest");
     ApiService.setToken(data.token);
@@ -187,10 +179,6 @@ export class AuthController {
     return false;
   }
 
-  /**
-   * Abonne une fonction à la déconnexion (par exemple pour abandonner la partie en cours).
-   * @param {() => void} callback
-   */
   onLogout(callback) {
     if (typeof callback === "function") {
       this.#logoutListeners.push(callback);
@@ -205,7 +193,6 @@ export class AuthController {
     setSessionRole(null);
     localStorage.removeItem("is_guest");
     localStorage.removeItem("citymaster_profile_image");
-    // La partie sauvegardée appartient au compte qui se déconnecte.
     localStorage.removeItem("citymaster_session");
     this.#logoutListeners.forEach((listener) => listener());
     this.isAuthenticated();

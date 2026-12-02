@@ -2,12 +2,6 @@ import fs from "fs/promises";
 import { BASE_CITIES_FILE, CUSTOM_CITIES_FILE, cityDataFile } from "../config/paths.js";
 import { readJsonFile, updateJsonFile } from "../utils/jsonStore.js";
 
-/**
- * Liste des villes jouables : config/cities.json (versionné) complété par
- * custom_cities.json (villes découvertes via la recherche Nominatim ou
- * modifiées par un administrateur, qui priment sur la liste de base).
- */
-
 const slugify = (text) =>
   text
     .toLowerCase()
@@ -219,10 +213,6 @@ export class City {
     return combinedResults;
   }
 
-  /**
-   * Inverse le statut « vérifiée » d'une ville.
-   * @returns {Promise<object|null>} La ville modifiée, ou null si elle n'existe pas.
-   */
   static async toggleVerification(key) {
     let city = await this.getByKey(key);
     if (!city) {

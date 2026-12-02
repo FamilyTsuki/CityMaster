@@ -63,11 +63,6 @@
 }
 
 
-/* ==========================================================================
-   Leaflet Theme & Neumorphic Controls (Light & Dark)
-   ========================================================================== */
-
-/* Layer Control Box & List */
 .leaflet-control-layers,
 .leaflet-control-layers-expanded {
   background: var(--bg-card-solid) !important;
@@ -140,7 +135,6 @@
   opacity: 0.8;
 }
 
-/* Zoom Controls */
 .leaflet-bar {
   border: 1px solid var(--border-color) !important;
   border-radius: var(--border-radius-sm) !important;
@@ -168,7 +162,6 @@
   box-shadow: var(--neu-pressed) !important;
 }
 
-/* Tooltips */
 .leaflet-tooltip {
   background-color: var(--bg-card-solid) !important;
   color: var(--text-main) !important;
@@ -186,7 +179,6 @@
   border-left-color: var(--border-color) !important;
 }
 
-/* Popups */
 .leaflet-popup-content-wrapper {
   background-color: var(--bg-card-solid) !important;
   color: var(--text-main) !important;
@@ -216,7 +208,6 @@
   color: var(--danger) !important;
 }
 
-/* Attribution Control */
 .leaflet-control-attribution {
   background-color: var(--bg-card) !important;
   backdrop-filter: blur(8px);
@@ -234,10 +225,6 @@
 [data-theme="dark"] .leaflet-container {
   background: var(--bg-main) !important;
 }
-
-/* ==========================================================================
-   Application Install Modal (Cross-platform PWA guide)
-   ========================================================================== */
 
 #install-modal.modal-overlay.hidden {
   display: none !important;

@@ -729,7 +729,6 @@ export class AdminView {
     }
   }
 
-  /** Mémorise le tracé avant une modification, pour Ctrl + Z. */
   #saveRouteState() {
     this.#routeHistory.push(
       this.#activeRouteSegments.map((seg) => seg.map((pt) => [...pt])),
@@ -737,10 +736,6 @@ export class AdminView {
     if (this.#routeHistory.length > 100) this.#routeHistory.shift();
   }
 
-  /**
-   * Coupe le tronçon au niveau de la liaison la plus proche du clic : les deux
-   * points restent, seul le trait qui les relie disparaît.
-   */
   #cutRouteAt(latlng) {
     const clicked = this.#map.latLngToLayerPoint(latlng);
     let best = null;
@@ -808,7 +803,6 @@ export class AdminView {
         fill: false,
         interactive: false,
       }).addTo(this.#map);
-      // Trait invisible plus large que le tracé : plus facile à toucher au doigt.
       this.#activeLineHitLayer = L.polyline(validSegments, {
         color: "#f43f5e",
         weight: 22,
@@ -1248,11 +1242,6 @@ export class AdminView {
     }
   }
 
-  /**
-   * @param {((id) => void)|null} onDelete null : bouton masqué (non-administrateur).
-   * @param {(report) => (() => void)|null} getFixHandler Action « Corriger »
-   *   du signalement, ou null si la commune n'est pas modifiable.
-   */
   renderReportsList(reports, onResolve, onDismiss, onDelete, onCopy, getFixHandler = () => null) {
     const grid = document.getElementById("admin-reports-grid");
     const emptyMsg = document.getElementById("admin-reports-empty");

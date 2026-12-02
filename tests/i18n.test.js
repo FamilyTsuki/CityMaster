@@ -123,7 +123,6 @@ test('i18n anti-FOUC: index.html and navbar.css prevent flash of French text', (
   const bootJs = fs.readFileSync(path.resolve('public/assets/js/boot.js'), 'utf8');
   const navbarCss = fs.readFileSync(path.resolve('public/assets/styles/navbar.css'), 'utf8');
 
-  // Détection précoce : boot.js est chargé dans le <head>, avant le corps de la page.
   const head = indexHtml.slice(0, indexHtml.indexOf('</head>'));
   assert.match(head, /<script src="\/assets\/js\/boot\.js/, 'boot.js must be loaded in head');
   assert.match(bootJs, /localStorage\.getItem\(["']lang["']\)/, 'boot.js must check localStorage lang');
@@ -131,7 +130,6 @@ test('i18n anti-FOUC: index.html and navbar.css prevent flash of French text', (
   assert.match(indexHtml, /id=["']loading-message["']/, 'index.html must contain #loading-message');
   assert.match(bootJs, /Loading CityMaster\.\.\./, 'boot.js must pre-set English loading text when lang is en');
 
-  // Verify navbar.css conceals navbar during i18n-loading
   assert.match(navbarCss, /html\.i18n-loading\s+#main-nav\s*\{[^}]*opacity:\s*0/s, 'navbar.css must hide #main-nav during i18n-loading');
   assert.match(navbarCss, /html\.i18n-loading\s+#main-nav\s*\{[^}]*visibility:\s*hidden/s, 'navbar.css must set visibility hidden on #main-nav during i18n-loading');
 });
@@ -140,7 +138,6 @@ test('I18nService.translateDOM(root): translates element trees with data-i18n at
   const { I18nService } = await import('../src/services/I18nService.js');
   const i18n = I18nService.getInstance();
 
-  // Manually mock dictionary in private property if needed or rely on fallback
   const mockElements = [
     {
       attrs: { 'data-i18n': 'nav.home' },
@@ -166,7 +163,6 @@ test('I18nService.translateDOM(root): translates element trees with data-i18n at
     querySelectorAll() { return mockElements; }
   };
 
-  // Calling translateDOM with mock root should not throw
   assert.doesNotThrow(() => {
     i18n.translateDOM(mockRoot);
   });

@@ -9,11 +9,6 @@ const STATUS_KEYS = {
   revoked: ["moderation.status_revoked", "Droits retirés"],
 };
 
-/**
- * Page « Modérer une commune » : dépôt d'une candidature et suivi de ses
- * candidatures. Les éléments sont lus au premier affichage, une fois les
- * gabarits d'écran insérés dans la page.
- */
 export class ModerationController {
   #router = null;
   #bound = false;

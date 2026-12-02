@@ -1,5 +1,3 @@
-// Service worker et installation de l'application (PWA).
-// Version de l'application, reprise de l'URL de ce script (?v=X.Y.Z).
 const appVersion = new URL(document.currentScript.src).searchParams.get("v");
 if ("serviceWorker" in navigator) {
   let refreshing = false;
@@ -67,7 +65,6 @@ const installCloseBtn = document.getElementById(
 );
 const installShowAllBtn = document.getElementById("install-show-all-btn");
 
-// Déjà lancée comme application installée : les boutons d'installation sont masqués.
 const isStandalone =
   window.matchMedia("(display-mode: standalone)").matches ||
   window.navigator.standalone === true;

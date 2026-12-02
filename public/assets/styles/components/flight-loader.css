@@ -1,7 +1,3 @@
-/* ==========================================================================
-   CityMaster - Flight Loader (Design Minimaliste, Trajectoire en Courbe)
-   ========================================================================== */
-
 .flight-loader-stage {
   position: absolute;
   inset: 0;
@@ -28,10 +24,6 @@
   }
 }
 
-/* ==========================================================================
-   The Sky Container & Curved Flight Track (Minimaliste)
-   ========================================================================== */
-
 .flight-sky {
   position: absolute;
   inset: 0;
@@ -50,7 +42,6 @@
   border: none;
 }
 
-/* Globe terrestre géant illustré non coupé (Dôme supérieur suivant la courbure) */
 .peek-earth-container {
   pointer-events: none;
 }
@@ -64,7 +55,6 @@
   filter: drop-shadow(0 -4px 22px rgba(0, 0, 0, 0.6));
 }
 
-/* Grille céleste concentrique de Peek */
 .peek-sky-grid {
   pointer-events: none;
 }
@@ -73,7 +63,6 @@
   opacity: 0.22;
 }
 
-/* Étoiles célestes réparties dans la voûte céleste */
 .peek-sky-stars {
   pointer-events: none;
 }
@@ -87,7 +76,6 @@
   filter: drop-shadow(0 0 4px rgba(255, 245, 215, 0.25));
 }
 
-/* Curved Flight Path SVG */
 .flight-curve-svg {
   position: absolute;
   inset: 0;
@@ -97,7 +85,6 @@
   z-index: 3;
 }
 
-/* Texte courbé 'Loading...Loading...Loading...Loading..' façon Peek (surélevé) */
 .peek-loading-curve-text {
   fill: #ffffff;
   font-family: "Plus Jakarta Sans", system-ui, -apple-system, sans-serif;
@@ -109,14 +96,12 @@
   user-select: none;
 }
 
-/* Trajectoire restante (ligne grise/brune Peek) */
 .flight-curve-track.peek-track-bg {
   stroke: #6e6353;
   stroke-width: 3px;
   stroke-linecap: round;
 }
 
-/* Trajectoire active rouge traçant le vol Peek */
 .flight-curve-progress-line {
   stroke: #e63946;
   stroke-width: 3.5px;
@@ -124,7 +109,6 @@
   transition: stroke-dashoffset 0.15s linear;
 }
 
-/* Progress Fill Track au sol */
 .flight-progress-track {
   position: absolute;
   bottom: 0;
@@ -145,10 +129,6 @@
   border-radius: 0 2px 2px 0;
   transition: width 0.15s linear;
 }
-
-/* ==========================================================================
-   Monuments flottant AU-DESSUS du vol (Invisibles par défaut, apparition épurée)
-   ========================================================================== */
 
 .flight-monuments {
   position: absolute;
@@ -200,10 +180,6 @@
   filter: brightness(0) invert(0.9) drop-shadow(0 4px 8px rgba(0, 0, 0, 0.5));
 }
 
-/* ==========================================================================
-   Destination Cloud (Apparition réaliste et fluide par condensation vaporeuse)
-   ========================================================================== */
-
 .destination-cloud {
   position: absolute;
   left: 79.4%;
@@ -253,7 +229,6 @@
   filter: drop-shadow(0 4px 16px rgba(0, 0, 0, 0.45));
 }
 
-/* Point d'interrogation mystère émergeant au-dessus du nuage 0.5s après l'entrée de l'avion */
 .mystery-question-mark {
   position: absolute;
   top: -26px;
@@ -284,7 +259,6 @@
   line-height: 1;
 }
 
-/* Trio de points d'interrogation '???' emblématique de Peek */
 .peek-question-trio {
   display: inline-flex;
   align-items: flex-end;
@@ -320,10 +294,6 @@
   transform: rotate(18deg) translateY(4px);
 }
 
-/* ==========================================================================
-   The Airplane Carrier & SVGs
-   ========================================================================== */
-
 .airplane-carrier {
   position: absolute;
   top: 55px;
@@ -353,7 +323,6 @@
   filter: drop-shadow(0 4px 8px rgba(0, 0, 0, 0.15));
 }
 
-/* Propeller Spinning */
 .plane-propeller {
   transform-origin: 77px 20px;
   animation: propSpin 0.12s linear infinite;
@@ -368,7 +337,6 @@
   }
 }
 
-/* Normal Flight - Tangage et flottement doux appliqués sur le SVG pour préserver la rotation de la trajectoire */
 .airplane-carrier.flying .plane-svg {
   animation: planeBob 2s infinite ease-in-out;
 }
@@ -383,7 +351,6 @@
   }
 }
 
-/* Disparition progressive et élégante de l'avion dans le nuage à partir de ~80% */
 .airplane-carrier.in-cloud {
   opacity: 0 !important;
   filter: blur(2px);
@@ -398,10 +365,6 @@
 .airplane-carrier.in-cloud .plane-propeller {
   animation-play-state: paused;
 }
-
-/* ==========================================================================
-   Footer Info & Progress Text (Ligne d'état unifiée)
-   ========================================================================== */
 
 .flight-footer-info {
   position: absolute;

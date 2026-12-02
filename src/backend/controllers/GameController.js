@@ -17,17 +17,6 @@ import {
   normalizeSeriesCount,
 } from '../../services/ScoringService.js';
 
-/**
- * Une partie est entièrement décrite par un jeton chiffré (voir utils/game.js)
- * que le client renvoie à chaque manche : le serveur ne stocke pas les parties.
- *
- * Pour qu'un même jeton ne puisse pas être rejoué (connaître la réponse puis
- * renvoyer le même jeton, ou double envoi après une coupure réseau), le
- * résultat de la dernière manche traitée de chaque partie est gardé en mémoire :
- * - même jeton renvoyé  -> même réponse, sans recalcul ni nouveau score ;
- * - jeton plus ancien   -> refusé (409).
- * Ce cache est perdu au redémarrage du serveur.
- */
 const ROUND_CACHE_TTL_MS = 2 * 60 * 60 * 1000;
 const ROUND_CACHE_MAX_ENTRIES = 2000;
 const processedRounds = new Map();
@@ -52,13 +41,7 @@ function getProcessedRound(gameId) {
   return entry;
 }
 
-/**
- * Heure à laquelle chaque manche a été révélée (POST /game/prompt), pour
- * mesurer le temps de réponse côté serveur. La première révélation compte :
- * redemander la consigne ne relance pas le chronomètre.
- */
 const shownPrompts = new Map();
-// Trajet de la consigne et de la réponse, affichage : marge laissée au joueur.
 const NETWORK_GRACE_SECONDS = 2;
 
 function rememberShownPrompt(gameId, round) {
@@ -77,11 +60,6 @@ function getShownAt(gameId, round) {
   return entry.shownAt;
 }
 
-/**
- * Temps de réponse retenu pour le score. Le client ne peut pas annoncer
- * moins que ce que le serveur a mesuré (moins la marge réseau) ; une manche
- * jamais révélée par le serveur ne donne pas de bonus de temps.
- */
 function measuredElapsed(clientElapsed, shownAt, timeLimit) {
   if (!shownAt) return timeLimit;
   const client = Number(clientElapsed);
@@ -94,11 +72,6 @@ function parseTestNumber(value) {
   return Number.isInteger(value) && value > 0 && value <= MAX_TEST_NUMBER ? value : null;
 }
 
-/**
- * Consigne de la manche en cours. Sans `reveal`, seulement ses paramètres
- * (`pending: true`) : la rue n'est donnée que par POST /game/prompt, qui
- * démarre le chronomètre du serveur.
- */
 function buildPrompt(session, { reveal = false } = {}) {
   const street = session.streets[session.currentRound];
   const prompt = {
@@ -117,9 +90,6 @@ function buildPrompt(session, { reveal = false } = {}) {
   return prompt;
 }
 
-/**
- * Paramètres imposés par le salon associé à un numéro de test, s'il existe.
- */
 async function findRoomSettings(testNumber) {
   if (!testNumber || !isDatabaseEnabled()) return null;
   const result = await pool.query(
@@ -129,10 +99,6 @@ async function findRoomSettings(testNumber) {
   return result.rows[0] || null;
 }
 
-/**
- * Partie décrite par le jeton envoyé, après contrôle de son propriétaire.
- * Répond lui-même (400/403) et renvoie null si le jeton est refusé.
- */
 function readGameSession(req, res, secret) {
   const { gameToken } = req.body || {};
   if (!gameToken) {
@@ -234,10 +200,6 @@ export class GameController {
     }
   }
 
-  /**
-   * Révèle la rue de la manche en cours et démarre le chronomètre du serveur.
-   * Appelée par le client au moment d'afficher la manche.
-   */
   static async revealPrompt(req, res) {
     try {
       const secret = getSecret(res);

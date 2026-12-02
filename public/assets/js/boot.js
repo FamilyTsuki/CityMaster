@@ -1,7 +1,4 @@
-// Thème et langue appliqués avant l'affichage, pour éviter un flash.
-// Fichier externe : la CSP n'autorise pas les scripts inline.
 (function () {
-  // Version de l'application, reprise de l'URL de ce script (?v=X.Y.Z).
   const version = new URL(document.currentScript.src).searchParams.get("v");
 
   const savedTheme = localStorage.getItem("theme");

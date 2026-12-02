@@ -121,8 +121,6 @@
 
 
 
-/* Démarrage : le loader n'apparaît que si l'initialisation dure,
-   pour éviter un flash quand l'application est prête rapidement. */
 html.i18n-loading #loading-screen .loader-container {
   animation: loader-delayed-in 0.25s ease 0.4s both;
 }

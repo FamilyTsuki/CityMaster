@@ -1,9 +1,4 @@
 export class ConfettiService {
-  /**
-   * Calcule la configuration des confettis selon le score et le mode de jeu.
-   * Si le score est nul ou inférieur au seuil minimal, le nombre de particules est 0 (aucun confetti).
-   * Plus le score est élevé, plus la fête est grandiose (nombre de confettis, vélocité, durée et étincelles).
-   */
   static getConfettiConfig(score = 0, mode = 'target') {
     const numericScore = Math.max(0, Number(score) || 0);
     const minThreshold = mode === 'sprint' ? 300 : 500;
@@ -100,11 +95,6 @@ export class ConfettiService {
     };
   }
 
-  /**
-   * Lance l'animation de confettis proportionnée au score.
-   * @param {number|Object} [scoreOrOptions] - Score numérique ou options ({ score, mode })
-   * @param {Object} [maybeOptions] - Options additionnelles ({ mode })
-   */
   static launch(scoreOrOptions = null, maybeOptions = {}) {
     let score = null;
     let options = {};

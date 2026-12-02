@@ -1,18 +1,7 @@
 import pool, { isDatabaseEnabled } from '../config/database.js';
 import { readJsonFile, updateJsonFile } from './jsonStore.js';
 
-/**
- * Stockage d'enregistrements numérotés (propositions, historique) :
- * table PostgreSQL en mode base, fichier JSON (tableau) en mode local.
- *
- * Les colonnes listées dans `jsonColumns` sont de type JSONB côté base.
- * Les filtres sont des égalités exactes : { colonne: valeur } ou
- * { colonne: [valeurs] } (l'une des valeurs).
- */
 export class RecordStore {
-  /**
-   * @param {{ table: string, file: string, jsonColumns?: string[] }} options
-   */
   constructor({ table, file, jsonColumns = [] }) {
     this.table = table;
     this.file = file;
@@ -80,10 +69,6 @@ export class RecordStore {
     return record || null;
   }
 
-  /**
-   * @param {object} filters
-   * @returns {Promise<object[]>} Du plus récent au plus ancien.
-   */
   async find(filters = {}) {
     if (isDatabaseEnabled()) {
       const params = [];
@@ -100,11 +85,6 @@ export class RecordStore {
       .sort((a, b) => new Date(b.created_at) - new Date(a.created_at) || b.id - a.id);
   }
 
-  /**
-   * Met à jour un enregistrement seulement s'il vérifie encore `expected`
-   * (ex. { status: 'pending' }) : deux relecteurs ne traitent pas la même proposition.
-   * @returns {Promise<object|null>} null si absent ou si `expected` n'est plus vrai.
-   */
   async updateIf(id, expected, changes) {
     if (isDatabaseEnabled()) {
       const columns = Object.keys(changes);

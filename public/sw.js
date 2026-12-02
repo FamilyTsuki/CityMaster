@@ -1,6 +1,4 @@
 const CACHE_NAME = 'citymaster-v111';
-// Caches conservés d'une version à l'autre : le fond de carte et les
-// corrections d'administration doivent rester disponibles hors-ligne.
 const TILE_CACHE = 'citymaster-tiles-v1';
 const DATA_CACHE = 'citymaster-data-v1';
 const MAX_TILES = 4000;
@@ -187,16 +185,11 @@ self.addEventListener("fetch", (event) => {
     url.hostname === "cdn.jsdelivr.net" ||
     url.hostname.endsWith(".jsdelivr.net");
 
-  // Les fichiers de villes (souvent plusieurs Mo) sont déjà conservés dans
-  // IndexedDB par l'application : inutile de les dupliquer dans ce cache.
   const isCityDataFile =
     url.pathname.startsWith("/assets/data/") &&
     !url.pathname.startsWith("/assets/data/custom_");
   const isCustomDataFile = url.pathname.startsWith("/assets/data/custom_");
 
-  // Code et gabarits de l'application : réponse immédiate depuis le cache,
-  // mise à jour en arrière-plan. Chaque nouvelle version change CACHE_NAME et
-  // recharge tout à l'installation. En local, on reste en réseau d'abord.
   const isLocalDev =
     self.location.hostname === "localhost" ||
     self.location.hostname === "127.0.0.1";
@@ -253,7 +246,6 @@ async function staleWhileRevalidate(event, isCdn) {
         response.status === 200 &&
         (response.type === "basic" || (isCdn && response.type === "cors"));
       if (ok) {
-        // Clé sans paramètre : le précache stocke les chemins nus.
         const key = new URL(event.request.url);
         if (!isCdn) key.search = "";
         cache.put(key.href, response.clone());
@@ -271,11 +263,6 @@ async function staleWhileRevalidate(event, isCdn) {
 
 let tilePutCount = 0;
 
-/**
- * Tuiles de carte : servies depuis le cache quand elles y sont (elles changent
- * rarement), sinon téléchargées puis conservées. Le cache est borné à
- * MAX_TILES entrées, les plus anciennes étant supprimées en premier.
- */
 async function serveTile(request) {
   const cache = await caches.open(TILE_CACHE);
   const cached = await cache.match(request, { ignoreSearch: true });

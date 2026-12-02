@@ -23,8 +23,6 @@ import {
 
 const OFFLINE_GAME_TOKEN = "offline_token";
 
-// Erreurs du serveur qui rendent la partie sauvegardée inutilisable
-// (jeton expiré ou modifié, partie d'un autre compte, manche déjà jouée...).
 const INVALID_SESSION_CODES = [
   "INVALID_GAME_TOKEN",
   "GAME_SESSION_MISMATCH",
@@ -192,8 +190,6 @@ export class GameController {
           });
         }
 
-        // Serveur injoignable : la partie est jouée sans lui si la ville est
-        // enregistrée (pas en salon, dont le classement dépend du serveur).
         if (startResponse.offline && !this.roomCode) {
           isOnline = false;
         } else if (!startResponse.ok) {
@@ -405,8 +401,6 @@ export class GameController {
   #startRoundTimer() {
     this.#stopRoundTimer();
 
-    // La durée vient du serveur (même valeur que celle utilisée pour le score) ;
-    // à défaut, elle est déduite de la difficulté de la partie.
     const promptLimit = this.#session?.currentPrompt?.timeLimit;
     this.#totalTime =
       typeof promptLimit === "number" && promptLimit > 0
@@ -461,9 +455,6 @@ export class GameController {
     );
   }
 
-  /**
-   * Abandonne la partie en cours (déconnexion, changement de compte).
-   */
   abandonSession() {
     this.#stopRoundTimer();
     this.roomCode = null;
@@ -475,9 +466,6 @@ export class GameController {
     if (!savedState) return false;
 
     this.#session = GameSession.deserialize(savedState);
-    // Une partie hors-ligne ne peut pas être reprise : ses rues ne sont pas
-    // sauvegardées et son jeton n'est pas reconnu par le serveur. Une partie
-    // d'un autre compte ne doit pas non plus être reprise.
     if (
       !this.#session ||
       this.#session.gameToken === OFFLINE_GAME_TOKEN ||
@@ -677,12 +665,6 @@ export class GameController {
     this.#startRoundTimer();
   }
 
-  /**
-   * Le serveur ne donne la rue d'une manche qu'au moment de l'afficher : il
-   * mesure ainsi lui-même le temps de réponse. Serveur injoignable : la partie
-   * continue hors-ligne.
-   * @returns {Promise<boolean>} true si la manche peut être affichée.
-   */
   async #revealPrompt() {
     const res = await ApiService.post("/game/prompt", {
       gameToken: this.#session.gameToken,
@@ -784,11 +766,6 @@ export class GameController {
     this.#gameView.setActionsState("validate");
   }
 
-  /**
-   * Manche du mode sprint : un clic (ou la fin du temps) envoie directement la réponse.
-   * L'état passe à "submitting" avant l'envoi : un double clic ou un clic au
-   * moment où le temps expire n'envoie qu'une seule réponse.
-   */
   async #submitSprintRound(guess, elapsedSeconds, playFeedback) {
     if (!this.#session || this.#currentStepState !== "guessing") return;
     this.#currentStepState = "submitting";
@@ -834,11 +811,6 @@ export class GameController {
     }
   }
 
-  /**
-   * Si le serveur indique que la partie sauvegardée n'est plus valide, la partie
-   * est abandonnée proprement au lieu de laisser le joueur bloqué sur une erreur.
-   * @returns {boolean} true si l'erreur a été traitée.
-   */
   #recoverFromInvalidSession(err) {
     if (!INVALID_SESSION_CODES.includes(err?.code)) return false;
     const roomCode = this.roomCode;
@@ -885,10 +857,6 @@ export class GameController {
     return res.data;
   }
 
-  /**
-   * Rues pouvant être tirées pour une partie jouée sans le serveur, filtrées
-   * selon la difficulté comme le fait le serveur.
-   */
   #getEligibleStreets(diff, center, seriesCount) {
     let eligibleStreets = this.#allCityStreets.filter((f) => {
       if (
@@ -965,18 +933,10 @@ export class GameController {
     return eligibleStreets;
   }
 
-  /**
-   * Connexion perdue en cours de partie : la manche en cours et les suivantes
-   * sont jouées sans le serveur, à partir des rues déjà chargées. Le score
-   * acquis est conservé mais ne sera pas enregistré au classement.
-   * Impossible en salon, ou si la rue de la manche en cours est introuvable.
-   * @returns {boolean} true si la partie continue hors-ligne.
-   */
   #switchToOfflineGame() {
     const prompt = this.#session?.currentPrompt;
     if (this.roomCode || !prompt) return false;
 
-    // Manche pas encore révélée par le serveur : sa rue est tirée sur place.
     const currentStreet = prompt.pending ? null : this.#findPromptStreet(prompt);
     if (!prompt.pending && !currentStreet) return false;
 
@@ -1011,10 +971,6 @@ export class GameController {
     return true;
   }
 
-  /**
-   * Retrouve parmi les rues chargées celle de la manche en cours : par son nom,
-   * ou par sa géométrie en mode identification (le nom n'est pas fourni).
-   */
   #findPromptStreet(prompt) {
     if (prompt.streetName) {
       return (

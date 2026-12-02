@@ -2,14 +2,6 @@ import fs from 'fs';
 import os from 'os';
 import path from 'path';
 
-/**
- * Préchargé avant chaque fichier de test (voir le script "test" de package.json).
- *
- * Chaque fichier de test tourne dans son propre processus avec :
- * - des dossiers de données temporaires (jamais public/assets/data ni config/) ;
- * - PostgreSQL désactivé (mode local), même si le fichier .env pointe vers une base ;
- * - un secret JWT de test et aucune liste d'administrateurs d'environnement.
- */
 const sandboxDir = fs.mkdtempSync(path.join(os.tmpdir(), 'citymaster-test-'));
 const dataDir = path.join(sandboxDir, 'data');
 const stateDir = path.join(sandboxDir, 'state');
@@ -23,12 +15,6 @@ process.env.JWT_SECRET = 'citymaster-test-secret';
 process.env.ADMIN_USERS = '';
 process.env.ADMINS = '';
 
-/**
- * Stockage en mémoire équivalent au localStorage d'un navigateur, pour le code
- * client testé (I18nService, HapticService...). Sans lui, Node 25+ expose un
- * localStorage expérimental vide qui affiche un avertissement à chaque lecture.
- * Un test peut le remplacer : global.localStorage = { ... }.
- */
 class MemoryStorage {
   #items = new Map();
   get length() {

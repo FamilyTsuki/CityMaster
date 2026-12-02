@@ -1,11 +1,6 @@
 import js from '@eslint/js';
 import globals from 'globals';
 
-/**
- * Lint minimal : détecte les erreurs réelles (variables non définies, code
- * inatteignable, variables et membres privés inutilisés) sans imposer de style.
- * Lancer avec `npm run lint`.
- */
 export default [
   {
     ignores: ['node_modules/', 'public/assets/data/', 'uploads/'],
@@ -27,7 +22,6 @@ export default [
     },
   },
   {
-    // Code exécuté dans le navigateur (Leaflet et Turf sont chargés depuis un CDN).
     files: ['src/**/*.js', 'public/**/*.js'],
     ignores: ['src/backend/**'],
     languageOptions: {

@@ -15,7 +15,6 @@ const OVERPASS_SERVERS = [
 
 const BBOX_PATTERN = /^-?\d+(\.\d+)?,-?\d+(\.\d+)?,-?\d+(\.\d+)?,-?\d+(\.\d+)?$/;
 
-/** Générations en cours, par ville : deux joueurs qui lancent la même ville partagent la même requête. */
 const pendingGenerations = new Map();
 
 function isOutsideBbox(lat, lon, bboxLimits) {
@@ -102,10 +101,6 @@ export class CityController {
     }
   }
 
-  /**
-   * Convertit une réponse Overpass en GeoJSON : une entité par nom de rue
-   * (tronçons raccordés et nettoyés), un point par lieu-dit.
-   */
   static convertToGeoJSON(data, bboxLimits = null) {
     const itemGroups = {};
     for (const element of data?.elements || []) {
@@ -191,7 +186,6 @@ export class CityController {
       }
       const playable = await getPlayableStreets(key);
       if (!playable) {
-        // Ville pas encore générée : toutes les difficultés sont proposées.
         return res.json(['easy', 'medium', 'hard']);
       }
       res.json(getAvailableDifficulties(playable.streets));

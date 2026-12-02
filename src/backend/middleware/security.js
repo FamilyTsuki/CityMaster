@@ -7,9 +7,6 @@ export const configureHelmet = () => {
     contentSecurityPolicy: {
       directives: {
         defaultSrc: ["'self'"],
-        // Aucun script inline ni attribut on*= : une injection HTML ne peut pas
-        // exécuter de code. 'unsafe-eval' reste requis par Turf.js, qui génère
-        // des fonctions avec new Function dès son chargement.
         scriptSrc: ["'self'", "'unsafe-eval'", "https://unpkg.com", "https://cdn.jsdelivr.net", "https://accounts.google.com"],
         scriptSrcAttr: ["'none'"],
         styleSrc: ["'self'", "'unsafe-inline'", "https://unpkg.com", "https://cdn.jsdelivr.net", "https://fonts.googleapis.com", "https://accounts.google.com"],
@@ -49,7 +46,6 @@ export const globalRateLimiter = rateLimit({
   message: { error: 'Rate limit exceeded. Please slow down your requests.' }
 });
 
-// Génération d'une commune : requêtes Overpass lourdes et fichier écrit sur disque.
 export const cityGenerationRateLimiter = rateLimit({
   windowMs: 60 * 60 * 1000,
   max: 30,
@@ -58,7 +54,6 @@ export const cityGenerationRateLimiter = rateLimit({
   message: { error: 'Too many city generations. Please try again later.' }
 });
 
-// Relais Overpass : secours du client quand le fichier de la ville manque.
 export const overpassRateLimiter = rateLimit({
   windowMs: 15 * 60 * 1000,
   max: 60,

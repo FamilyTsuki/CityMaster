@@ -22,8 +22,6 @@ export class Router {
         const link = e.target.closest('a');
         if (link) {
           const href = link.getAttribute('href');
-          // Ancre interne (ex. lien d'évitement « #app ») : déplacer le focus
-          // sans modifier le hash, sinon le routeur l'interprète comme une route.
           if (href && href.startsWith('#') && !href.startsWith('#/')) {
             const target = document.getElementById(href.slice(1));
             if (target) {
@@ -43,8 +41,6 @@ export class Router {
         const routeBtn = e.target.closest(
           '.btn-back-round, .legal-footer-link, .support-footer-link, #room-login-link, #legal-back-btn, #support-back-btn, #support-footer-back-btn, #moderation-back-btn',
         );
-        // Les boutons retour de l'administration ont leur propre destination
-        // (tableau de bord ou /setup), gérée par AdminController.
         if (routeBtn && !routeBtn.closest('#admin-screen')) {
           e.preventDefault();
           if (routeBtn.id === 'moderation-back-btn') {
@@ -88,10 +84,6 @@ export class Router {
     return this;
   }
 
-  /**
-   * Chemin de la route actuellement affichée.
-   * @returns {string|null}
-   */
   get currentPath() {
     return this.#currentPath;
   }
@@ -100,11 +92,6 @@ export class Router {
     return this.#handleRoute(this.#getPath());
   }
 
-  /**
-   * Affiche la route `path` et met l'URL à jour (sans entrée d'historique
-   * supplémentaire si l'URL ne change pas).
-   * @param {string} path
-   */
   async navigate(path) {
     if (typeof window !== 'undefined' && window.history && this.#getPath() !== path) {
       window.history.pushState({}, '', path);

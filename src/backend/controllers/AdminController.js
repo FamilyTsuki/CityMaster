@@ -14,10 +14,6 @@ function badCityKey(res) {
   return res.status(400).json({ error: 'cityKey is required' });
 }
 
-/**
- * Signalement corrigé par cette modification : gardé seulement s'il existe
- * et porte sur la même commune.
- */
 async function linkedReportId(value, cityKey) {
   const id = Number(value);
   if (!Number.isInteger(id) || id <= 0) return null;
@@ -25,10 +21,6 @@ async function linkedReportId(value, cityKey) {
   return report && report.city_key === cityKey ? id : null;
 }
 
-/**
- * Applique la modification ou, pour un modérateur, crée une proposition
- * (202). `onApplied` construit la réponse habituelle de la route.
- */
 async function submitEdit(req, res, edit, onApplied) {
   const reportId = await linkedReportId(req.body?.reportId ?? req.query?.reportId, edit.cityKey);
   const result = await EditService.submit(edit, {

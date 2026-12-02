@@ -558,12 +558,10 @@ html.i18n-loading #main-nav {
     display: flex !important;
   }
 
-  /* When there is enough space in header on tablet, hide redundant button in burger menu */
   .navbar-actions.open .menu-theme-btn {
     display: none;
   }
 
-  /* When space is tight in navbar or on small mobile screens: move theme toggle to burger menu */
   .navbar.nav-compact .navbar-header-actions #theme-toggle {
     display: none !important;
   }

@@ -2,27 +2,8 @@ import { CityCustomization } from '../models/CityCustomization.js';
 import { EditHistory, EditProposals } from '../models/EditRecords.js';
 import { Report } from '../models/Report.js';
 
-/**
- * Modifications de carte : application directe, propositions et historique.
- *
- * Une modification (« edit ») est décrite par :
- *   { cityKey, itemType: 'district'|'route'|'difficulty', action: 'save'|'delete', payload }
- * avec payload :
- *   - save district/route : { feature, originalName } (+ difficulty pour une rue)
- *   - delete district/route : { id }
- *   - difficulty : { streetName, difficulty }
- *
- * Pour chaque modification on sait lire l'état de l'élément visé (readState),
- * l'appliquer (applyEdit) et remettre un état lu auparavant (restoreState).
- * L'état avant sert à détecter les conflits (l'élément a changé entre la
- * proposition et sa validation) et à annuler.
- */
 const COLLECTION_TYPES = ['district', 'route'];
 
-/**
- * Erreurs métier : NOT_FOUND, NOT_PENDING, FORBIDDEN, CONFLICT,
- * REASON_REQUIRED, ALREADY_UNDONE. `details` accompagne CONFLICT.
- */
 export class EditError extends Error {
   constructor(code, details = null) {
     super(code);
@@ -33,7 +14,6 @@ export class EditError extends Error {
 
 const normalizeStreetName = (name) => String(name).toLowerCase().trim();
 
-/** JSON aux clés triées : deux états égaux donnent la même chaîne. */
 function canonical(value) {
   if (Array.isArray(value)) return `[${value.map(canonical).join(',')}]`;
   if (value && typeof value === 'object') {
@@ -133,7 +113,6 @@ function editOf(record) {
   };
 }
 
-/** Le signalement à l'origine de la modification est marqué comme traité. */
 async function resolveReport(reportId) {
   if (!reportId) return;
   try {
@@ -165,22 +144,12 @@ async function applyAndRecord(edit, { author, validator = null, proposalId = nul
   return entry;
 }
 
-/**
- * Un relecteur peut traiter une proposition : administrateur partout,
- * super-modérateur dans sa zone.
- * @param {{ role: string, cities: Array<{key: string}> }} access
- */
 function canReview(access, cityKey) {
   if (access.role === 'admin') return true;
   return access.role === 'super_moderator' && access.cities.some((c) => c.key === cityKey);
 }
 
 export class EditService {
-  /**
-   * Modification envoyée depuis l'éditeur. Un modérateur crée une proposition ;
-   * un super-modérateur ou un administrateur l'applique directement.
-   * @returns {Promise<{ proposal?: object, history?: object }>}
-   */
   static async submit(edit, { username, access, reportId = null }) {
     if (access.role === 'moderator') {
       const proposal = await EditProposals.insert({
@@ -201,16 +170,11 @@ export class EditService {
     return { history };
   }
 
-  /**
-   * Propositions visibles : toutes pour l'administrateur ; celles de sa zone
-   * et les siennes pour un super-modérateur ; les siennes pour un modérateur.
-   */
   static async listProposals(access, username, { status, cityKey } = {}) {
     const all = await EditProposals.find({ status, city_key: cityKey });
     return all.filter((p) => p.author === username || canReview(access, p.city_key));
   }
 
-  /** Proposition avec l'état actuel de l'élément (aperçu avant / après). */
   static async getProposal(id, access, username) {
     const proposal = await EditProposals.findById(id);
     if (!proposal || (proposal.author !== username && !canReview(access, proposal.city_key))) {
@@ -220,9 +184,6 @@ export class EditService {
     return { ...proposal, current_state: current, changed: !sameState(current, proposal.before_state) };
   }
 
-  /**
-   * Applique une proposition. Refusée (CONFLICT) si l'élément a changé depuis.
-   */
   static async accept(id, access, reviewer) {
     const proposal = await EditProposals.findById(id);
     if (!proposal || !canReview(access, proposal.city_key)) throw new EditError('NOT_FOUND');
@@ -262,16 +223,10 @@ export class EditService {
     return rejected;
   }
 
-  /** Historique, filtrable par commune et par auteur. */
   static listHistory({ cityKey, author } = {}) {
     return EditHistory.find({ city_key: cityKey, author });
   }
 
-  /**
-   * Remet l'élément dans son état d'avant la modification. Sans `force`,
-   * refuse (CONFLICT) si l'élément a changé depuis : modification plus
-   * récente non annulée, ou état actuel différent de l'état après.
-   */
   static async undo(id, admin, { force = false } = {}) {
     const entry = await EditHistory.findById(id);
     if (!entry) throw new EditError('NOT_FOUND');

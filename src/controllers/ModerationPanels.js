@@ -2,7 +2,6 @@ import { ApiService } from '../services/ApiService.js';
 import { I18nService } from '../services/I18nService.js';
 import { canReviewProposals, isAdminSession } from '../utils/roles.js';
 
-/** Rôles attribuables depuis la page Équipe (administrateur : npm run make-admin). */
 const ROLE_KEYS = ['player', 'moderator', 'super_moderator'];
 const DIFFICULTY_KEYS = { easy: 'admin.diff_easy', medium: 'admin.diff_medium', hard: 'admin.diff_hard' };
 const PREVIEW_TILES = 'https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}';
@@ -42,7 +41,6 @@ function difficultyLabel(value) {
   return value ? t(DIFFICULTY_KEYS[value] || '', value) : t('admin.diff_auto', 'Automatique');
 }
 
-/** Résumé lisible d'une modification : « Rue X : ajout ou modification ». */
 function describeChange(record) {
   const types = {
     route: t('admin.item_route', 'Rue'),
@@ -67,20 +65,12 @@ function metaLine(label, value) {
   return span;
 }
 
-/**
- * Écrans de modération du tableau de bord : propositions (avec aperçu avant /
- * après sur une carte), historique avec annulation, et gestion de l'équipe.
- */
 export class ModerationPanels {
   #adminView;
   #showView;
   #previewMaps = new Map();
   #cityFeatures = new Map();
 
-  /**
-   * @param {object} adminView AdminView (showToast).
-   * @param {(viewId: string) => void} showView Affiche une vue du tableau de bord.
-   */
   constructor(adminView, showView) {
     this.#adminView = adminView;
     this.#showView = showView;
@@ -108,7 +98,6 @@ export class ModerationPanels {
     this.#adminView.showToast(message, type);
   }
 
-  /** Badges du tableau de bord. */
   refreshDashboard() {
     this.#loadProposalsBadge();
   }
@@ -122,8 +111,6 @@ export class ModerationPanels {
     badge.classList.toggle('badge-has-pending', count > 0);
     badge.classList.toggle('badge-zero', count === 0);
   }
-
-  // ---- Propositions ----------------------------------------------------
 
   showProposals() {
     this.#showView('admin-proposals-view');
@@ -203,7 +190,6 @@ export class ModerationPanels {
     this.loadProposals();
   }
 
-  /** Le refus demande un motif, saisi dans la carte de la proposition. */
   #rejectProposal(proposal, card) {
     if (card.querySelector('.proposal-reject-form')) return;
     const form = el('form', 'proposal-reject-form');
@@ -228,14 +214,11 @@ export class ModerationPanels {
     input.focus();
   }
 
-  // ---- Aperçu avant / après ---------------------------------------------
-
   #clearPreviews() {
     this.#previewMaps.forEach((map) => map.remove());
     this.#previewMaps.clear();
   }
 
-  /** Élément d'origine de la ville (fichier généré), à défaut de version enregistrée. */
   async #baseFeature(cityKey, names) {
     if (!this.#cityFeatures.has(cityKey)) {
       const res = await ApiService.get(`/assets/data/${encodeURIComponent(cityKey)}.json`);
@@ -291,8 +274,6 @@ export class ModerationPanels {
     setTimeout(() => map.invalidateSize(), 0);
   }
 
-  // ---- Historique ---------------------------------------------------------
-
   showHistory() {
     this.#showView('admin-history-view');
     this.loadHistory();
@@ -347,10 +328,6 @@ export class ModerationPanels {
     });
   }
 
-  /**
-   * Annule une modification. En cas de modification plus récente du même
-   * élément, demande une seconde confirmation dans la carte.
-   */
   async #undo(entry, actions, force = false) {
     const res = await ApiService.post(`/edits/history/${entry.id}/undo`, { force });
     if (res.status === 409 && res.data?.code === 'CONFLICT') {
@@ -374,8 +351,6 @@ export class ModerationPanels {
     this.loadHistory();
   }
 
-  // ---- Équipe ---------------------------------------------------------------
-
   showStaff() {
     this.#showView('admin-staff-view');
     this.loadStaff();
@@ -395,7 +370,6 @@ export class ModerationPanels {
     const who = el('div', 'admin-application-who');
     who.append(el('strong', '', member.username));
 
-    // Le rôle administrateur se gère sur le serveur : il reste en lecture seule ici.
     if (member.role === 'admin') {
       who.appendChild(el('span', 'admin-application-status', roleLabel('admin')));
     } else {
@@ -438,10 +412,6 @@ export class ModerationPanels {
     return li;
   }
 
-  /**
-   * Champ de commune avec suggestions, comme sur la page de candidature.
-   * Sans choix dans la liste, le texte saisi sert de clé.
-   */
   #cityPicker() {
     const field = el('div', 'moderation-city-field');
     const input = el('input', 'input admin-input-small');

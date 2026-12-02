@@ -5,13 +5,6 @@ const PROBE_URL = "/api/version";
 const PROBE_INTERVAL_MS = 15000;
 const PROBE_TIMEOUT_MS = 5000;
 
-/**
- * Service de gestion et de surveillance du statut réseau (en ligne / hors-ligne).
- * L'appareil est considéré hors-ligne quand le navigateur le signale, mais aussi
- * quand le serveur ne répond plus (Wi-Fi sans Internet, réseau trop faible) ;
- * le serveur est alors interrogé régulièrement jusqu'à ce qu'il réponde.
- * Affiche un message flash et avertit les composants.
- */
 export class NetworkService {
   static #instance = null;
 
@@ -30,10 +23,6 @@ export class NetworkService {
     this.#setupListeners();
   }
 
-  /**
-   * Retourne l'instance unique du NetworkService.
-   * @returns {NetworkService}
-   */
   static getInstance() {
     if (!this.#instance) {
       this.#instance = new NetworkService();
@@ -41,24 +30,14 @@ export class NetworkService {
     return this.#instance;
   }
 
-  /**
-   * Indique si l'appareil est actuellement connecté à Internet.
-   * @returns {boolean}
-   */
   isOnline() {
     return this.#isOnline;
   }
 
-  /**
-   * Affiche l'état réseau initial (message flash si l'appareil est hors-ligne).
-   */
   init() {
     this.#renderState();
   }
 
-  /**
-   * Signale qu'une requête n'a pas pu joindre le serveur.
-   */
   reportUnreachable() {
     if (!this.#serverReachable) return;
     this.#serverReachable = false;
@@ -66,9 +45,6 @@ export class NetworkService {
     this.#scheduleProbe();
   }
 
-  /**
-   * Signale qu'une requête a reçu une réponse du serveur.
-   */
   reportReachable() {
     if (this.#serverReachable) return;
     this.#serverReachable = true;
@@ -76,11 +52,6 @@ export class NetworkService {
     this.#updateStatus();
   }
 
-  /**
-   * S'abonne aux changements d'état réseau.
-   * @param {(isOnline: boolean) => void} callback
-   * @returns {() => void} Fonction de désinscription
-   */
   onStatusChange(callback) {
     if (typeof callback === "function") {
       this.#listeners.add(callback);
@@ -123,8 +94,6 @@ export class NetworkService {
   async #probe() {
     if (!this.#browserOnline || typeof fetch !== "function") return;
     try {
-      // AbortSignal.timeout n'existe pas avant iOS 16 : sans lui, la sonde
-      // échouerait toujours et le jeu resterait hors-ligne.
       const controller = new AbortController();
       const timer = setTimeout(() => controller.abort(), PROBE_TIMEOUT_MS);
       const res = await fetch(PROBE_URL, {
@@ -135,7 +104,6 @@ export class NetworkService {
         this.reportReachable();
       }
     } catch {
-      // Toujours injoignable : nouvel essai au prochain intervalle.
     }
   }
 

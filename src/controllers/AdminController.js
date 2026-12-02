@@ -12,7 +12,6 @@ import {
 } from "../utils/roles.js";
 import { ModerationPanels } from "./ModerationPanels.js";
 
-/** Vues du tableau de bord : une seule est affichée à la fois. */
 const ADMIN_VIEWS = [
   "admin-dashboard-view",
   "admin-districts-view",
@@ -62,17 +61,12 @@ export class AdminController {
     ADMIN_VIEWS.forEach((id) => document.getElementById(id)?.classList.toggle("hidden", id !== viewId));
   }
 
-  /**
-   * Réponse d'une modification : 202 = proposition créée (modérateur),
-   * la carte ne change pas tant qu'elle n'est pas acceptée.
-   */
   #isProposal(res) {
     if (res.status !== 202) return false;
     this.#adminView.showToast(t("admin.proposal_sent", "Proposition envoyée, en attente de validation"), "success");
     return true;
   }
 
-  /** Signalement en cours de correction, joint aux modifications envoyées. */
   #withReport(body) {
     return this.#activeReport && this.#activeReport.cityKey === this.#selectedCity?.key
       ? { ...body, reportId: this.#activeReport.id }
@@ -85,7 +79,6 @@ export class AdminController {
       : "";
   }
 
-  /** Ouvre l'éditeur de rues sur la commune et la rue d'un signalement. */
   async #fixReport(report) {
     const res = await ApiService.get(`/cities?q=${encodeURIComponent(report.city_key)}`);
     const city = res.ok && Array.isArray(res.data) ? res.data.find((c) => c.key === report.city_key) : null;
@@ -133,19 +126,12 @@ export class AdminController {
     this.#router = router;
   }
 
-  /**
-   * Les modérateurs ne voient que les communes qu'on leur a confiées.
-   */
   #editableCities(cities) {
     if (isAdminSession()) return cities;
     const allowed = new Set(getModeratorCities().map((c) => c.key));
     return cities.filter((c) => allowed.has(c.key));
   }
 
-  /**
-   * Commune à ouvrir par défaut : la dernière utilisée si elle est
-   * modifiable, sinon la première commune confiée au modérateur.
-   */
   #defaultCity() {
     try {
       const lastCity = JSON.parse(localStorage.getItem("citymaster_last_city") || "null");

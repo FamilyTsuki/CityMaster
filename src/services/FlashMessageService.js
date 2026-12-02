@@ -17,9 +17,6 @@ export class FlashMessageService {
     return this.#containerElement;
   }
 
-  /**
-   * @returns {() => void} Fonction qui ferme le message
-   */
   static show(message, type = 'error', duration = 4000) {
     if (!message) return () => {};
 

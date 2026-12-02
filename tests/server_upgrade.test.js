@@ -19,18 +19,12 @@ import { getPlayableStreets } from '../src/backend/services/CityStreetsService.j
 import { getCustomizationKey, mergeCityStreets } from '../src/services/SpatialService.js';
 import { createMockRes, makeCity, makeStreet, writeDataFile } from './helpers.js';
 
-/**
- * Mise à jour d'un serveur existant : ses données (fichiers ignorés par git,
- * base PostgreSQL) doivent rester lues et modifiables comme avant.
- */
-
 function connectionError(code, message = code) {
   const error = new Error(message);
   error.code = code;
   return error;
 }
 
-/** Simule un serveur configuré avec PostgreSQL (journaux de connexion masqués). */
 async function withDatabaseEnv(run) {
   const previous = process.env.DB_DISABLED;
   const originalQuery = pool.query;

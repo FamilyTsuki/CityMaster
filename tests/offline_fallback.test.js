@@ -3,11 +3,6 @@ import assert from 'node:assert/strict';
 import fs from 'fs';
 import * as turf from '@turf/turf';
 
-/**
- * Mode hors-ligne : détection d'un serveur injoignable et poursuite de la
- * partie sans lui. Le code navigateur tourne dans Node avec des doublures
- * minimales du DOM et de fetch.
- */
 function installDomStubs() {
   const makeElement = () => {
     const el = {

@@ -3,30 +3,16 @@ import { MODERATOR_APPLICATIONS_FILE } from '../config/paths.js';
 import { readJsonFile, updateJsonFile } from '../utils/jsonStore.js';
 import { sameUsername } from '../utils/identifiers.js';
 
-/**
- * Candidatures de modération. Une candidature acceptée ajoute sa commune à la
- * zone du candidat (UserZone) et en fait un modérateur (voir StaffService).
- * - Mode PostgreSQL : table `moderator_applications`.
- * - Mode local : fichier moderator_applications.json.
- *
- * Statuts : pending (en attente), approved (modérateur actif), rejected
- * (refusée), revoked (droits retirés après acceptation).
- */
 export const APPLICATION_STATUSES = ['pending', 'approved', 'rejected', 'revoked'];
 const ACTIVE_STATUSES = ['pending', 'approved'];
 export const MAX_PENDING_PER_USER = 5;
 
-/** Changements de statut permis : statut visé -> statuts de départ acceptés. */
 const ALLOWED_TRANSITIONS = {
   approved: ['pending'],
   rejected: ['pending'],
   revoked: ['approved'],
 };
 
-/**
- * Erreurs métier renvoyées par create et updateStatus.
- * code : DUPLICATE, TOO_MANY_PENDING, NOT_FOUND, INVALID_TRANSITION.
- */
 export class ApplicationError extends Error {
   constructor(code) {
     super(code);
@@ -44,10 +30,6 @@ function newestFirst(a, b) {
 }
 
 export class ModeratorApplication {
-  /**
-   * Candidature en attente ou acceptée de ce joueur pour cette commune.
-   * @returns {Promise<object|null>}
-   */
   static async findActive(username, cityKey) {
     if (isDatabaseEnabled()) {
       const result = await pool.query(
@@ -68,8 +50,6 @@ export class ModeratorApplication {
 
   static async create({ username, cityKey, cityName, motivation = null }) {
     if (isDatabaseEnabled()) {
-      // L'index unique partiel moderator_applications_active_idx empêche deux
-      // candidatures actives pour la même commune, même envoyées en même temps.
       const result = await pool.query(
         `INSERT INTO moderator_applications (username, city_key, city_name, motivation)
          SELECT $1::text, $2::text, $3::text, $4::text
@@ -134,9 +114,6 @@ export class ModeratorApplication {
     return items.filter((a) => (filter ? a.status === filter : true)).sort(newestFirst);
   }
 
-  /**
-   * @throws {ApplicationError} NOT_FOUND ou INVALID_TRANSITION.
-   */
   static async updateStatus(id, status, reviewer) {
     const fromStatuses = ALLOWED_TRANSITIONS[status];
     if (!fromStatuses) throw new ApplicationError('INVALID_TRANSITION');
@@ -163,12 +140,6 @@ export class ModeratorApplication {
     });
   }
 
-  /**
-   * Passe en « revoked » les candidatures acceptées d'un joueur, pour une
-   * commune ou (cityKey null) pour toutes. Appelé quand l'administrateur retire
-   * une commune ou le rôle, pour que l'import des candidatures acceptées
-   * (StaffService.importApprovedApplications) ne les redonne pas.
-   */
   static async revokeApproved(username, cityKey, reviewer) {
     if (isDatabaseEnabled()) {
       await pool.query(

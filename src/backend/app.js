@@ -18,17 +18,9 @@ import moderationRoutes from './routes/moderation.routes.js';
 import reportsRoutes from './routes/reports.routes.js';
 import editsRoutes from './routes/edits.routes.js';
 
-/**
- * Construit l'application Express (sans la démarrer).
- * server.js l'utilise pour lancer le serveur, les tests pour l'interroger.
- * @returns {import('express').Express}
- */
 export function createApp() {
   const app = express();
 
-  // Derrière un reverse proxy (nginx, Traefik...), TRUST_PROXY indique combien de
-  // proxys précèdent le serveur (souvent 1). Sans cela, toutes les requêtes
-  // semblent venir du proxy et partagent les mêmes limites de débit.
   if (process.env.TRUST_PROXY) {
     const hops = Number(process.env.TRUST_PROXY);
     app.set('trust proxy', Number.isInteger(hops) ? hops : process.env.TRUST_PROXY);
@@ -37,9 +29,6 @@ export function createApp() {
   app.use(configureHelmet());
   app.use(globalRateLimiter);
 
-  // Le site appelle l'API depuis sa propre origine : aucun en-tête CORS par
-  // défaut. CORS_ORIGINS (liste séparée par des virgules) ouvre l'API à
-  // d'autres origines si besoin.
   const corsOrigins = (process.env.CORS_ORIGINS || '')
     .split(',')
     .map((origin) => origin.trim())
@@ -70,8 +59,6 @@ export function createApp() {
           filepath.endsWith('.js') ||
           filepath.endsWith('.json')
         ) {
-          // Revalidation à chaque requête (ETag, réponse 304 si inchangé) :
-          // le code et les données de carte modifiées par l'admin restent à jour.
           res.setHeader('Cache-Control', 'no-cache');
         } else {
           res.setHeader('Cache-Control', 'public, max-age=86400');
@@ -90,8 +77,6 @@ export function createApp() {
     },
     express.static(path.join(ROOT_DIR, 'src')),
   );
-  // Turf.js servi depuis node_modules : le jeu ne dépend plus d'un CDN tiers
-  // pour détecter la rue cliquée.
   app.get('/vendor/turf.min.js', (req, res) => {
     res.sendFile(path.join(ROOT_DIR, 'node_modules/@turf/turf/turf.min.js'), {
       maxAge: '7d',

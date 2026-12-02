@@ -1,18 +1,6 @@
 import path from 'path';
 import { fileURLToPath } from 'url';
 
-/**
- * Chemins des fichiers lus et écrits par le serveur.
- *
- * Tout est résolu depuis la racine du projet (et non depuis process.cwd()),
- * pour que le serveur se comporte de la même façon quel que soit le dossier
- * depuis lequel il est lancé.
- *
- * Deux variables d'environnement permettent de rediriger les données
- * modifiables vers un autre dossier (utilisées par les tests) :
- * - CITYMASTER_DATA_DIR  : données de carte (villes générées, personnalisations admin)
- * - CITYMASTER_STATE_DIR : état local du serveur (comptes du mode local, villes découvertes)
- */
 const currentDir = path.dirname(fileURLToPath(import.meta.url));
 
 export const ROOT_DIR = path.resolve(currentDir, '..', '..', '..');
@@ -43,20 +31,10 @@ export const GLOBAL_SETTINGS_FILE = path.join(DATA_DIR, 'global_settings.json');
 
 const CITY_KEY_PATTERN = /^[a-z0-9_]+$/;
 
-/**
- * Indique si une clé de ville est sûre pour construire un nom de fichier.
- * @param {unknown} cityKey
- * @returns {boolean}
- */
 export function isValidCityKey(cityKey) {
   return typeof cityKey === 'string' && CITY_KEY_PATTERN.test(cityKey);
 }
 
-/**
- * Chemin du fichier GeoJSON généré pour une ville.
- * @param {string} cityKey
- * @returns {string}
- */
 export function cityDataFile(cityKey) {
   if (!isValidCityKey(cityKey)) {
     throw new Error(`Invalid city key: ${cityKey}`);

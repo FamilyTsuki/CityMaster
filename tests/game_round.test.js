@@ -79,7 +79,6 @@ test('submitRound: renvoyer le même jeton redonne la même réponse sans nouvea
   assert.equal(first.body.isFinished, true);
   assert.ok(first.body.totalScore > 0);
 
-  // Second envoi du même jeton avec une autre réponse (rejeu ou double clic).
   const second = await submit(body.gameToken, { lat: 0, lng: 0 }, username);
   assert.deepEqual(second.body, first.body);
   assert.equal(await Score.getTotalScoreByPlayer(username), first.body.totalScore);

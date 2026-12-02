@@ -1,10 +1,5 @@
 import pool, { isDatabaseEnabled } from '../config/database.js';
 
-/**
- * Signalements d'erreurs envoyés depuis l'écran de jeu.
- * - Mode PostgreSQL : table `reports`.
- * - Mode local : tableau en mémoire (perdu au redémarrage).
- */
 const memoryReports = [];
 let nextMemoryId = 1;
 
@@ -61,9 +56,6 @@ export class Report {
       .sort((a, b) => new Date(b.created_at) - new Date(a.created_at));
   }
 
-  /**
-   * @returns {Promise<object|null>} null si le signalement n'existe pas.
-   */
   static async findById(id) {
     if (isDatabaseEnabled()) {
       const result = await pool.query('SELECT * FROM reports WHERE id = $1', [id]);
@@ -72,9 +64,6 @@ export class Report {
     return memoryReports.find((r) => r.id === Number(id)) || null;
   }
 
-  /**
-   * @returns {Promise<object|null>} null si le signalement n'existe pas.
-   */
   static async updateStatus(id, status) {
     if (isDatabaseEnabled()) {
       const result = await pool.query(
@@ -88,9 +77,6 @@ export class Report {
     return item || null;
   }
 
-  /**
-   * @returns {Promise<boolean>} false si le signalement n'existe pas.
-   */
   static async delete(id) {
     if (isDatabaseEnabled()) {
       const result = await pool.query('DELETE FROM reports WHERE id = $1', [id]);

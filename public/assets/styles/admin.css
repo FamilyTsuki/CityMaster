@@ -1281,7 +1281,6 @@ select.admin-input-small {
   color: var(--text-muted);
 }
 
-/* Candidatures de modération et équipe (vues dédiées) */
 .admin-applications-list {
   margin: 0;
   padding: 0;
@@ -1358,7 +1357,6 @@ select.admin-input-small {
   }
 }
 
-/* Propositions, historique et équipe */
 .proposal-reject-reason {
   margin: 0;
   font-size: 0.875rem;

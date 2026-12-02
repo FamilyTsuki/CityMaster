@@ -17,7 +17,6 @@
   backface-visibility: visible !important;
 }
 
-/* Bulles de couleur en arrière-plan */
 .app-backdrop {
   position: fixed;
   top: 0;
@@ -61,7 +60,6 @@ body:has(#load-screen.active) .app-backdrop {
   will-change: transform, opacity;
 }
 
-/* Rising organic bubbles starting directly near the bottom */
 .bubble-1 {
   width: 190px;
   height: 190px;
@@ -117,7 +115,6 @@ body:has(#load-screen.active) .app-backdrop {
   animation-delay: -6.8s;
 }
 
-/* Dedicated lower & bottom floating ambient bubbles (always present at bottom of page) */
 .bubble-6 {
   width: 270px;
   height: 270px;
@@ -173,7 +170,6 @@ body:has(#load-screen.active) .app-backdrop {
   --paper-badge-text: var(--primary);
   --hero-highlight-color: var(--primary);
 
-  /* Fragment de plan de ville du hero */
   --map-ground: #efe9df;
   --map-block-line: #fdfbf7;
   --map-lane: #f8f4ec;
@@ -340,7 +336,6 @@ body:has(#load-screen.active) .app-backdrop {
   background: var(--surface-hover);
 }
 
-/* Aperçu d'une manche : le moment coloré de l'écran */
 .hero-preview {
   margin: 0;
   padding: 8px;
@@ -394,7 +389,6 @@ body:has(#load-screen.active) .app-backdrop {
   stroke-width: 4;
 }
 
-/* Mêmes couleurs que le résultat d'une manche (MapView) */
 .map-target {
   stroke: #10b981;
   stroke-width: 8;
@@ -422,7 +416,6 @@ body:has(#load-screen.active) .app-backdrop {
   fill: #10b981;
 }
 
-/* Bandeau et bouton du jeu, en réduit */
 .preview-banner {
   position: absolute;
   top: 12px;

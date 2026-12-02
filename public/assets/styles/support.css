@@ -1,7 +1,3 @@
-/* ==========================================================================
-   CityMaster Support Screen Styles (Harmonized Light & Dark Themes)
-   ========================================================================== */
-
 :root,
 [data-theme="light"] {
   --support-bg: #f7f4ee;
@@ -37,7 +33,6 @@
   --support-title-color: #2b2118;
   --support-title-shadow: 0 2px 10px rgba(194, 65, 12, 0.12);
 
-  /* Bulles lave mode clair : tons abricot, pêche, ambre doux */
 }
 
 [data-theme="dark"] {
@@ -74,14 +69,12 @@
   --support-title-color: #ffffff;
   --support-title-shadow: 0 2px 14px rgba(0, 0, 0, 0.4);
 
-  /* Bulles lave mode sombre : braises, magma et oranges chauds */
 }
 
 body:has(#support-screen.active) {
   background-color: var(--support-bg) !important;
 }
 
-/* Adaptation de la barre de navigation sur l'écran support (en mode sombre) */
 [data-theme="dark"] body:has(#support-screen.active) .navbar {
   background-color: rgba(35, 21, 18, 0.88) !important;
   border: 1px solid rgba(255, 180, 140, 0.22) !important;
@@ -110,7 +103,6 @@ body:has(#support-screen.active) {
   border-color: rgba(255, 180, 140, 0.45) !important;
 }
 
-/* Grosses boules type lampe à lave qui montent lentement sans jamais redescendre */
 body:has(#support-screen.active) .app-backdrop {
   opacity: 1 !important;
   display: block !important;

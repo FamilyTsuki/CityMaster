@@ -276,7 +276,6 @@
   width: 90%;
 }
 
-/* Contrôles Leaflet (Zoom & Attribution) - Élévation et stylisation Soft UI */
 .leaflet-bottom.leaflet-right {
   z-index: 900 !important;
   pointer-events: none;

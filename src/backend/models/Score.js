@@ -1,11 +1,5 @@
 import pool, { isDatabaseEnabled } from '../config/database.js';
 
-/**
- * Scores de fin de partie.
- * - Mode PostgreSQL : table `scores`.
- * - Mode local : tableau en mémoire (perdu au redémarrage).
- * Les classements gardent le meilleur score de chaque joueur (MAX).
- */
 const memoryScores = [];
 
 function bestScorePerPlayer(scores, limit) {

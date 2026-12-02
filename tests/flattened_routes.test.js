@@ -2,7 +2,6 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { applyCityCustomizations, splitFlattenedRoute } from '../src/services/SpatialService.js';
 
-// Trois tronçons d'une même rue, éloignés les uns des autres (≈ 1 km).
 const partA = [[1.9, 47.8], [1.9005, 47.8], [1.901, 47.8]];
 const partB = [[1.9, 47.81], [1.9005, 47.81]];
 const partC = [[1.91, 47.82], [1.9105, 47.82], [1.911, 47.82]];

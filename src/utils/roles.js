@@ -1,7 +1,3 @@
-/**
- * Droits de la session courante, mis en cache par /api/profile. Ce cache sert
- * seulement à l'affichage : le serveur revérifie chaque droit à chaque appel.
- */
 const MODERATOR_CITIES_KEY = 'moderator_cities';
 const ROLE_KEY = 'role';
 const ROLES = ['player', 'moderator', 'super_moderator', 'admin'];
@@ -10,9 +6,6 @@ export function isAdminSession() {
   return localStorage.getItem('is_admin') === 'true';
 }
 
-/**
- * @returns {Array<{key: string, name: string}>}
- */
 export function getModeratorCities() {
   try {
     const cities = JSON.parse(localStorage.getItem(MODERATOR_CITIES_KEY) || '[]');
@@ -30,9 +23,6 @@ export function setModeratorCities(cities) {
   }
 }
 
-/**
- * @returns {'player'|'moderator'|'super_moderator'|'admin'}
- */
 function getSessionRole() {
   if (isAdminSession()) return 'admin';
   const role = localStorage.getItem(ROLE_KEY);
@@ -47,7 +37,6 @@ export function setSessionRole(role) {
   }
 }
 
-/** L'éditeur de carte est ouvert aux administrateurs et aux modérateurs. */
 export function canOpenEditor() {
   return isAdminSession() || getModeratorCities().length > 0;
 }
@@ -57,7 +46,6 @@ export function canEditCity(cityKey) {
   return isAdminSession() || getModeratorCities().some((c) => c.key === cityKey);
 }
 
-/** Validation de commune et relecture des propositions : admin, ou super-modérateur dans sa zone. */
 export function canValidateCity(cityKey) {
   if (!cityKey) return false;
   if (isAdminSession()) return true;

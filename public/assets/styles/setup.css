@@ -457,7 +457,6 @@
   white-space: nowrap;
 }
 
-/* Tableau étroit : la date est masquée pour garder de la place au pseudo */
 @container (max-width: 22rem) {
   .leaderboard-table th:nth-child(4),
   .leaderboard-table td:nth-child(4) {
@@ -568,7 +567,6 @@
   }
 }
 
-/* Leaderboard current user highlighting */
 .current-user-row {
   background-color: var(--surface-hover);
   font-weight: 600;

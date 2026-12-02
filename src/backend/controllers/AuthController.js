@@ -84,7 +84,6 @@ export class AuthController {
         return res.status(401).json({ error: "Invalid username or password" });
       }
       const user = await User.findByUsername(trimmedUsername);
-      // Les comptes créés via Google n'ont pas de mot de passe.
       if (!user || !user.password) {
         return res.status(401).json({ error: "Invalid username or password" });
       }

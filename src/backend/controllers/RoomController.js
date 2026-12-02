@@ -12,10 +12,6 @@ import {
 const MAX_TEST_ID = 2147483647;
 const SSE_HEARTBEAT_MS = 25000;
 
-/**
- * Numéro de test unique : il sert de graine au tirage des rues et regroupe
- * les scores du salon. Un numéro déjà utilisé mélangerait les classements.
- */
 async function generateUniqueTestId() {
   for (let attempt = 0; attempt < 10; attempt++) {
     const testId = crypto.randomInt(1, MAX_TEST_ID);
@@ -324,7 +320,6 @@ export class RoomController {
 
       res.write(`data: ${JSON.stringify(initialPayload)}\n\n`);
 
-      // Commentaire SSE périodique : évite qu'un proxy ferme la connexion inactive.
       const heartbeat = setInterval(() => {
         res.write(": ping\n\n");
       }, SSE_HEARTBEAT_MS);

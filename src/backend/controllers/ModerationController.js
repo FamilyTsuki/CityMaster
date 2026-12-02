@@ -18,10 +18,6 @@ async function staffEntry(user) {
 }
 
 export class ModerationController {
-  /**
-   * Dépose une candidature pour modérer une commune. Un joueur ne peut avoir
-   * qu'une candidature en attente ou acceptée par commune.
-   */
   static async apply(req, res) {
     try {
       const user = await User.findForSession(req.user);
@@ -102,7 +98,6 @@ export class ModerationController {
       const city = { key: application.city_key, name: application.city_name };
       if (status === 'approved') {
         const user = await StaffService.grantCity(application.username, city, req.user.username);
-        // Rôle choisi à l'accord : seul un modérateur peut devenir super-modérateur ici.
         if (req.body.role === 'super_moderator' && user?.role === 'moderator') {
           await StaffService.setRole(user.username, 'super_moderator', req.user.username);
         }
@@ -122,7 +117,6 @@ export class ModerationController {
     }
   }
 
-  /** Comptes de l'équipe (rôle autre que joueur) et leurs communes. */
   static async getStaff(req, res) {
     try {
       return res.json(await StaffService.listStaff());
@@ -132,11 +126,6 @@ export class ModerationController {
     }
   }
 
-  /**
-   * Change le rôle d'un membre. Le rôle administrateur ne se donne ni ne se
-   * retire depuis l'API : un administrateur compromis ne peut ni nommer un
-   * complice ni écarter les autres. Il se gère sur le serveur (npm run make-admin).
-   */
   static async setRole(req, res) {
     try {
       const { role } = req.body || {};

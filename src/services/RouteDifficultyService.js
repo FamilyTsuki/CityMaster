@@ -62,12 +62,6 @@ export const MAJOR_TOPONYMS = [
   'parvis',
 ];
 
-/**
- * Les calculs géographiques ci-dessous reprennent les formules de Turf.js
- * (même rayon terrestre, même définition du centroïde) sans dépendre de la
- * variable globale `turf`, qui n'existe que dans le navigateur. Le serveur
- * et le client classent ainsi les rues exactement de la même façon.
- */
 const EARTH_RADIUS_METERS = 6371008.8;
 const CENTER_RADIUS_METERS = 200;
 const CENTER_MIN_NEIGHBOURS = 4;
@@ -76,20 +70,12 @@ const toRadians = (degrees) => (degrees * Math.PI) / 180;
 
 const stripAccents = (text) => text.normalize('NFD').replace(/[̀-ͯ]/g, '');
 
-// Les noms sont comparés sans accents : les mots-clés le sont donc aussi
-// (sinon « allée », « cité » ou « chaussée » ne seraient jamais reconnus).
 const MINOR_WAY_PATTERN = new RegExp(
   `\\b(${[...new Set(MINOR_WAY_KEYWORDS.map(stripAccents))].join('|')})\\b`,
   'i',
 );
 const MAJOR_TOPONYMS_PLAIN = new Set(MAJOR_TOPONYMS.map(stripAccents));
 
-/**
- * Distance haversine en mètres entre deux positions [lng, lat].
- * @param {number[]} from
- * @param {number[]} to
- * @returns {number}
- */
 export function haversineMeters(from, to) {
   const dLat = toRadians(to[1] - from[1]);
   const dLon = toRadians(to[0] - from[0]);
@@ -99,10 +85,6 @@ export function haversineMeters(from, to) {
   return 2 * EARTH_RADIUS_METERS * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
 }
 
-/**
- * Listes de positions qui forment les tracés d'une géométrie.
- * @returns {number[][][]}
- */
 function getGeometryPaths(geometry) {
   if (!geometry || !Array.isArray(geometry.coordinates)) return [];
   switch (geometry.type) {
@@ -118,11 +100,6 @@ function getGeometryPaths(geometry) {
   }
 }
 
-/**
- * Longueur géodésique d'une voie en mètres (périmètre pour un polygone, 0 pour un point).
- * @param {object} feature GeoJSON Feature
- * @returns {number}
- */
 export function getFeatureLengthMeters(feature) {
   let totalMeters = 0;
   for (const path of getGeometryPaths(feature?.geometry)) {
@@ -133,12 +110,6 @@ export function getFeatureLengthMeters(feature) {
   return totalMeters;
 }
 
-/**
- * Centroïde [lng, lat] : moyenne des sommets (le point de fermeture des
- * anneaux de polygone n'est compté qu'une fois, comme turf.centroid).
- * @param {object} feature GeoJSON Feature
- * @returns {number[]|null}
- */
 export function getFeatureCentroid(feature) {
   const geometry = feature?.geometry;
   if (!geometry) return null;
@@ -164,17 +135,8 @@ function toPosition(pointOrPosition) {
   return pointOrPosition?.geometry?.coordinates || null;
 }
 
-/**
- * Pour chaque voie, nombre d'autres voies dont le centroïde est à moins de
- * `radiusMeters`. Une grille évite de comparer toutes les paires de voies.
- * @param {object[]} features
- * @param {number} [radiusMeters]
- * @returns {number[]}
- */
 export function computeNeighbourCounts(features, radiusMeters = CENTER_RADIUS_METERS) {
   const centroids = features.map((f) => getFeatureCentroid(f));
-  // Cellules au moins aussi larges que le rayon partout : un voisin est
-  // toujours dans la même cellule ou dans une des 8 cellules adjacentes.
   const latStep = radiusMeters / 111000;
   const maxAbsLat = centroids.reduce((max, c) => (c ? Math.max(max, Math.abs(c[1])) : max), 0);
   const lngStep = latStep / Math.max(Math.cos(toRadians(maxAbsLat)), 0.01);
@@ -210,21 +172,7 @@ export function computeNeighbourCounts(features, radiusMeters = CENTER_RADIUS_ME
   });
 }
 
-/**
- * Service fournissant les calculs de difficulté pour les voies et quartiers.
- */
 export class RouteDifficultyService {
-  /**
-   * Détermine le niveau de difficulté ('easy', 'medium', 'hard') pour une voie GeoJSON.
-   * Combine la nomenclature toponymique, la hiérarchie routière et la longueur réelle
-   * afin d'éviter qu'une ruelle médiévale courte soit erronément classée facile.
-   * Supporte les modes 'length', 'nomenclature' et 'center' ainsi que les surcharges manuelles.
-   * @param {object} feature GeoJSON Feature
-   * @param {number|object} [cityCentroidLatOrOptions]
-   * @param {number} [cityCentroidLng]
-   * @param {object} [options]
-   * @returns {'easy' | 'medium' | 'hard' | 'lotissement'}
-   */
   static getRouteDifficulty(feature, cityCentroidLatOrOptions, cityCentroidLng, options = {}) {
     if (!feature || !feature.geometry) return 'medium';
 
@@ -323,7 +271,6 @@ export class RouteDifficultyService {
       return 'hard';
     }
 
-    // Mode par défaut: 'length'
     if (isMajorToponym || isMajorHighway) {
       if (lengthMeters >= 80) {
         return 'easy';
@@ -359,14 +306,6 @@ export class RouteDifficultyService {
     return 'hard';
   }
 
-  /**
-   * Classifie un tableau de voies GeoJSON avec leur difficulté calculée.
-   * @param {Array<object>} features
-   * @param {number|object} [cityCentroidLat]
-   * @param {number} [cityCentroidLng]
-   * @param {object} [options]
-   * @returns {Array<object>}
-   */
   static classifyRoutes(features = [], cityCentroidLat, cityCentroidLng, options = {}) {
     return features.map((feature, index) => {
       const difficulty = this.getRouteDifficulty(
@@ -385,29 +324,14 @@ export class RouteDifficultyService {
     });
   }
 
-  /**
-   * Vérifie si une entité ou un nom correspond à une place, un square ou un parvis.
-   * @param {object|string} featureOrName
-   * @returns {boolean}
-   */
   static isPlaceStreet(featureOrName) {
     return isPlaceStreet(featureOrName);
   }
 
-  /**
-   * Calcule la longueur d'une voie en mètres.
-   * @param {object} feature
-   * @returns {number}
-   */
   static getFeatureLengthMeters(feature) {
     return getFeatureLengthMeters(feature);
   }
 
-  /**
-   * Voisinage de chaque voie pour le mode 'center' (voir computeNeighbourCounts).
-   * @param {object[]} features
-   * @returns {number[]}
-   */
   static computeNeighbourCounts(features) {
     return computeNeighbourCounts(features);
   }
@@ -448,13 +372,6 @@ export function isPlaceStreet(featureOrName) {
   return startsWithPlace;
 }
 
-/**
- * Autoroute (ex. « L'Arverne », A71) : elle traverse la commune sans en être
- * une rue, elle n'est donc jamais proposée en jeu.
- * Les villes générées avant l'ajout de la propriété `highway` ne sont pas concernées.
- * @param {object} feature GeoJSON Feature
- * @returns {boolean}
- */
 export function isMotorway(feature) {
   const highway = feature?.properties?.highway;
   return typeof highway === 'string' && MOTORWAY_TYPES.has(highway.toLowerCase());

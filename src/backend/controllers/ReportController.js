@@ -4,21 +4,12 @@ import { parsePositiveId } from '../utils/identifiers.js';
 const VALID_STATUSES = ['pending', 'resolved', 'dismissed'];
 const MAX_DESCRIPTION_LENGTH = 2000;
 
-/**
- * Normalise un champ texte optionnel : chaîne non vide tronquée, sinon null.
- * Les longueurs correspondent aux colonnes de la table `reports`.
- */
 function optionalText(value, maxLength) {
   if (typeof value !== 'string') return null;
   const trimmed = value.trim();
   return trimmed ? trimmed.slice(0, maxLength) : null;
 }
 
-/**
- * Un modérateur ne voit et ne traite que les signalements de ses communes ;
- * un signalement sans commune reste dans la file de l'administrateur.
- * @param {{ isAdmin: boolean, cities: Array<{key: string}> }} access req.access
- */
 function canReview(access, report) {
   if (access?.isAdmin) return true;
   return Boolean(report?.city_key) && access?.cities?.some((c) => c.key === report.city_key);

@@ -22,13 +22,6 @@ export class CertificateView {
     this.#lastMode = "target";
   }
 
-  /**
-   * Distance lisible : « 42 m », « 1,3 km », ou le texte donné si aucun clic.
-   * @param {number} meters
-   * @param {string} noAnswerText
-   * @param {string} [lang]
-   * @returns {string}
-   */
   static formatDistance(meters, noAnswerText, lang = "fr") {
     if (typeof meters !== "number" || !Number.isFinite(meters) || meters < 0) {
       return noAnswerText;

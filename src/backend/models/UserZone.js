@@ -3,14 +3,6 @@ import { USER_ZONES_FILE } from '../config/paths.js';
 import { readJsonFile, updateJsonFile } from '../utils/jsonStore.js';
 import { sameUsername } from '../utils/identifiers.js';
 
-/**
- * Communes confiées à un modérateur ou super-modérateur (sa « zone »).
- * - Mode PostgreSQL : table `user_zones`.
- * - Mode local : fichier user_zones.json.
- * Une candidature acceptée ajoute sa commune ; un administrateur peut aussi
- * en ajouter ou en retirer directement.
- */
-
 async function readFileZones() {
   const items = await readJsonFile(USER_ZONES_FILE, []);
   return Array.isArray(items) ? items : [];
@@ -21,9 +13,6 @@ function byCityName(a, b) {
 }
 
 export class UserZone {
-  /**
-   * @returns {Promise<Array<{key: string, name: string}>>}
-   */
   static async getCities(username) {
     if (!username) return [];
     if (isDatabaseEnabled()) {
@@ -40,10 +29,6 @@ export class UserZone {
       .sort(byCityName);
   }
 
-  /**
-   * Toutes les zones, regroupées par compte (pseudo en minuscules).
-   * @returns {Promise<Map<string, Array<{key: string, name: string}>>>}
-   */
   static async getAllByUser() {
     const rows = isDatabaseEnabled()
       ? (await pool.query('SELECT username, city_key, city_name FROM user_zones')).rows
@@ -58,7 +43,6 @@ export class UserZone {
     return byUser;
   }
 
-  /** Ajoute une commune à la zone (sans effet si elle y est déjà). */
   static async add(username, cityKey, cityName, grantedBy = null) {
     if (isDatabaseEnabled()) {
       await pool.query(
@@ -81,9 +65,6 @@ export class UserZone {
     });
   }
 
-  /**
-   * @returns {Promise<boolean>} false si la commune n'était pas dans la zone.
-   */
   static async remove(username, cityKey) {
     if (isDatabaseEnabled()) {
       const result = await pool.query(
@@ -100,7 +81,6 @@ export class UserZone {
     });
   }
 
-  /** Vide la zone d'un compte (retour au rôle de joueur). */
   static async clear(username) {
     if (isDatabaseEnabled()) {
       await pool.query('DELETE FROM user_zones WHERE LOWER(username) = LOWER($1)', [username]);

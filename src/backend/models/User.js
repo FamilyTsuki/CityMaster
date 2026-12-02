@@ -3,40 +3,16 @@ import { USERS_FILE } from '../config/paths.js';
 import { readJsonFile, updateJsonFile } from '../utils/jsonStore.js';
 import { sameUsername } from '../utils/identifiers.js';
 
-/**
- * Comptes joueurs.
- * - Mode PostgreSQL : la table `users` est la seule source de vérité.
- * - Mode local (sans base) : le fichier users.json la remplace.
- * Les deux sources ne sont jamais mélangées : leurs identifiants numériques
- * se recouvrent et désigneraient des personnes différentes. À chaque connexion
- * à PostgreSQL, les comptes de users.json absents de la base y sont ajoutés
- * (importFileUsersIntoDatabase, sans effet sur les comptes déjà présents).
- */
 const PUBLIC_COLUMNS = 'id, username, profile_image_url, is_admin, role';
 
-/**
- * Rôles, du moins au plus étendu. `role` est la référence ; la colonne
- * `is_admin` reste tenue à jour (is_admin = role admin) pour les anciennes
- * versions et les comptes de users.json écrits avant l'ajout des rôles.
- */
 export const ROLES = ['player', 'moderator', 'super_moderator', 'admin'];
 export const ZONE_ROLES = ['moderator', 'super_moderator'];
 
-/**
- * Le rôle administrateur vient uniquement du stockage des comptes
- * (npm run make-admin). Un pseudo seul ne donne aucun droit : quiconque
- * crée le compte, y compris par Google, en hériterait.
- */
 export function isUserAdmin(user) {
   if (!user) return false;
   return user.role === 'admin' || user.is_admin === true || user.is_admin === 'true';
 }
 
-/**
- * Rôle effectif d'un compte. Un compte sans champ `role` (users.json d'avant
- * les rôles) est administrateur si is_admin est vrai, joueur sinon.
- * @returns {'player'|'moderator'|'super_moderator'|'admin'}
- */
 export function getUserRole(user) {
   if (!user) return 'player';
   if (isUserAdmin(user)) return 'admin';
@@ -131,10 +107,6 @@ export class User {
     });
   }
 
-  /**
-   * Recherche insensible à la casse. Renvoie aussi le hash du mot de passe
-   * (nécessaire à la connexion) : ne jamais renvoyer cet objet tel quel au client.
-   */
   static async findByUsername(username) {
     if (!username || typeof username !== 'string') return null;
     if (isDatabaseEnabled()) {
@@ -162,14 +134,6 @@ export class User {
     return toPublicUser(users.find((u) => Number(u.id) === numericId));
   }
 
-  /**
-   * Compte désigné par une session (contenu du JWT), ou null pour un invité.
-   * Le pseudo du jeton doit correspondre : un jeton émis par le mode local
-   * porte un identifiant de users.json qui, dans PostgreSQL, peut désigner
-   * une autre personne.
-   * @param {{ id?: unknown, username?: string, is_guest?: boolean }} session
-   * @returns {Promise<object|null>}
-   */
   static async findForSession(session) {
     if (!session || session.is_guest) return null;
     const user = await this.findById(session.id);
@@ -177,13 +141,6 @@ export class User {
     return user;
   }
 
-  /**
-   * Ajoute à PostgreSQL les comptes de users.json qui n'y sont pas (même pseudo,
-   * sans tenir compte de la casse). Les versions précédentes se rabattaient
-   * sur ce fichier quand la base ne répondait pas : ces comptes restent ainsi
-   * utilisables. Ne modifie pas users.json et ne touche pas aux comptes existants.
-   * @returns {Promise<number>} Nombre de comptes ajoutés.
-   */
   static async importFileUsersIntoDatabase() {
     if (!isDatabaseEnabled()) return 0;
     const fileUsers = await readFileUsers();
@@ -252,11 +209,6 @@ export class User {
     );
   }
 
-  /**
-   * Donne ou retire les droits administrateur d'un compte existant. Le retrait
-   * ne touche pas un compte qui n'est pas administrateur.
-   * @returns {Promise<object|null>} null si le compte n'existe pas.
-   */
   static async setAdminStatus(username, isAdmin = true) {
     if (!username || typeof username !== 'string') return null;
     const user = await User.findByUsername(username);
@@ -265,12 +217,6 @@ export class User {
     return user.role === 'admin' ? User.setRole(user.username, 'player') : toPublicUser(user);
   }
 
-  /**
-   * Change le rôle d'un compte existant (is_admin suit).
-   * @param {string} username
-   * @param {'player'|'moderator'|'super_moderator'|'admin'} role
-   * @returns {Promise<object|null>} null si le compte n'existe pas.
-   */
   static async setRole(username, role) {
     if (!username || typeof username !== 'string') return null;
     if (!ROLES.includes(role)) throw new Error(`Invalid role: ${role}`);
@@ -285,10 +231,6 @@ export class User {
     return updateFileUser((u) => sameUsername(u.username, username), { role, is_admin: isAdmin });
   }
 
-  /**
-   * Comptes qui ont un rôle autre que joueur.
-   * @returns {Promise<Array<{id: number, username: string, role: string}>>}
-   */
   static async listStaff() {
     if (isDatabaseEnabled()) {
       const result = await pool.query(

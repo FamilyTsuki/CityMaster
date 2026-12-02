@@ -1,11 +1,3 @@
-/**
- * Incrémente la version dans package.json, public/sw.js (CACHE_NAME),
- * public/index.html (?v=...) et README.md, puis copie CHANGELOG.md dans public/.
- *
- * Usage : node scripts/bump-version.js <patch|minor|major> ["Description"] ["Catégorie"]
- * Si une description est donnée et que l'entrée n'existe pas encore, une entrée
- * Keep a Changelog est ajoutée (catégorie « Modifié » par défaut).
- */
 import fs from 'fs/promises';
 import path from 'path';
 import { fileURLToPath } from 'url';

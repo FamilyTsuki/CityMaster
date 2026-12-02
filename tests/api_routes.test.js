@@ -30,7 +30,6 @@ test('le jeton en paramètre d’URL n’est accepté que pour le flux SSE', asy
   const profile = await fetch(`${baseUrl}/api/profile?token=${token}`);
   assert.equal(profile.status, 401);
 
-  // Accepté (puis refusé plus loin car il n'y a pas de base de données).
   const stream = await fetch(`${baseUrl}/api/rooms/ABC123/stream?token=${token}`);
   assert.equal(stream.status, 503);
 });
