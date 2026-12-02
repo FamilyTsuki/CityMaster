@@ -3,6 +3,14 @@
 Toutes les modifications notables apportées au projet CityMaster sont documentées dans ce fichier.
 Le format est basé sur [Keep a Changelog](https://keepachangelog.com/fr/1.0.0/) et ce projet adhère à [Semantic Versioning](https://semver.org/lang/fr/).
 
+## [2.25.9] - 2026-12-02
+
+### Corrigé
+- Turf est chargé avec `?v=X.Y.Z` : Cloudflare servait encore l'ancienne version 6.5 en cache, bloquée par le CSP (`new Function` interdit sans `'unsafe-eval'`), ce qui cassait les calculs de distance.
+- Le service worker ajoute le nom du cache aux URL qu'il précharge, pour ne plus récupérer une copie périmée depuis le cache Cloudflare.
+
+---
+
 ## [2.25.8] - 2026-12-02
 
 ### Corrigé

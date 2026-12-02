@@ -1,4 +1,4 @@
-const CACHE_NAME = 'citymaster-v114';
+const CACHE_NAME = 'citymaster-v115';
 const TILE_CACHE = 'citymaster-tiles-v1';
 const DATA_CACHE = 'citymaster-data-v1';
 const MAX_TILES = 4000;
@@ -113,7 +113,8 @@ self.addEventListener("install", (event) => {
     caches.open(CACHE_NAME).then((cache) => {
       return Promise.allSettled(
         STATIC_ASSETS.map((asset) => {
-          return fetch(asset, { cache: "reload" }).then((response) => {
+          const versioned = `${asset}${asset.includes("?") ? "&" : "?"}sw=${CACHE_NAME}`;
+          return fetch(versioned, { cache: "reload" }).then((response) => {
             if (response && response.ok) {
               return cache.put(asset, response);
             }
