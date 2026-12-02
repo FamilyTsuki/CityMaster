@@ -3,6 +3,15 @@
 Toutes les modifications notables apportées au projet CityMaster sont documentées dans ce fichier.
 Le format est basé sur [Keep a Changelog](https://keepachangelog.com/fr/1.0.0/) et ce projet adhère à [Semantic Versioning](https://semver.org/lang/fr/).
 
+## [2.25.5] - 2026-12-02
+
+### Amélioré
+- Chargement : le code, les styles et les gabarits de l'application sont servis depuis le cache du service worker puis mis à jour en arrière-plan. Avant, chaque visite refaisait environ 70 requêtes réseau. Comportement inchangé sur localhost.
+- L'écran de chargement initial n'apparaît qu'après 400 ms, ce qui supprime le flash quand l'application démarre vite.
+- Leaflet et Turf sont chargés en `defer` et ne bloquent plus l'analyse de la page.
+
+---
+
 ## [2.25.4] - 2026-12-02
 
 ### Corrigé

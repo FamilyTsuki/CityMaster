@@ -1,4 +1,4 @@
-const CACHE_NAME = 'citymaster-v110';
+const CACHE_NAME = 'citymaster-v111';
 // Caches conservés d'une version à l'autre : le fond de carte et les
 // corrections d'administration doivent rester disponibles hors-ligne.
 const TILE_CACHE = 'citymaster-tiles-v1';
@@ -194,6 +194,22 @@ self.addEventListener("fetch", (event) => {
     !url.pathname.startsWith("/assets/data/custom_");
   const isCustomDataFile = url.pathname.startsWith("/assets/data/custom_");
 
+  // Code et gabarits de l'application : réponse immédiate depuis le cache,
+  // mise à jour en arrière-plan. Chaque nouvelle version change CACHE_NAME et
+  // recharge tout à l'installation. En local, on reste en réseau d'abord.
+  const isLocalDev =
+    self.location.hostname === "localhost" ||
+    self.location.hostname === "127.0.0.1";
+  const isAppShell =
+    isAllowedCdn ||
+    (url.origin === self.location.origin &&
+      /^\/(src|screens|vendor|assets\/(styles|js|i18n))\//.test(url.pathname));
+
+  if (isAppShell && !isLocalDev) {
+    event.respondWith(staleWhileRevalidate(event, isAllowedCdn));
+    return;
+  }
+
   event.respondWith(
     fetch(event.request)
       .then((networkResponse) => {
@@ -225,6 +241,33 @@ self.addEventListener("fetch", (event) => {
       }),
   );
 });
+
+async function staleWhileRevalidate(event, isCdn) {
+  const cache = await caches.open(CACHE_NAME);
+  const cached = await cache.match(event.request, { ignoreSearch: true });
+
+  const update = fetch(event.request)
+    .then((response) => {
+      const ok =
+        response &&
+        response.status === 200 &&
+        (response.type === "basic" || (isCdn && response.type === "cors"));
+      if (ok) {
+        // Clé sans paramètre : le précache stocke les chemins nus.
+        const key = new URL(event.request.url);
+        if (!isCdn) key.search = "";
+        cache.put(key.href, response.clone());
+      }
+      return response;
+    })
+    .catch(() => null);
+
+  if (cached) {
+    event.waitUntil(update);
+    return cached;
+  }
+  return (await update) || Response.error();
+}
 
 let tilePutCount = 0;
 
