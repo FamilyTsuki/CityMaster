@@ -3,6 +3,21 @@
 Toutes les modifications notables apportées au projet CityMaster sont documentées dans ce fichier.
 Le format est basé sur [Keep a Changelog](https://keepachangelog.com/fr/1.0.0/) et ce projet adhère à [Semantic Versioning](https://semver.org/lang/fr/).
 
+## [2.26.0] - 2026-12-15
+
+### Ajouté
+- Écran de génération d'une ville : raison de l'attente, serveur Overpass interrogé et temps écoulé.
+- Route `GET /api/cities/:key/generation` qui renvoie l'avancement d'une génération en cours.
+
+### Corrigé
+- Génération d'une ville : une réponse Overpass `200` contenant `runtime error` n'est plus prise pour une commune sans rue ; le serveur suivant est essayé.
+- Recherche de ville : les résultats Nominatim autres que des relations sont ignorés (leur identifiant était lu comme un identifiant de relation).
+
+### Tests
+- Suivi de l'avancement d'une génération et reprise sur `runtime error`.
+
+---
+
 ## [2.25.9] - 2026-12-02
 
 ### Corrigé

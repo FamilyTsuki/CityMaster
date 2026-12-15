@@ -28,6 +28,22 @@
   }
 }
 
+.loading-details {
+  max-width: min(32rem, 100%);
+  padding-inline: var(--space-md);
+  text-align: center;
+  color: var(--text-muted);
+  font-size: 0.9rem;
+}
+
+.loading-details p {
+  margin: var(--space-xs) 0 0;
+}
+
+.loading-details-status {
+  font-variant-numeric: tabular-nums;
+}
+
 .search-loader {
   position: absolute;
   right: 1rem;

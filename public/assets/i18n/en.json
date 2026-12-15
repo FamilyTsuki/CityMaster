@@ -157,13 +157,15 @@
     "date": "Date"
   },
   "loading": {
-    "generating_city": "Generating map data (this may take a few seconds)...",
+    "generating_city": "Generating map data...",
     "init_session": "Initializing secure game session...",
     "loading_streets": "Loading map data...",
     "restoring": "Restoring your game session...",
     "calculating_room_results": "Calculating room standings...",
     "launching_multiplayer": "Launching multiplayer test...",
-    "resetting_room": "Resetting room..."
+    "resetting_room": "Resetting room...",
+    "generating_why": "First game in this city: downloading its streets from OpenStreetMap.",
+    "overpass_server": "Overpass server {server}/{count} ({host})"
   },
   "game": {
     "loading_geo": "Loading map data...",

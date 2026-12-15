@@ -170,13 +170,19 @@ export class GameController {
         this.#gameView.updateComboBadge(1);
         this.#gameView.showLoading(i18n.t("loading.generating_city"));
 
-        const generateResponse = await ApiService.post("/cities/generate", {
-          cityKey: cityKey,
-          name: cityData.name,
-          osmId: cityData.osmId || cityData.osm_id,
-          osm_id: cityData.osm_id || cityData.osmId,
-          bbox: bbox,
-        });
+        const stopWatching = this.#watchCityGeneration(cityKey);
+        let generateResponse;
+        try {
+          generateResponse = await ApiService.post("/cities/generate", {
+            cityKey: cityKey,
+            name: cityData.name,
+            osmId: cityData.osmId || cityData.osm_id,
+            osm_id: cityData.osm_id || cityData.osmId,
+            bbox: bbox,
+          });
+        } finally {
+          stopWatching();
+        }
 
         let startResponse = generateResponse;
         if (generateResponse.ok) {
@@ -361,6 +367,52 @@ export class GameController {
       }
       this.roomCode = null;
     }
+  }
+
+  #watchCityGeneration(cityKey) {
+    const i18n = I18nService.getInstance();
+    const startedAt = Date.now();
+    let progress = null;
+    let pollTimer = null;
+    let tickTimer = null;
+
+    const render = () => {
+      const parts = [];
+      if (progress?.active) {
+        parts.push(
+          i18n.t("loading.overpass_server", {
+            server: progress.server,
+            count: progress.serverCount,
+            host: progress.host,
+          }),
+        );
+      }
+      parts.push(`${Math.round((Date.now() - startedAt) / 1000)} s`);
+      this.#gameView.showLoadingDetails({
+        why: i18n.t("loading.generating_why"),
+        status: parts.join(" · "),
+      });
+    };
+
+    const poll = async () => {
+      const res = await ApiService.get(`/cities/${encodeURIComponent(cityKey)}/generation`);
+      if (res.ok && res.data) progress = res.data;
+      if (tickTimer) pollTimer = setTimeout(poll, 2000);
+    };
+
+    const showTimer = setTimeout(() => {
+      tickTimer = setInterval(render, 1000);
+      render();
+      poll();
+    }, 1500);
+
+    return () => {
+      clearTimeout(showTimer);
+      clearTimeout(pollTimer);
+      clearInterval(tickTimer);
+      tickTimer = null;
+      this.#gameView.showLoadingDetails(null);
+    };
   }
 
   #handleAuthError() {

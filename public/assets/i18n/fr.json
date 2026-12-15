@@ -157,13 +157,15 @@
     "date": "Date"
   },
   "loading": {
-    "generating_city": "Génération des données cartographiques (cela peut prendre quelques secondes)...",
+    "generating_city": "Génération des données cartographiques...",
     "init_session": "Initialisation de la session de jeu sécurisée...",
     "loading_streets": "Chargement des données cartographiques...",
     "restoring": "Restauration de votre partie...",
     "calculating_room_results": "Calcul du classement du salon...",
     "launching_multiplayer": "Lancement du test multijoueurs...",
-    "resetting_room": "Réinitialisation du salon..."
+    "resetting_room": "Réinitialisation du salon...",
+    "generating_why": "Première partie dans cette ville : téléchargement des rues depuis OpenStreetMap.",
+    "overpass_server": "Serveur Overpass {server}/{count} ({host})"
   },
   "game": {
     "loading_geo": "Chargement des données géographiques...",

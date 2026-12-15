@@ -21,6 +21,7 @@ async function limitNewCities(req, res, next) {
 
 router.get('/', authenticateToken, CityController.getCities);
 router.post('/generate', authenticateToken, limitNewCities, CityController.generateCity);
+router.get('/:key/generation', authenticateToken, CityController.getGenerationStatus);
 router.get('/:key/difficulties', authenticateToken, CityController.getDifficulties);
 router.patch('/:key/verify', requireCityValidator, CityController.toggleVerification);
 

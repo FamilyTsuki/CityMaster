@@ -19,6 +19,7 @@ const OVERPASS_TIMEOUT_MS = 60000;
 const BBOX_PATTERN = /^-?\d+(\.\d+)?,-?\d+(\.\d+)?,-?\d+(\.\d+)?,-?\d+(\.\d+)?$/;
 
 const pendingGenerations = new Map();
+const generationProgress = new Map();
 
 function isOutsideBbox(lat, lon, bboxLimits) {
   return (
@@ -32,7 +33,7 @@ function isOutsideBbox(lat, lon, bboxLimits) {
 
 async function fetchOverpassStreets(osmId, bboxLimits, cityKey) {
   const relId = osmId > 3600000000 ? osmId - 3600000000 : osmId;
-  const query = `[out:json][timeout:30];
+  const query = `[out:json][timeout:50];
         relation(${relId});map_to_area->.a;
         (
           way(area.a)["highway"~"trunk|primary|secondary|tertiary|unclassified|residential|living_street"]["name"];
@@ -47,7 +48,8 @@ async function fetchOverpassStreets(osmId, bboxLimits, cityKey) {
         out geom;`;
 
   let lastError = null;
-  for (const server of OVERPASS_SERVERS) {
+  for (const [index, server] of OVERPASS_SERVERS.entries()) {
+    generationProgress.set(cityKey, { server: index + 1, host: new URL(server).host });
     const controller = new AbortController();
     const timeoutId = setTimeout(() => controller.abort(), OVERPASS_TIMEOUT_MS);
     try {
@@ -64,7 +66,11 @@ async function fetchOverpassStreets(osmId, bboxLimits, cityKey) {
       if (!response.ok) {
         throw new Error(`Status ${response.status}`);
       }
-      return CityController.convertToGeoJSON(await response.json(), bboxLimits);
+      const data = await response.json();
+      if (/runtime error/i.test(data?.remark || '')) {
+        throw new Error(`Overpass ${data.remark}`);
+      }
+      return CityController.convertToGeoJSON(data, bboxLimits);
     } catch (error) {
       lastError = error;
       console.warn(`Failed on ${server} for ${cityKey}: ${error.message}`);
@@ -85,6 +91,18 @@ export class CityController {
       console.error('Error fetching cities:', error);
       res.status(500).json({ error: 'Internal server error' });
     }
+  }
+
+  static getGenerationStatus(req, res) {
+    const cityKey = req.params.key;
+    if (!isValidCityKey(cityKey)) {
+      return res.status(400).json({ error: 'Invalid cityKey' });
+    }
+    const progress = generationProgress.get(cityKey);
+    if (!progress) {
+      return res.json({ active: false });
+    }
+    res.json({ active: true, ...progress, serverCount: OVERPASS_SERVERS.length });
   }
 
   static async toggleVerification(req, res) {
@@ -256,6 +274,7 @@ export class CityController {
         console.log(`Generating data for ${name} (OSM ID: ${parsedOsmId}) -> ${cityKey}.json`);
         generation = fetchOverpassStreets(parsedOsmId, bboxLimits, cityKey).finally(() => {
           pendingGenerations.delete(cityKey);
+          generationProgress.delete(cityKey);
         });
         pendingGenerations.set(cityKey, generation);
       }

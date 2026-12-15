@@ -135,6 +135,7 @@ export class City {
       for (const result of results) {
           if (
             !result.osm_id ||
+            (result.osm_type && result.osm_type !== "relation") ||
             !result.boundingbox ||
             result.boundingbox.length < 4
           ) {
