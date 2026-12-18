@@ -170,7 +170,7 @@ export class GameController {
         this.#gameView.updateComboBadge(1);
         this.#gameView.showLoading(i18n.t("loading.generating_city"));
 
-        const stopWatching = this.#watchCityGeneration(cityKey);
+        const generation = this.#watchCityGeneration(cityKey);
         let generateResponse;
         try {
           generateResponse = await ApiService.post("/cities/generate", {
@@ -180,8 +180,11 @@ export class GameController {
             osm_id: cityData.osm_id || cityData.osmId,
             bbox: bbox,
           });
+          if (generateResponse.status === 202) {
+            generateResponse = await generation.result;
+          }
         } finally {
-          stopWatching();
+          generation.stop();
         }
 
         let startResponse = generateResponse;
@@ -203,7 +206,12 @@ export class GameController {
             this.#handleAuthError();
             return;
           }
-          throw new Error(i18n.formatError(startResponse.data?.error));
+          const retryAfter = startResponse.data?.retryAfter;
+          throw new Error(
+            retryAfter
+              ? i18n.t("errors.overpass_retry", { seconds: retryAfter })
+              : i18n.formatError(startResponse.data?.error),
+          );
         } else {
           startData = startResponse.data;
         }
@@ -375,15 +383,20 @@ export class GameController {
     let progress = null;
     let pollTimer = null;
     let tickTimer = null;
+    let resolveResult;
+    const result = new Promise((resolve) => {
+      resolveResult = resolve;
+    });
+    const finishedStatus = { done: 200, empty: 422, failed: 503 };
+    let jobSeen = false;
 
     const render = () => {
       const parts = [];
-      if (progress?.active) {
+      if (progress?.status === "running") {
         parts.push(
           i18n.t("loading.overpass_server", {
             server: progress.server,
             count: progress.serverCount,
-            host: progress.host,
           }),
         );
       }
@@ -396,7 +409,14 @@ export class GameController {
 
     const poll = async () => {
       const res = await ApiService.get(`/cities/${encodeURIComponent(cityKey)}/generation`);
-      if (res.ok && res.data) progress = res.data;
+      if (res.ok && res.data) {
+        progress = res.data;
+        // "idle" après un job vu : le serveur a redémarré pendant la génération.
+        const status =
+          finishedStatus[progress.status] ?? (jobSeen && progress.status === "idle" ? 503 : null);
+        jobSeen ||= progress.status !== "idle";
+        if (status) resolveResult({ ok: status === 200, status, data: progress });
+      }
       if (tickTimer) pollTimer = setTimeout(poll, 2000);
     };
 
@@ -406,12 +426,15 @@ export class GameController {
       poll();
     }, 1500);
 
-    return () => {
-      clearTimeout(showTimer);
-      clearTimeout(pollTimer);
-      clearInterval(tickTimer);
-      tickTimer = null;
-      this.#gameView.showLoadingDetails(null);
+    return {
+      result,
+      stop: () => {
+        clearTimeout(showTimer);
+        clearTimeout(pollTimer);
+        clearInterval(tickTimer);
+        tickTimer = null;
+        this.#gameView.showLoadingDetails(null);
+      },
     };
   }
 

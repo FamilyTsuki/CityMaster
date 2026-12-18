@@ -165,7 +165,7 @@
     "launching_multiplayer": "Launching multiplayer test...",
     "resetting_room": "Resetting room...",
     "generating_why": "First game in this city: downloading its streets from OpenStreetMap.",
-    "overpass_server": "Overpass server {server}/{count} ({host})"
+    "overpass_server": "Server {server}/{count}"
   },
   "game": {
     "loading_geo": "Loading map data...",
@@ -507,6 +507,7 @@
     "user_exists": "Username is already taken.",
     "not_enough_streets_difficulty": "This municipality does not have enough compatible roads for this difficulty level (e.g. not enough major roads for Easy). Please choose another difficulty.",
     "overpass_busy": "The map server (Overpass API) is busy or unavailable. Please try again.",
+    "overpass_retry": "Map servers are overloaded. Try again in {seconds} s.",
     "loading_error": "Loading error.",
     "game_session_invalid": "This game is no longer valid. Please start a new one."
   },

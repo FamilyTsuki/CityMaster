@@ -165,7 +165,7 @@
     "launching_multiplayer": "Lancement du test multijoueurs...",
     "resetting_room": "Réinitialisation du salon...",
     "generating_why": "Première partie dans cette ville : téléchargement des rues depuis OpenStreetMap.",
-    "overpass_server": "Serveur Overpass {server}/{count} ({host})"
+    "overpass_server": "Serveur {server}/{count}"
   },
   "game": {
     "loading_geo": "Chargement des données géographiques...",
@@ -507,6 +507,7 @@
     "user_exists": "Nom d'utilisateur déjà utilisé.",
     "not_enough_streets_difficulty": "Cette commune ne possède pas assez de routes compatibles avec ce niveau de difficulté (ex: pas assez de grands axes pour Facile). Veuillez choisir une autre difficulté.",
     "overpass_busy": "Le serveur de cartographie (Overpass API) est surchargé ou indisponible. Veuillez réessayer.",
+    "overpass_retry": "Les serveurs de cartographie sont saturés. Réessayez dans {seconds} s.",
     "loading_error": "Erreur de chargement.",
     "game_session_invalid": "Cette partie n'est plus valide. Veuillez en lancer une nouvelle."
   },

@@ -6,15 +6,19 @@ Le format est basé sur [Keep a Changelog](https://keepachangelog.com/fr/1.0.0/)
 ## [2.26.0] - 2026-12-15
 
 ### Ajouté
-- Écran de génération d'une ville : raison de l'attente, serveur Overpass interrogé et temps écoulé.
-- Route `GET /api/cities/:key/generation` qui renvoie l'avancement d'une génération en cours.
+- Écran de génération d'une ville : raison de l'attente, serveur Overpass interrogé (2/4) et temps écoulé.
+- Route `GET /api/cities/:key/generation` : avancement et résultat d'une génération.
+
+### Modifié
+- `POST /api/cities/generate` attend au plus 20 s puis répond `202` ; le client suit la fin par `/generation`. Une génération longue ne dépasse plus la limite de 100 s de Cloudflare (`524`).
+- Après l'échec de tous les serveurs Overpass, une ville n'est pas régénérée pendant 2 min (`503` avec `Retry-After`) et le joueur voit le délai restant.
 
 ### Corrigé
 - Génération d'une ville : une réponse Overpass `200` contenant `runtime error` n'est plus prise pour une commune sans rue ; le serveur suivant est essayé.
 - Recherche de ville : les résultats Nominatim autres que des relations sont ignorés (leur identifiant était lu comme un identifiant de relation).
 
 ### Tests
-- Suivi de l'avancement d'une génération et reprise sur `runtime error`.
+- Génération : suivi de l'avancement, réponse `202`, délai après échec, commune sans rue, reprise sur `runtime error`.
 
 ---
 
