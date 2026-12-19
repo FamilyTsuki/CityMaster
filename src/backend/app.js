@@ -5,6 +5,12 @@ import fs from 'fs';
 import compression from 'compression';
 import { ROOT_DIR, PUBLIC_DIR, UPLOADS_DIR } from './config/paths.js';
 import { configureHelmet, globalRateLimiter } from './middleware/security.js';
+import {
+  renderIndexHtml,
+  renderRobots,
+  renderSitemap,
+  resolvePage,
+} from './services/SeoService.js';
 
 import authRoutes from './routes/auth.routes.js';
 import scoreRoutes from './routes/scores.routes.js';
@@ -39,6 +45,7 @@ export function createApp() {
   app.use(compression());
   app.use(
     express.static(PUBLIC_DIR, {
+      index: false,
       setHeaders: (res, filepath) => {
         if (filepath.endsWith('sw.js')) {
           res.setHeader('Service-Worker-Allowed', '/');
@@ -148,8 +155,24 @@ export function createApp() {
     res.status(404).json({ error: 'API route not found' });
   });
 
+  app.get('/robots.txt', (req, res) => {
+    res.type('text/plain; charset=utf-8').send(renderRobots());
+  });
+
+  app.get('/sitemap.xml', (req, res) => {
+    res.type('application/xml; charset=utf-8').send(renderSitemap());
+  });
+
   app.get(/^(?!\/api).*/, (req, res) => {
-    res.sendFile(path.join(PUBLIC_DIR, 'index.html'));
+    if (path.extname(req.path)) {
+      return res.sendStatus(404);
+    }
+    const page = resolvePage(req.path, req.query);
+    res.setHeader(
+      'Cache-Control',
+      'no-store, no-cache, must-revalidate, proxy-revalidate',
+    );
+    res.status(page.route ? 200 : 404).type('html').send(renderIndexHtml(page));
   });
 
   return app;
