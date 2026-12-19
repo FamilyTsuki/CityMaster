@@ -2,8 +2,6 @@ import { I18nService } from '../services/I18nService.js';
 import { sanitizeStreetFeature } from '../services/SpatialService.js';
 
 const ONLINE_MAX_NATIVE_ZOOM = 18;
-// Tuiles téléchargées d'avance pour jouer hors-ligne : au-delà, Leaflet agrandit
-// les tuiles du dernier niveau disponible.
 const PREFETCH_MIN_ZOOM = 13;
 const PREFETCH_MAX_ZOOM = 16;
 const PREFETCH_MAX_TILES = 800;
@@ -133,11 +131,6 @@ export class MapView {
       : `https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png?key=${key}`;
   }
 
-  /**
-   * Hors-ligne, la carte n'affiche que les niveaux de zoom téléchargés d'avance
-   * (agrandis au-delà) au lieu de tuiles grises.
-   * @param {boolean} offline
-   */
   setOfflineMode(offline) {
     if (!this.#tileLayer) return;
     const maxNativeZoom = offline ? PREFETCH_MAX_ZOOM : ONLINE_MAX_NATIVE_ZOOM;
@@ -146,13 +139,6 @@ export class MapView {
     this.#tileLayer.redraw();
   }
 
-  /**
-   * Télécharge en arrière-plan les tuiles du style courant couvrant la ville,
-   * pour qu'elle reste jouable hors-ligne. Le service worker les conserve.
-   * Les niveaux de zoom sont ajoutés tant que le total reste sous
-   * PREFETCH_MAX_TILES ; rien n'est fait en mode économie de données.
-   * @param {string|null} bboxString "sud,ouest,nord,est"
-   */
   async prefetchCityTiles(bboxString) {
     if (!bboxString || typeof L === 'undefined') return;
     if (typeof navigator !== 'undefined' && navigator.connection?.saveData) return;

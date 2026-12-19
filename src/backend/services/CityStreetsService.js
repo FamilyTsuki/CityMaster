@@ -24,26 +24,12 @@ function isMicroSegment(feature) {
   return length > 0 && length < MIN_STREET_LENGTH_METERS;
 }
 
-/**
- * Lit le fichier GeoJSON généré d'une ville.
- * @returns {Promise<object|null>} null si la ville n'a pas encore été générée.
- */
 export async function loadCityGeoJSON(cityKey) {
   const geojson = await readJsonFile(cityDataFile(cityKey), null);
   if (!geojson || !Array.isArray(geojson.features)) return null;
   return geojson;
 }
 
-/**
- * Rues jouables d'une ville : une entrée par nom de rue, avec sa difficulté.
- * C'est la seule fonction qui décide quelles rues existent et dans quelle
- * difficulté elles tombent ; /api/game/start et /api/cities/:key/difficulties
- * l'utilisent toutes les deux pour rester cohérentes.
- *
- * @param {string} cityKey
- * @returns {Promise<{ streets: Array<{ feature: object, difficulty: string }>, disablePlaces: boolean } | null>}
- *   null si la ville n'a pas encore été générée.
- */
 export async function getPlayableStreets(cityKey) {
   const geojson = await loadCityGeoJSON(cityKey);
   if (!geojson) return null;
@@ -81,9 +67,6 @@ export async function getPlayableStreets(cityKey) {
       return;
     }
 
-    // Plusieurs tronçons portent le même nom : une difficulté explicite sur un
-    // tronçon (rue personnalisée) l'emporte, sauf si un administrateur a déjà
-    // forcé la difficulté de cette rue.
     const originalNameKey = (feature.properties.originalName || '').toLowerCase().trim();
     const hasOverride = overrides[nameKey] || (originalNameKey && overrides[originalNameKey]);
     const explicit = feature.properties.difficulty;
@@ -103,11 +86,6 @@ export async function getPlayableStreets(cityKey) {
   return { streets, disablePlaces: settings.disablePlaces };
 }
 
-/**
- * Difficultés proposables pour une ville : celles qui ont au moins 5 rues.
- * @param {Array<{ difficulty: string }>} streets
- * @returns {string[]}
- */
 export function getAvailableDifficulties(streets) {
   const counts = { easy: 0, medium: 0, hard: 0 };
   for (const street of streets) {
@@ -122,15 +100,6 @@ export function getAvailableDifficulties(streets) {
   return available;
 }
 
-/**
- * Tire `count` rues : d'abord celles de la difficulté demandée, puis des rues
- * de difficulté voisine si la ville n'en a pas assez.
- * @param {Array<{ feature: object, difficulty: string }>} streets
- * @param {string} difficulty
- * @param {number} count
- * @param {() => number} random Générateur dans [0, 1) (déterministe pour les salons).
- * @returns {Array<{ feature: object, difficulty: string }>}
- */
 export function pickStreets(streets, difficulty, count, random) {
   const shuffle = (items) => {
     let current = items.length;
@@ -153,19 +122,11 @@ export function pickStreets(streets, difficulty, count, random) {
     hard: ['medium', 'easy'],
   }[difficulty] || ['easy', 'hard'];
 
-  // Ordre d'appel du générateur inchangé depuis les versions précédentes
-  // (rues de secours puis rues demandées) : un salon déjà créé garde le même tirage.
   const fallbacks = fallbackOrder.map((d) => shuffle(ofDifficulty(d)));
   const primary = shuffle(matching);
   return [...primary, ...fallbacks.flat()].slice(0, count);
 }
 
-/**
- * Générateur pseudo-aléatoire déterministe (mulberry32) : tous les joueurs
- * d'un salon reçoivent les mêmes rues dans le même ordre.
- * @param {number} seed
- * @returns {() => number}
- */
 export function seededRandom(seed) {
   let state = seed;
   return () => {

@@ -1,8 +1,3 @@
-/**
- * Règles de jeu partagées par le serveur (parties en ligne) et le navigateur
- * (parties hors-ligne). Ce module ne dépend d'aucune bibliothèque : il peut
- * être importé des deux côtés.
- */
 export const GAME_MODES = ['target', 'sprint', 'identify'];
 export const GAME_DIFFICULTIES = ['easy', 'medium', 'hard', 'lotissement'];
 export const DEFAULT_SERIES_COUNT = 5;
@@ -14,37 +9,17 @@ const DEFAULT_TIME_LIMIT = 90;
 const PERFECT_DISTANCE_METERS = 15;
 const NEAR_DISTANCE_METERS = 100;
 
-/**
- * Plus haut score possible pour une manche (sprint parfait, combo x3).
- * Sert à rejeter les scores incohérents envoyés au serveur.
- */
 export const MAX_POINTS_PER_ROUND = (100 + 100) * 3;
 
-/**
- * Durée d'une manche en secondes selon la difficulté de la rue.
- * @param {string} difficulty
- * @returns {number}
- */
 export function getRoundTimeLimit(difficulty) {
   return ROUND_TIME_LIMITS[difficulty] || DEFAULT_TIME_LIMIT;
 }
 
-/**
- * Nombre de manches demandé, borné entre 1 et 50.
- * @param {unknown} value
- * @param {number} [fallback]
- * @returns {number}
- */
 export function normalizeSeriesCount(value, fallback = DEFAULT_SERIES_COUNT) {
   const parsed = parseInt(value, 10);
   return Number.isInteger(parsed) && parsed >= 1 && parsed <= MAX_SERIES_COUNT ? parsed : fallback;
 }
 
-/**
- * Normalise un nom de rue pour comparer la réponse du joueur (mode identify).
- * @param {unknown} text
- * @returns {string}
- */
 export function normalizeStreetAnswer(text) {
   if (typeof text !== 'string') return '';
   return text
@@ -54,19 +29,6 @@ export function normalizeStreetAnswer(text) {
     .trim();
 }
 
-/**
- * Évalue une manche.
- * @param {object} input
- * @param {'target'|'sprint'|'identify'} input.mode
- * @param {string} input.streetName Nom de la rue à trouver.
- * @param {number|null} [input.distanceMeters] Distance entre le clic et la rue (modes target/sprint), null si aucun clic.
- * @param {unknown} [input.answer] Réponse tapée (mode identify).
- * @param {number} [input.elapsedSeconds]
- * @param {number} input.timeLimit
- * @param {number} [input.streakCount] Série de bonnes réponses avant cette manche.
- * @returns {{ pointsEarned: number, isCorrect: boolean, distance: number, code: string,
- *   timeBonus: number, streakCount: number, multiplier: number, message: string }}
- */
 export function evaluateRound({
   mode,
   streetName,
@@ -154,12 +116,6 @@ export function evaluateRound({
   };
 }
 
-/**
- * Feedback renvoyé au client après une manche (même forme en ligne et hors-ligne).
- * @param {ReturnType<typeof evaluateRound>} result
- * @param {{ name: string, geometry: object }} street
- * @returns {object}
- */
 export function buildRoundFeedback(result, street) {
   const feedback = {
     correctName: street.name,

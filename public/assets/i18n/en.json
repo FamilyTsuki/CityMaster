@@ -1,7 +1,61 @@
 {
   "meta": {
-    "title": "CityMaster - Interactive Geography Game",
-    "description": "CityMaster - Educational and interactive geography game based on OpenStreetMap. Master your city map!"
+    "title": "CityMaster - Geography game to learn your city's streets",
+    "description": "Free geography quiz about the streets of your city: a street name appears, find it on the OpenStreetMap map. Play solo or with friends, in any town in France.",
+    "loader_tagline": "The geography game to learn the streets of your city.",
+    "noscript": "CityMaster is a free geography game: a street name appears and you find it on your town's map. Enable JavaScript to play.",
+    "routes": {
+      "home": {
+        "title": "CityMaster - Geography game to learn your city's streets",
+        "description": "Free geography quiz about the streets of your city: a street name appears, find it on the OpenStreetMap map. Play solo or with friends, in any town in France."
+      },
+      "setup": {
+        "title": "Choose a city and play - CityMaster",
+        "description": "Pick a town in France, a game mode and a difficulty, then find its streets on the map."
+      },
+      "support": {
+        "title": "Support the project - CityMaster",
+        "description": "CityMaster is free and ad-free. Find out how to support the project or report a map error."
+      },
+      "changelog": {
+        "title": "What's new and release history - CityMaster",
+        "description": "CityMaster release history: new features, fixes and improvements."
+      },
+      "legal": {
+        "title": "Legal notice and privacy - CityMaster",
+        "description": "Legal notice, personal data and licences (OpenStreetMap, ODbL) for CityMaster."
+      },
+      "login": {
+        "title": "Log in - CityMaster"
+      },
+      "register": {
+        "title": "Create an account - CityMaster"
+      },
+      "play": {
+        "title": "Game in progress - CityMaster"
+      },
+      "room": {
+        "title": "Multiplayer room - CityMaster"
+      },
+      "certificate": {
+        "title": "Game result - CityMaster"
+      },
+      "profile": {
+        "title": "My profile - CityMaster"
+      },
+      "admin": {
+        "title": "Map editor - CityMaster"
+      },
+      "moderation": {
+        "title": "Moderation - CityMaster"
+      },
+      "load": {
+        "title": "Loading city - CityMaster"
+      },
+      "not_found": {
+        "title": "Page not found - CityMaster"
+      }
+    }
   },
   "common": {
     "back": "Back",
@@ -32,14 +86,14 @@
     "login": "Sign In",
     "logout": "Sign Out",
     "admin": "Admin",
-    "legal": "Legal Notice & Privacy",
+    "legal": "Legal notice and privacy",
     "light_mode": "Light mode",
     "dark_mode": "Dark mode",
     "switch_to_light": "Switch to light mode",
     "switch_to_dark": "Switch to dark mode",
     "changelog_title": "View release notes",
     "changelog_aria": "CityMaster version history",
-    "support": "💖 Support the Project",
+    "support": "Support the project",
     "support_title": "Support CityMaster's development"
   },
   "changelog": {
@@ -85,10 +139,13 @@
     "a11y_desc": "CityMaster is dedicated to digital accessibility in accordance with RGAA and WCAG 2.1 AA standards (keyboard navigation, high contrast ratios, ARIA semantic landmarks, and motion reduction). In case of accessibility barriers, please contact support.tsuki.dev@gmail.com."
   },
   "landing": {
-    "hero_title": "Master the Geography of <span class=\"title-highlight\">YOUR CITY</span>",
-    "hero_subtitle": "Test your knowledge of streets, housing estates, and neighborhoods in real-time with OpenStreetMap.",
-    "play_now": "Play Now",
-    "team_rooms": "Team Competition"
+    "hero_title": "Find every street in <span class=\"title-highlight\">your city</span>",
+    "hero_subtitle": "A street name appears, you point to it on the map. Play solo or in a room with friends, on any commune in France.",
+    "play_now": "Play now",
+    "team_rooms": "Play with friends",
+    "preview_prompt": "Where is: Rue des Tanneurs?",
+    "preview_feedback": "Not bad! You are 48 m from the street.",
+    "preview_next": "Next street"
   },
   "auth": {
     "login_title": "Sign In",
@@ -154,13 +211,15 @@
     "date": "Date"
   },
   "loading": {
-    "generating_city": "Generating map data (this may take a few seconds)...",
+    "generating_city": "Generating map data...",
     "init_session": "Initializing secure game session...",
     "loading_streets": "Loading map data...",
     "restoring": "Restoring your game session...",
     "calculating_room_results": "Calculating room standings...",
     "launching_multiplayer": "Launching multiplayer test...",
-    "resetting_room": "Resetting room..."
+    "resetting_room": "Resetting room...",
+    "generating_why": "First game in this city: downloading its streets from OpenStreetMap.",
+    "overpass_server": "Server {server}/{count}"
   },
   "game": {
     "loading_geo": "Loading map data...",
@@ -213,7 +272,7 @@
     "time_bonus": " Time bonus: +{bonus} pts."
   },
   "leaderboard": {
-    "no_scores": "No scores recorded yet. Be the first!"
+    "no_scores": "No scores recorded yet. Be the first"
   },
   "sprint": {
     "time_out": "Time's up"
@@ -259,11 +318,11 @@
     "invite_link_label": "Invite link (click to copy):",
     "copy_link_title": "Click to copy invite link",
     "invite_url": "Room invite link",
-    "link_copied": "Invite link copied!",
+    "link_copied": "Invite link copied",
     "code_label_click": "Room code (click to copy):",
     "copy_code_title": "Click to copy code",
     "copy_code": "Copy room code",
-    "code_copied": "Code copied!",
+    "code_copied": "Code copied",
     "players_present": "Players Present",
     "session_status": "Session Status",
     "waiting_launch": "Waiting for launch...",
@@ -272,7 +331,7 @@
     "series_label": "Number of rounds:",
     "expires_label": "Expires in:",
     "start_test": "Start Test",
-    "waiting_host_launch": "The host will launch the test shortly. Get ready!",
+    "waiting_host_launch": "The host will launch the test shortly. Get ready",
     "results_title": "Final Room Leaderboard",
     "status_col": "Status",
     "restart_room": "Restart Room",
@@ -291,7 +350,7 @@
     "you": "You",
     "host_badge": "Host",
     "playing_badge": "Playing...",
-    "game_in_progress": "Game in progress!",
+    "game_in_progress": "Game in progress",
     "in_progress": "In progress...",
     "finished": "Finished"
   },
@@ -380,13 +439,13 @@
     "copy_btn": "Copy",
     "mark_resolved": "Mark resolved",
     "dismiss": "Dismiss",
-    "city_verified_success": "✓ City successfully marked as verified!",
+    "city_verified_success": "City marked as verified",
     "city_verification_removed": "Verification removed for this city.",
     "select_city_first": "Please select a city first.",
     "district_draw_error": "Please enter a name and place at least 3 points on the map.",
-    "route_saved_success": "Route saved successfully!",
+    "route_saved_success": "Route saved successfully",
     "reports_load_error": "Error loading reports.",
-    "copied_name": "Name \"{name}\" copied!",
+    "copied_name": "Name \"{name}\" copied",
     "resolved": "Resolved",
     "dismissed": "Dismissed",
     "dashboard_title": "Administration",
@@ -410,7 +469,7 @@
     "diff_easy": "Easy (Major axes)",
     "diff_medium": "Medium (Standard streets)",
     "diff_hard": "Hard (Small lanes / Dead ends)",
-    "add_segment": "➕ Add separate segment",
+    "add_segment": "Add separate segment",
     "street_names_toggle": "Show or hide street names on the map",
     "street_names_label": "Street names",
     "user_reports_title": "User Reports",
@@ -420,7 +479,76 @@
     "status_resolved": "Resolved",
     "status_dismissed": "Dismissed",
     "refresh": "Refresh",
-    "no_reports_found": "No reports found."
+    "no_reports_found": "No reports found.",
+    "moderation_dashboard_title": "Moderation",
+    "applications_title": "Moderators",
+    "applications_desc": "Pending applications and active moderators, by commune.",
+    "applications_empty": "No applications",
+    "application_approve": "Accept",
+    "application_reject": "Decline",
+    "application_revoke": "Remove",
+    "application_active": "Moderator",
+    "application_error": "Action failed",
+    "proposals_title": "Proposals",
+    "proposals_desc": "Changes proposed by moderators.",
+    "view_proposals": "View proposals",
+    "history_title": "History",
+    "history_desc": "Applied changes, with undo.",
+    "view_history": "View history",
+    "view_applications": "View applications",
+    "manage_staff": "Manage team",
+    "staff_title": "Team",
+    "staff_desc": "Role and towns of each team member.",
+    "staff_username_placeholder": "Username",
+    "staff_role_label": "Role",
+    "staff_add": "Add",
+    "staff_remove_city": "Remove {city}",
+    "staff_city_placeholder": "Search for a town",
+    "staff_add_city": "Add town",
+    "role_player": "Player",
+    "role_moderator": "Moderator",
+    "role_super_moderator": "Super moderator",
+    "role_admin": "Administrator",
+    "application_role_label": "Role to grant",
+    "proposal_status_accepted": "Accepted",
+    "proposal_status_rejected": "Declined",
+    "proposal_pending": "Pending",
+    "proposal_accepted": "Accepted",
+    "proposal_rejected": "Declined",
+    "no_proposals": "No proposals.",
+    "proposals_load_error": "Unable to load proposals",
+    "proposal_conflict": "The item has changed since the proposal: decline it or ask for a new one.",
+    "proposal_accepted_toast": "Proposal applied",
+    "proposal_sent": "Proposal sent, waiting for review",
+    "reject_reason_label": "Reason: ",
+    "reject_reason_placeholder": "Reason (shown to the author)",
+    "author_label": "Author: ",
+    "reviewer_label": "Reviewer: ",
+    "validator_label": "Approved by: ",
+    "report_label": "Report: ",
+    "preview": "Preview",
+    "preview_before": "Before",
+    "preview_after": "After",
+    "preview_deleted": "Deleted",
+    "item_route": "Street",
+    "item_district": "District",
+    "item_difficulty": "Difficulty",
+    "action_save": "added or changed",
+    "action_delete": "deleted",
+    "history_city_placeholder": "Town (key, e.g. paris)",
+    "history_author_placeholder": "Author",
+    "no_history": "No changes.",
+    "history_load_error": "Unable to load history",
+    "history_undone": "Undone",
+    "undone_label": "Undone by: ",
+    "undo": "Undo",
+    "undo_conflict_later": "Changed since by: {authors}. Undo anyway?",
+    "undo_conflict_changed": "The item has changed since. Undo anyway?",
+    "undo_force": "Undo anyway",
+    "undo_done": "Change undone",
+    "report_fix": "Fix",
+    "report_fix_banner": "Fixing report #{id}: {street}",
+    "report_fix_cancel": "Done"
   },
   "errors": {
     "fill_fields": "Please fill in all fields.",
@@ -433,6 +561,7 @@
     "user_exists": "Username is already taken.",
     "not_enough_streets_difficulty": "This municipality does not have enough compatible roads for this difficulty level (e.g. not enough major roads for Easy). Please choose another difficulty.",
     "overpass_busy": "The map server (Overpass API) is busy or unavailable. Please try again.",
+    "overpass_retry": "Map servers are overloaded. Try again in {seconds} s.",
     "loading_error": "Loading error.",
     "game_session_invalid": "This game is no longer valid. Please start a new one."
   },
@@ -447,7 +576,7 @@
     "monument_eiffel": "Eiffel Tower - Paris",
     "monument_chambord": "Loire Castle",
     "monument_mont": "Mont-Saint-Michel",
-    "turbulence": "Warning: severe turbulence!",
+    "turbulence": "Warning: severe turbulence",
     "crashed": "Unknown destination... Where are we?",
     "mystery": "Where are we?",
     "replay": "Replay",
@@ -459,7 +588,7 @@
   },
   "offline": {
     "banner_offline": "Offline mode: Connection required to play and sync.",
-    "banner_online": "Internet connection restored!",
+    "banner_online": "Internet connection restored",
     "game_continues_offline": "Connection lost: the game continues offline. The score will not be saved to the leaderboard.",
     "game_requires_connection": "An Internet connection is required to generate the map and start the game.",
     "room_requires_connection": "Multiplayer rooms require an active Internet connection.",
@@ -473,7 +602,7 @@
     "title": "Support the Project",
     "subtitle": "Independent & passionate development of CityMaster",
     "welcome_intro": "Welcome! CityMaster was born from an idea to help firefighters learn and memorize their territory while having fun. I continue to develop and expand the game in my spare time out of passion.",
-    "welcome_costs": "The game is completely free and ad-free. If you enjoy the game and want to support its evolution, you're in the right place!",
+    "welcome_costs": "The game is completely free and ad-free. If you enjoy the game and want to support its evolution, you're in the right place",
     "contribute_title": "Want to contribute?",
     "contribute_desc": "There's absolutely no obligation, but if you'd like to support the project, there are two great ways to participate:",
     "way_kofi_title": "2. Buy a Coffee (Ko-fi)",
@@ -487,7 +616,30 @@
     "mod_admin_link": "Access route management dashboard"
   },
   "moderation": {
-    "title": "Moderation",
-    "coming_soon": "Coming Soon"
+    "title": "Moderate a commune",
+    "intro": "Moderators keep the map of their commune accurate. Once your application is accepted, you open the map editor for that commune.",
+    "task_routes": "Fix street paths and names",
+    "task_districts": "Draw neighborhoods and housing estates",
+    "task_difficulty": "Set street difficulty",
+    "editor_title": "Your communes",
+    "editor_admin": "Administrator: every commune",
+    "open_editor": "Open the editor",
+    "login_required": "Sign in with a player account to apply.",
+    "form_title": "Apply",
+    "city_label": "Commune",
+    "city_placeholder": "Search for a commune",
+    "motivation_label": "Why this commune (optional)",
+    "motivation_placeholder": "You live there, work there, know its streets…",
+    "submit": "Send application",
+    "sent": "Application sent for {city}",
+    "error_city": "Pick a commune from the list",
+    "error_duplicate": "You already have an application for this commune",
+    "error_generic": "The application could not be sent",
+    "mine_title": "My applications",
+    "status_pending": "Pending",
+    "status_approved": "Accepted",
+    "status_rejected": "Declined",
+    "status_revoked": "Rights removed",
+    "error_limit": "You already have 5 pending applications"
   }
 }

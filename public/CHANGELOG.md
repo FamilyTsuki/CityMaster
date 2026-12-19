@@ -3,6 +3,260 @@
 Toutes les modifications notables apportées au projet CityMaster sont documentées dans ce fichier.
 Le format est basé sur [Keep a Changelog](https://keepachangelog.com/fr/1.0.0/) et ce projet adhère à [Semantic Versioning](https://semver.org/lang/fr/).
 
+## [2.27.0] - 2026-12-19
+
+### Ajouté
+- `robots.txt` et `sitemap.xml` générés par le serveur, avec les variantes `fr` / `en` de chaque page publique.
+- Balises Open Graph, Twitter Card, `canonical`, `hreflang` et données structurées `WebApplication` dans `index.html`.
+- Paramètre `?lang=en` pour ouvrir le site directement en anglais.
+
+### Modifié
+- Titre, description, `canonical` et `robots` sont injectés côté serveur selon la page, puis mis à jour à chaque navigation. Les pages privées (partie, profil, salon, admin) sont en `noindex`.
+- L'écran de chargement initial contient un titre et une phrase de présentation ; un message `noscript` est ajouté.
+
+### Corrigé
+- Une adresse inconnue renvoie `404` au lieu de la page d'accueil en `200`, et un fichier absent n'est plus remplacé par le HTML de l'application.
+
+### Tests
+- `tests/seo.test.js` : robots, sitemap, méta par page, langue, `404`.
+
+---
+
+## [2.26.0] - 2026-12-15
+
+### Ajouté
+- Écran de génération d'une ville : raison de l'attente, serveur Overpass interrogé (2/4) et temps écoulé.
+- Route `GET /api/cities/:key/generation` : avancement et résultat d'une génération.
+
+### Modifié
+- `POST /api/cities/generate` attend au plus 20 s puis répond `202` ; le client suit la fin par `/generation`. Une génération longue ne dépasse plus la limite de 100 s de Cloudflare (`524`).
+- Après l'échec de tous les serveurs Overpass, une ville n'est pas régénérée pendant 2 min (`503` avec `Retry-After`) et le joueur voit le délai restant.
+
+### Corrigé
+- Génération d'une ville : une réponse Overpass `200` contenant `runtime error` n'est plus prise pour une commune sans rue ; le serveur suivant est essayé.
+- Recherche de ville : les résultats Nominatim autres que des relations sont ignorés (leur identifiant était lu comme un identifiant de relation).
+
+### Tests
+- Génération : suivi de l'avancement, réponse `202`, délai après échec, commune sans rue, reprise sur `runtime error`.
+
+---
+
+## [2.25.9] - 2026-12-02
+
+### Corrigé
+- Turf est chargé avec `?v=X.Y.Z` : Cloudflare servait encore l'ancienne version 6.5 en cache, bloquée par le CSP (`new Function` interdit sans `'unsafe-eval'`), ce qui cassait les calculs de distance.
+- Le service worker ajoute le nom du cache aux URL qu'il précharge, pour ne plus récupérer une copie périmée depuis le cache Cloudflare.
+- Génération d'une ville : délai par serveur Overpass porté de 25 à 60 s. Quand Overpass est saturé, même une petite requête attend près de 40 s et tous les serveurs échouaient l'un après l'autre.
+
+---
+
+## [2.25.8] - 2026-12-02
+
+### Corrigé
+- La page ne se recharge plus juste après la première visite : l'installation du service worker déclenchait un rechargement complet.
+- Après un déploiement, le rechargement vers la nouvelle version n'a lieu qu'au démarrage (3 premières secondes) ou quand l'onglet passe en arrière-plan, jamais en pleine partie.
+
+### Amélioré
+- La barre de navigation apparaît en fondu au lieu de surgir après le chargement des traductions.
+- Préchargement de la police des titres pour éviter le changement de police visible au démarrage.
+
+---
+
+## [2.25.7] - 2026-12-02
+
+### Modifié
+- `start.sh` installe les dépendances avec `npm ci --omit=dev` : `package-lock.json` n'est plus réécrit sur le serveur, ce qui bloquait le `git pull` suivant. Repli sur `npm install --no-package-lock` si `npm ci` échoue.
+
+---
+
+## [2.25.6] - 2026-12-02
+
+### Modifié
+- Leaflet et les polices (Bricolage Grotesque, JetBrains Mono, Plus Jakarta Sans) sont servis par le serveur depuis `node_modules`, sous `/vendor/`. La page ne charge plus rien depuis unpkg ni Google Fonts.
+- Turf passe de 6.5.0 à 7.5.1. Écart de distance mesuré sur Paris et Bordeaux : 1,5 cm au plus.
+
+### Corrigé
+- CSP : retrait de unpkg.com, cdn.jsdelivr.net, Google Fonts et de `'unsafe-eval'`. Tout script publié sur npm pouvait être chargé via ces CDN.
+- Dépendances de développement : correction des failles signalées dans `cross-spawn` et `minimatch` (override porté à `^11.0.10`).
+
+### Tests
+- Vérification des routes `/vendor/` (fichiers servis, traversée refusée) et de l'absence de CDN tiers dans la CSP.
+
+---
+
+## [2.25.5] - 2026-12-02
+
+### Amélioré
+- Chargement : le code, les styles et les gabarits de l'application sont servis depuis le cache du service worker puis mis à jour en arrière-plan. Avant, chaque visite refaisait environ 70 requêtes réseau. Comportement inchangé sur localhost.
+- L'écran de chargement initial n'apparaît qu'après 400 ms, ce qui supprime le flash quand l'application démarre vite.
+- Leaflet et Turf sont chargés en `defer` et ne bloquent plus l'analyse de la page.
+
+---
+
+## [2.25.4] - 2026-12-02
+
+### Corrigé
+- Lien « Aller au contenu principal » : fond opaque, il était presque transparent en thème sombre et illisible par-dessus la page.
+- Ce lien déplace maintenant le focus sur le contenu principal. Avant, le routeur interprétait `#app` comme une route et rien ne se passait.
+
+---
+
+## [2.25.3] - 2026-12-02
+
+### Corrigé
+- Équipe : un administrateur ne peut plus changer le rôle d'un autre administrateur ni nommer un administrateur depuis le site. Ce rôle se donne sur le serveur avec `npm run make-admin`.
+- `ADMIN_USERS` / `ADMINS` ne sont plus lus : créer un compte (ou se connecter par Google) avec un pseudo listé donnait le rôle administrateur. Un avertissement s'affiche au démarrage si la variable est encore définie.
+- Bonus de temps : le serveur mesure lui-même le temps de réponse. La rue n'est révélée qu'à l'affichage de la manche (`POST /api/game/prompt`) ; le temps annoncé par le client ne peut pas être inférieur au temps mesuré, moins 2 s de marge. Le mode hors-ligne n'est pas concerné.
+
+### Modifié
+- CSP : plus de script inline ni d'attribut `on*=` (`'unsafe-inline'` retiré de `script-src`). Les scripts de `index.html` sont déplacés dans `assets/js/boot.js` et `assets/js/pwa.js`. `'unsafe-eval'` reste requis par Turf.js.
+- CORS fermé par défaut ; `CORS_ORIGINS` permet d'autoriser d'autres origines.
+- Limites de débit : 30 générations de commune par heure et 60 requêtes Overpass par 15 minutes, par adresse IP. Les communes déjà générées ne comptent pas.
+
+### Tests
+- Refus de rétrograder un administrateur et de nommer un administrateur par l'API ; pseudo listé dans `ADMIN_USERS` sans droits.
+- Révélation de la consigne, temps mesuré par le serveur, bascule hors-ligne à la révélation, en-têtes CSP et CORS.
+
+---
+
+## [2.25.2] - 2026-12-02
+
+### Modifié
+- Administration : les candidatures de modération et la gestion de l'équipe ont chacune leur page, ouverte depuis le tableau de bord comme les propositions et l'historique.
+- Accueil : l'aperçu reprend l'écran de jeu en réduit (bandeau des manches, rue en vert, clic en rouge, bouton « Rue suivante »).
+- Accueil : plan de l'aperçu redessiné. Une rue qui en rejoint une autre s'arrête sur son axe sans déborder, et seuls les ponts traversent la rivière.
+
+### Corrigé
+- Équipe : le champ « Ajouter la commune » propose les communes pendant la saisie, comme la page de candidature.
+- Administration : la flèche des listes déroulantes (« En attente », rôles, tri) ne recouvre plus le texte.
+- Menu burger mobile : le bouton Admin Quartiers et les autres boutons masqués ne s'affichent plus pour les utilisateurs sans accès.
+- Connexion : le message « Mode hors-ligne » ne s'affiche plus juste avant la redirection. La requête `/profile` est attendue avant le rechargement de la page.
+- Thème clair : le bouton Installer reste lisible au survol (icône blanche sur fond clair, variable `--surface-hover` non définie).
+- Variables `--surface` et `--surface-hover` définies pour les deux thèmes. Elles étaient utilisées dans douze feuilles de style sans exister, les fonds concernés restaient transparents.
+- Profil : la carte « Score Total » ne réagit plus au survol, elle n'est pas cliquable.
+- Navigation au clavier : les interrupteurs (Effets sonores, Mode sombre) affichent un contour quand ils ont le focus.
+
+---
+
+## [2.25.1] - 2026-11-19
+
+### Amélioré
+- `sameUsername` et la lecture des identifiants numériques regroupés dans `utils/identifiers.js` (six copies supprimées).
+- Exports inutilisés retirés de `EditService` et `roles.js`.
+
+---
+
+## [2.25.0] - 2026-11-19
+
+### Ajouté
+- Propositions : une modification de carte faite par un modérateur (rue, quartier, difficulté) devient une proposition. Un super-modérateur de la commune ou un administrateur l'accepte ou la refuse avec un motif visible par l'auteur.
+- Acceptation refusée si l'élément a changé depuis la proposition.
+- Historique des modifications appliquées (tables `edit_proposals` et `edit_history`, fichiers JSON sans PostgreSQL), filtrable par commune et par auteur.
+- Annulation d'une modification par un administrateur, avec avertissement si une modification plus récente touche le même élément.
+- Tableau de bord : cartes « Propositions » (aperçu avant / après sur une carte), « Historique » et « Équipe » (rôle et communes de chaque membre).
+- Bouton « Corriger » sur un signalement : ouvre l'éditeur sur la commune et la rue ; le signalement passe en résolu quand la correction est appliquée.
+- Choix du rôle (modérateur ou super-modérateur) à l'acceptation d'une candidature.
+
+### Modifié
+- Les modérateurs voient la carte « Signalements » ; la suppression d'un signalement reste réservée à l'administrateur.
+- Le bouton de validation d'une commune s'affiche aussi pour les super-modérateurs de cette commune.
+
+### Corrigé
+- Les boutons retour de l'administration ramenaient à l'accueil au lieu du tableau de bord.
+
+### Tests
+- Cycle d'une proposition (création, acceptation, refus, conflit), annulation, lien avec un signalement, rôle choisi à l'accord.
+
+---
+
+## [2.24.0] - 2026-11-18
+
+### Ajouté
+- Rôles de compte : joueur, modérateur, super-modérateur, administrateur (colonne `role`, `is_admin` reste synchronisé). Les comptes existants gardent leurs droits.
+- Zones : table `user_zones` (fichier `user_zones.json` sans PostgreSQL) avec les communes confiées à chaque modérateur. Les candidatures déjà acceptées y sont reprises au démarrage.
+- API admin `/api/moderation/staff` : liste de l'équipe, changement de rôle, ajout et retrait d'une commune.
+
+### Modifié
+- Les super-modérateurs peuvent valider les communes de leur zone.
+- Les modérateurs voient et traitent les signalements de leurs communes ; les signalements sans commune et la suppression restent réservés à l'administrateur.
+- Le profil et la connexion renvoient le rôle du compte.
+
+### Tests
+- Rôles, zones, signalements filtrés, validation des communes et reprise des candidatures acceptées.
+
+---
+
+## [2.23.1] - 2026-11-18
+
+### Corrigé
+- Modération : un modérateur pouvait modifier une autre commune en indiquant deux communes différentes dans la même requête (adresse et corps). Toutes les communes citées doivent maintenant lui être confiées.
+- Modération : deux envois simultanés pouvaient créer deux candidatures actives pour la même commune (index unique partiel côté PostgreSQL, contrôle atomique côté fichier).
+- Modération : une candidature refusée ou retirée ne peut plus être acceptée de nouveau ; seuls les passages en attente → acceptée/refusée et acceptée → retirée sont permis.
+- Import des comptes de users.json vers PostgreSQL au démarrage : l'erreur « inconsistent types deduced for parameter $1 » empêchait l'import.
+
+### Ajouté
+- Limite de 5 candidatures de modération en attente par joueur.
+
+### Tests
+- Tests de contournement du contrôle éditeur, d'envois simultanés, de l'ordre des statuts et de la limite de candidatures.
+
+---
+
+## [2.23.0] - 2026-11-18
+
+### Ajouté
+- Candidatures de modération : la page « Modérer une commune » remplace l'écran « Coming Soon ». Un joueur connecté choisit une commune, ajoute une motivation facultative et suit l'état de ses candidatures.
+- Rôle de modérateur par commune : une candidature acceptée ouvre l'éditeur de carte (rues, quartiers, difficulté) pour cette seule commune. Les réglages, les signalements et la validation des communes restent réservés aux administrateurs.
+- Tableau de bord admin : carte « Modérateurs » pour accepter, refuser ou retirer une candidature.
+- API `/api/moderation/applications` et table `moderator_applications` (fichier `moderator_applications.json` sans PostgreSQL).
+
+### Tests
+- Tests de l'API de modération : dépôt, doublon, traitement par un administrateur, accès limité à la commune confiée et retrait des droits.
+
+---
+
+## [2.22.3] - 2026-11-18
+
+### Modifié
+- Accueil : le nom CityMaster redevient le titre principal (`h1`), l'accroche passe en dessous.
+
+---
+
+## [2.22.2] - 2026-11-18
+
+### Corrigé
+- Désactivation des en-têtes HSTS et de la directive de mise à niveau HTTPS en environnement de développement local, évitant le blocage SSL sur `http://localhost:3000`.
+
+---
+
+## [2.22.1] - 2026-11-18
+
+### Modifié
+- Retour des bulles de couleur animées en arrière-plan (accueil et page de soutien), figées si l'option « réduire les animations » est active.
+
+### Corrigé
+- La rue cliquée ne se colorait plus quand le CDN jsDelivr était injoignable : Turf.js est désormais servi par le serveur (`/vendor/turf.min.js`).
+- Le service worker renvoie une erreur réseau propre au lieu d'une réponse vide quand une ressource n'est ni en ligne ni en cache.
+
+### Tests
+- Le test de pré-cache du service worker vérifie le chemin local de Turf.js.
+
+---
+
+## [2.22.0] - 2026-11-18
+
+### Modifié
+- Accueil : titre en casse normale, sous-titre explicatif, boutons côte à côte et aperçu d'une manche (plaque de rue, tracé de la rue cible, distance).
+- Ombres neutres à la place des ombres néomorphiques, suppression des halos, des dégradés de boutons et des bulles animées en arrière-plan (accueil et page de soutien).
+- Typographie : Bricolage Grotesque remplace Lilita One pour les titres (variable `--font-display`), graisses limitées à 600, plus de libellés en majuscules.
+- Thème sombre : texte foncé sur les boutons orange pour atteindre un contraste lisible (variable `--on-primary`).
+
+### Supprimé
+- Emojis de l'interface (médailles du classement, préfixes de consigne, boutons et badges) et points d'exclamation en fin de message.
+- Effets de soulèvement au survol et courbes d'animation à rebond.
+
+---
+
 ## [2.21.3] - 2026-11-16
 
 ### Corrigé

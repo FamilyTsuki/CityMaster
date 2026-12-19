@@ -1,7 +1,61 @@
 {
   "meta": {
-    "title": "CityMaster - Jeu Géographique Interactif",
-    "description": "CityMaster - Jeu géographique éducatif et interactif basé sur OpenStreetMap. Maîtrisez la carte de votre ville !"
+    "title": "CityMaster - Jeu de géographie pour apprendre les rues de sa ville",
+    "description": "Quiz de géographie gratuit sur les rues de votre ville : un nom de rue s'affiche, retrouvez-la sur la carte OpenStreetMap. Seul ou entre amis, sur toutes les communes de France.",
+    "loader_tagline": "Le jeu de géographie pour apprendre les rues de votre ville.",
+    "noscript": "CityMaster est un jeu de géographie gratuit : un nom de rue s'affiche, vous la retrouvez sur la carte de votre commune. Activez JavaScript pour jouer.",
+    "routes": {
+      "home": {
+        "title": "CityMaster - Jeu de géographie pour apprendre les rues de sa ville",
+        "description": "Quiz de géographie gratuit sur les rues de votre ville : un nom de rue s'affiche, retrouvez-la sur la carte OpenStreetMap. Seul ou entre amis, sur toutes les communes de France."
+      },
+      "setup": {
+        "title": "Choisir une ville et jouer - CityMaster",
+        "description": "Choisissez une commune de France, un mode de jeu et une difficulté, puis retrouvez ses rues sur la carte."
+      },
+      "support": {
+        "title": "Soutenir le projet - CityMaster",
+        "description": "CityMaster est gratuit et sans publicité. Découvrez comment soutenir le projet ou signaler une erreur sur la carte."
+      },
+      "changelog": {
+        "title": "Nouveautés et historique des versions - CityMaster",
+        "description": "Historique des versions de CityMaster : nouvelles fonctionnalités, corrections et améliorations du jeu."
+      },
+      "legal": {
+        "title": "Mentions légales et confidentialité - CityMaster",
+        "description": "Mentions légales, données personnelles et licences (OpenStreetMap, ODbL) de CityMaster."
+      },
+      "login": {
+        "title": "Connexion - CityMaster"
+      },
+      "register": {
+        "title": "Créer un compte - CityMaster"
+      },
+      "play": {
+        "title": "Partie en cours - CityMaster"
+      },
+      "room": {
+        "title": "Salon multijoueur - CityMaster"
+      },
+      "certificate": {
+        "title": "Résultat de la partie - CityMaster"
+      },
+      "profile": {
+        "title": "Mon profil - CityMaster"
+      },
+      "admin": {
+        "title": "Éditeur de carte - CityMaster"
+      },
+      "moderation": {
+        "title": "Modération - CityMaster"
+      },
+      "load": {
+        "title": "Chargement de la ville - CityMaster"
+      },
+      "not_found": {
+        "title": "Page introuvable - CityMaster"
+      }
+    }
   },
   "common": {
     "back": "Retour",
@@ -32,14 +86,14 @@
     "login": "Se connecter",
     "logout": "Se déconnecter",
     "admin": "Admin",
-    "legal": "Mentions Légales & RGPD",
+    "legal": "Mentions légales et RGPD",
     "light_mode": "Mode clair",
     "dark_mode": "Mode sombre",
     "switch_to_light": "Passer en mode clair",
     "switch_to_dark": "Passer en mode sombre",
     "changelog_title": "Voir les notes de version",
     "changelog_aria": "Historique des versions de CityMaster",
-    "support": "💖 Soutenir le projet",
+    "support": "Soutenir le projet",
     "support_title": "Soutenir le développement de CityMaster"
   },
   "changelog": {
@@ -85,10 +139,13 @@
     "a11y_desc": "CityMaster s'engage pour l'accessibilité numérique en appliquant les recommandations du RGAA et les directives WCAG 2.1 AA (navigation clavier, contrastes stricts, balisage sémantique ARIA, réduction des mouvements). En cas de difficulté, contactez support.tsuki.dev@gmail.com."
   },
   "landing": {
-    "hero_title": "Maîtrisez la Géographie de <span class=\"title-highlight\">VOTRE VILLE</span>",
-    "hero_subtitle": "Testez vos connaissances sur les rues, lotissements et quartiers en temps réel grâce à OpenStreetMap.",
+    "hero_title": "Retrouvez chaque rue de <span class=\"title-highlight\">votre ville</span>",
+    "hero_subtitle": "Un nom de rue s'affiche, vous la pointez sur la carte. Seul ou en salon avec vos amis, sur n'importe quelle commune de France.",
     "play_now": "Jouer maintenant",
-    "team_rooms": "Compétition Équipe"
+    "team_rooms": "Jouer entre amis",
+    "preview_prompt": "Où se trouve : Rue des Tanneurs ?",
+    "preview_feedback": "Pas mal ! Vous êtes à 48 m de la rue.",
+    "preview_next": "Rue suivante"
   },
   "auth": {
     "login_title": "Connexion",
@@ -154,13 +211,15 @@
     "date": "Date"
   },
   "loading": {
-    "generating_city": "Génération des données cartographiques (cela peut prendre quelques secondes)...",
+    "generating_city": "Génération des données cartographiques...",
     "init_session": "Initialisation de la session de jeu sécurisée...",
     "loading_streets": "Chargement des données cartographiques...",
     "restoring": "Restauration de votre partie...",
     "calculating_room_results": "Calcul du classement du salon...",
     "launching_multiplayer": "Lancement du test multijoueurs...",
-    "resetting_room": "Réinitialisation du salon..."
+    "resetting_room": "Réinitialisation du salon...",
+    "generating_why": "Première partie dans cette ville : téléchargement des rues depuis OpenStreetMap.",
+    "overpass_server": "Serveur {server}/{count}"
   },
   "game": {
     "loading_geo": "Chargement des données géographiques...",
@@ -213,7 +272,7 @@
     "time_bonus": " Bonus de temps : +{bonus} pts."
   },
   "leaderboard": {
-    "no_scores": "Aucun score enregistré. Soyez le premier !"
+    "no_scores": "Aucun score enregistré. Soyez le premier"
   },
   "sprint": {
     "time_out": "Temps écoulé"
@@ -259,11 +318,11 @@
     "invite_link_label": "Lien d'invitation (cliquer pour copier) :",
     "copy_link_title": "Cliquer pour copier le lien d'invitation",
     "invite_url": "Lien d'invitation au salon",
-    "link_copied": "Lien d'invitation copié !",
+    "link_copied": "Lien d'invitation copié",
     "code_label_click": "Code du Salon (cliquer pour copier) :",
     "copy_code_title": "Cliquer pour copier le code",
     "copy_code": "Copier le code du salon",
-    "code_copied": "Code copié !",
+    "code_copied": "Code copié",
     "players_present": "Joueurs Présents",
     "session_status": "Statut de la Session",
     "waiting_launch": "En attente du lancement...",
@@ -272,7 +331,7 @@
     "series_label": "Nombre de séries :",
     "expires_label": "Expiration :",
     "start_test": "Démarrer le Test",
-    "waiting_host_launch": "L'organisateur va lancer le test sous peu. Préparez-vous !",
+    "waiting_host_launch": "L'organisateur va lancer le test sous peu. Préparez-vous",
     "results_title": "Classement Final du Salon",
     "status_col": "Statut",
     "restart_room": "Recommencer la Room",
@@ -291,7 +350,7 @@
     "you": "Vous",
     "host_badge": "Hôte",
     "playing_badge": "Joue...",
-    "game_in_progress": "Partie en cours !",
+    "game_in_progress": "Partie en cours",
     "in_progress": "En cours...",
     "finished": "Terminé"
   },
@@ -380,13 +439,13 @@
     "copy_btn": "Copier",
     "mark_resolved": "Marquer résolu",
     "dismiss": "Ignorer",
-    "city_verified_success": "✓ Commune marquée comme validée avec succès !",
+    "city_verified_success": "Commune marquée comme validée",
     "city_verification_removed": "Validation retirée pour cette commune.",
     "select_city_first": "Veuillez d'abord sélectionner une commune.",
     "district_draw_error": "Veuillez saisir un nom et placer au moins 3 points sur la carte.",
-    "route_saved_success": "Route sauvegardée avec succès !",
+    "route_saved_success": "Route sauvegardée avec succès",
     "reports_load_error": "Erreur lors du chargement des signalements.",
-    "copied_name": "Nom \"{name}\" copié !",
+    "copied_name": "Nom \"{name}\" copié",
     "resolved": "Résolu",
     "dismissed": "Ignoré",
     "dashboard_title": "Administration",
@@ -410,7 +469,7 @@
     "diff_easy": "Facile (Grands axes)",
     "diff_medium": "Moyen (Rues standard)",
     "diff_hard": "Difficile (Petites voies / Impasses)",
-    "add_segment": "➕ Ajouter un tronçon séparé",
+    "add_segment": "Ajouter un tronçon séparé",
     "street_names_toggle": "Afficher ou masquer les noms des rues sur la carte",
     "street_names_label": "Noms des rues",
     "user_reports_title": "Signalements Utilisateurs",
@@ -420,7 +479,76 @@
     "status_resolved": "Résolus",
     "status_dismissed": "Ignorés",
     "refresh": "Actualiser",
-    "no_reports_found": "Aucun signalement trouvé."
+    "no_reports_found": "Aucun signalement trouvé.",
+    "moderation_dashboard_title": "Modération",
+    "applications_title": "Modérateurs",
+    "applications_desc": "Candidatures en attente et modérateurs actifs, par commune.",
+    "applications_empty": "Aucune candidature",
+    "application_approve": "Accepter",
+    "application_reject": "Refuser",
+    "application_revoke": "Retirer",
+    "application_active": "Modérateur",
+    "application_error": "Action impossible",
+    "proposals_title": "Propositions",
+    "proposals_desc": "Modifications proposées par les modérateurs.",
+    "view_proposals": "Voir les propositions",
+    "history_title": "Historique",
+    "history_desc": "Modifications appliquées, avec annulation.",
+    "view_history": "Voir l'historique",
+    "view_applications": "Voir les candidatures",
+    "manage_staff": "Gérer l’équipe",
+    "staff_title": "Équipe",
+    "staff_desc": "Rôle et communes de chaque membre de l'équipe.",
+    "staff_username_placeholder": "Pseudo",
+    "staff_role_label": "Rôle",
+    "staff_add": "Ajouter",
+    "staff_remove_city": "Retirer {city}",
+    "staff_city_placeholder": "Rechercher une commune",
+    "staff_add_city": "Ajouter la commune",
+    "role_player": "Joueur",
+    "role_moderator": "Modérateur",
+    "role_super_moderator": "Super-modérateur",
+    "role_admin": "Administrateur",
+    "application_role_label": "Rôle à donner",
+    "proposal_status_accepted": "Acceptées",
+    "proposal_status_rejected": "Refusées",
+    "proposal_pending": "En attente",
+    "proposal_accepted": "Acceptée",
+    "proposal_rejected": "Refusée",
+    "no_proposals": "Aucune proposition.",
+    "proposals_load_error": "Impossible de charger les propositions",
+    "proposal_conflict": "L'élément a changé depuis la proposition : refusez-la ou demandez une nouvelle proposition.",
+    "proposal_accepted_toast": "Proposition appliquée",
+    "proposal_sent": "Proposition envoyée, en attente de validation",
+    "reject_reason_label": "Motif du refus : ",
+    "reject_reason_placeholder": "Motif du refus (visible par l'auteur)",
+    "author_label": "Auteur : ",
+    "reviewer_label": "Relecteur : ",
+    "validator_label": "Validée par : ",
+    "report_label": "Signalement : ",
+    "preview": "Aperçu",
+    "preview_before": "Avant",
+    "preview_after": "Après",
+    "preview_deleted": "Supprimé",
+    "item_route": "Rue",
+    "item_district": "Quartier",
+    "item_difficulty": "Difficulté",
+    "action_save": "ajout ou modification",
+    "action_delete": "suppression",
+    "history_city_placeholder": "Commune (clé, ex. paris)",
+    "history_author_placeholder": "Auteur",
+    "no_history": "Aucune modification.",
+    "history_load_error": "Impossible de charger l'historique",
+    "history_undone": "Annulée",
+    "undone_label": "Annulée par : ",
+    "undo": "Annuler",
+    "undo_conflict_later": "Modifié depuis par : {authors}. Annuler quand même ?",
+    "undo_conflict_changed": "L'élément a changé depuis cette modification. Annuler quand même ?",
+    "undo_force": "Annuler quand même",
+    "undo_done": "Modification annulée",
+    "report_fix": "Corriger",
+    "report_fix_banner": "Correction du signalement #{id} : {street}",
+    "report_fix_cancel": "Terminer"
   },
   "errors": {
     "fill_fields": "Veuillez remplir tous les champs.",
@@ -433,6 +561,7 @@
     "user_exists": "Nom d'utilisateur déjà utilisé.",
     "not_enough_streets_difficulty": "Cette commune ne possède pas assez de routes compatibles avec ce niveau de difficulté (ex: pas assez de grands axes pour Facile). Veuillez choisir une autre difficulté.",
     "overpass_busy": "Le serveur de cartographie (Overpass API) est surchargé ou indisponible. Veuillez réessayer.",
+    "overpass_retry": "Les serveurs de cartographie sont saturés. Réessayez dans {seconds} s.",
     "loading_error": "Erreur de chargement.",
     "game_session_invalid": "Cette partie n'est plus valide. Veuillez en lancer une nouvelle."
   },
@@ -447,7 +576,7 @@
     "monument_eiffel": "Tour Eiffel - Paris",
     "monument_chambord": "Château de la Loire",
     "monument_mont": "Mont-Saint-Michel",
-    "turbulence": "Alerte : fortes turbulences !",
+    "turbulence": "Alerte : fortes turbulences",
     "crashed": "Destination inconnue... Où sommes-nous ?",
     "mystery": "Où sommes-nous ?",
     "replay": "Rejouer",
@@ -459,7 +588,7 @@
   },
   "offline": {
     "banner_offline": "Mode hors-ligne : Connexion requise pour jouer et synchroniser.",
-    "banner_online": "Connexion Internet rétablie !",
+    "banner_online": "Connexion Internet rétablie",
     "game_continues_offline": "Connexion perdue : la partie continue hors-ligne. Le score ne sera pas enregistré au classement.",
     "game_requires_connection": "Une connexion Internet est requise pour générer la carte et lancer la partie.",
     "room_requires_connection": "Les salons multijoueurs nécessitent une connexion Internet active.",
@@ -473,7 +602,7 @@
     "title": "Soutenir le projet",
     "subtitle": "Développement indépendant & passionné de CityMaster",
     "welcome_intro": "Bienvenue ! CityMaster est né d'une idée pour aider les pompiers à apprendre et mémoriser leur secteur tout en s'amusant. Je continue aujourd'hui à développer et enrichir le jeu sur mon temps libre par passion.",
-    "welcome_costs": "Le jeu est complètement gratuit et sans publicité. Si vous appréciez le jeu et souhaitez soutenir son évolution, vous êtes au bon endroit !",
+    "welcome_costs": "Le jeu est complètement gratuit et sans publicité. Si vous appréciez le jeu et souhaitez soutenir son évolution, vous êtes au bon endroit",
     "contribute_title": "Envie de contribuer ?",
     "contribute_desc": "Il n'y a absolument aucune obligation, mais si vous souhaitez soutenir le projet, il existe deux manières concrètes de participer à l'aventure :",
     "way_kofi_title": "2. Offrir un café (Ko-fi)",
@@ -487,7 +616,30 @@
     "mod_admin_link": "Accéder à l'espace de gestion des routes"
   },
   "moderation": {
-    "title": "Modération",
-    "coming_soon": "Coming Soon"
+    "title": "Modérer une commune",
+    "intro": "Les modérateurs gardent la carte de leur commune juste. Une fois votre candidature acceptée, vous ouvrez l'éditeur de carte pour cette commune.",
+    "task_routes": "Corriger le tracé et le nom des rues",
+    "task_districts": "Délimiter les quartiers et lotissements",
+    "task_difficulty": "Régler la difficulté des rues",
+    "editor_title": "Vos communes",
+    "editor_admin": "Administrateur : toutes les communes",
+    "open_editor": "Ouvrir l'éditeur",
+    "login_required": "Connectez-vous avec un compte joueur pour candidater.",
+    "form_title": "Candidater",
+    "city_label": "Commune",
+    "city_placeholder": "Rechercher une commune",
+    "motivation_label": "Pourquoi cette commune (facultatif)",
+    "motivation_placeholder": "Vous y habitez, vous y travaillez, vous connaissez ses rues…",
+    "submit": "Envoyer la candidature",
+    "sent": "Candidature envoyée pour {city}",
+    "error_city": "Choisissez une commune dans la liste",
+    "error_duplicate": "Vous avez déjà une candidature pour cette commune",
+    "error_generic": "La candidature n'a pas pu être envoyée",
+    "mine_title": "Mes candidatures",
+    "status_pending": "En attente",
+    "status_approved": "Acceptée",
+    "status_rejected": "Refusée",
+    "status_revoked": "Droits retirés",
+    "error_limit": "Vous avez déjà 5 candidatures en attente"
   }
 }

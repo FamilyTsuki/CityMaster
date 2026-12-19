@@ -3,6 +3,27 @@ import { escapeHTML } from "../utils/security.js";
 import { I18nService } from "../services/I18nService.js";
 import { RouteDifficultyService } from "../services/RouteDifficultyService.js";
 import { mergeCityStreets } from "../services/SpatialService.js";
+import {
+  isAdminSession,
+  getModeratorCities,
+  canOpenEditor,
+  canEditCity,
+  canValidateCity,
+} from "../utils/roles.js";
+import { ModerationPanels } from "./ModerationPanels.js";
+
+const ADMIN_VIEWS = [
+  "admin-dashboard-view",
+  "admin-districts-view",
+  "admin-routes-view",
+  "admin-reports-view",
+  "admin-proposals-view",
+  "admin-history-view",
+  "admin-applications-view",
+  "admin-staff-view",
+];
+
+const t = (key, fallback, params = {}) => I18nService.getInstance().t(key, params, fallback);
 
 export class AdminController {
   #adminView;
@@ -16,6 +37,8 @@ export class AdminController {
   #routeDifficultyFilter;
   #routeDifficultyOverrides;
   #reportsSearchQuery;
+  #panels;
+  #activeReport = null;
 
   constructor(adminView, router = null) {
     this.#adminView = adminView;
@@ -30,11 +53,93 @@ export class AdminController {
     this.#routeDifficultyOverrides = {};
     this.#reportsSearchQuery = "";
 
+    this.#panels = new ModerationPanels(adminView, (id) => this.#showView(id));
     this.#initEvents();
+  }
+
+  #showView(viewId) {
+    ADMIN_VIEWS.forEach((id) => document.getElementById(id)?.classList.toggle("hidden", id !== viewId));
+  }
+
+  #isProposal(res) {
+    if (res.status !== 202) return false;
+    this.#adminView.showToast(t("admin.proposal_sent", "Proposition envoyée, en attente de validation"), "success");
+    return true;
+  }
+
+  #withReport(body) {
+    return this.#activeReport && this.#activeReport.cityKey === this.#selectedCity?.key
+      ? { ...body, reportId: this.#activeReport.id }
+      : body;
+  }
+
+  #reportQuery() {
+    return this.#activeReport && this.#activeReport.cityKey === this.#selectedCity?.key
+      ? `?reportId=${encodeURIComponent(this.#activeReport.id)}`
+      : "";
+  }
+
+  async #fixReport(report) {
+    const res = await ApiService.get(`/cities?q=${encodeURIComponent(report.city_key)}`);
+    const city = res.ok && Array.isArray(res.data) ? res.data.find((c) => c.key === report.city_key) : null;
+    if (!city || !canEditCity(city.key)) {
+      this.#adminView.showToast(t("admin.application_error", "Action impossible"), "error");
+      return;
+    }
+    const street = [report.target_street, report.clicked_street].find((s) => s && s !== "N/A" && s !== "Inconnue") || "";
+    this.#activeReport = { id: report.id, cityKey: city.key, street };
+    await this.showRoutes();
+    if (this.#selectedCity?.key !== city.key) await this.selectCity(city);
+    const filter = document.getElementById("admin-route-filter");
+    if (filter && street) {
+      filter.value = street;
+      filter.dispatchEvent(new Event("input"));
+    }
+    this.#renderReportBanner();
+  }
+
+  #renderReportBanner() {
+    const sidebar = document.querySelector("#admin-routes-view .admin-sidebar");
+    if (!sidebar) return;
+    sidebar.querySelector(".admin-report-banner")?.remove();
+    if (!this.#activeReport) return;
+    const banner = document.createElement("div");
+    banner.className = "admin-report-banner";
+    const text = document.createElement("span");
+    text.textContent = t("admin.report_fix_banner", `#${this.#activeReport.id}`, {
+      id: this.#activeReport.id,
+      street: this.#activeReport.street || this.#activeReport.cityKey,
+    });
+    const done = document.createElement("button");
+    done.type = "button";
+    done.className = "btn btn-small btn-secondary";
+    done.textContent = t("admin.report_fix_cancel", "Terminer");
+    done.addEventListener("click", () => {
+      this.#activeReport = null;
+      this.#renderReportBanner();
+    });
+    banner.append(text, done);
+    sidebar.prepend(banner);
   }
 
   setRouter(router) {
     this.#router = router;
+  }
+
+  #editableCities(cities) {
+    if (isAdminSession()) return cities;
+    const allowed = new Set(getModeratorCities().map((c) => c.key));
+    return cities.filter((c) => allowed.has(c.key));
+  }
+
+  #defaultCity() {
+    try {
+      const lastCity = JSON.parse(localStorage.getItem("citymaster_last_city") || "null");
+      if (lastCity && canEditCity(lastCity.key)) return lastCity;
+    } catch (e) {}
+    if (isAdminSession()) return null;
+    const first = getModeratorCities()[0];
+    return first ? { key: first.key, name: first.name } : null;
   }
 
   #initEvents() {
@@ -93,6 +198,13 @@ export class AdminController {
         this.showDashboard();
       });
     }
+    document.querySelectorAll("#admin-screen .admin-panel-back").forEach((btn) => {
+      btn.addEventListener("click", () => this.showDashboard());
+    });
+    document.getElementById("admin-go-applications-btn")?.addEventListener("click", () => {
+      this.#showView("admin-applications-view");
+      this.#loadApplications();
+    });
 
     const statusFilterSelect = document.getElementById(
       "admin-reports-status-filter",
@@ -162,8 +274,9 @@ export class AdminController {
             `/cities?q=${encodeURIComponent(query)}`,
           );
           if (!res.ok || !Array.isArray(res.data)) return [];
-          citySearchCache.set(cleanQuery, res.data);
-          return res.data;
+          const cities = this.#editableCities(res.data);
+          citySearchCache.set(cleanQuery, cities);
+          return cities;
         } catch (e) {
           return [];
         } finally {
@@ -549,7 +662,7 @@ export class AdminController {
           <button type="button" class="btn-popup-diff diff-medium" data-diff="medium">Moyen</button>
           <button type="button" class="btn-popup-diff diff-hard" data-diff="hard">Difficile</button>
           <button type="button" class="btn-popup-diff diff-auto" data-diff="auto">Auto</button>
-          <button type="button" class="btn-popup-diff btn-popup-edit">✏️ Éditer</button>
+          <button type="button" class="btn-popup-diff btn-popup-edit">Éditer</button>
         </div>
       `;
 
@@ -633,7 +746,7 @@ export class AdminController {
     const verifyBtn = document.getElementById("admin-city-verify-btn");
     if (!verifyBtn) return;
 
-    if (!this.#selectedCity) {
+    if (!this.#selectedCity || !canValidateCity(this.#selectedCity.key)) {
       verifyBtn.classList.add("hidden");
       return;
     }
@@ -657,6 +770,7 @@ export class AdminController {
   }
 
   async selectCity(city) {
+    if (!city || !canEditCity(city.key)) return;
     this.#selectedCity = city;
     localStorage.setItem("citymaster_last_city", JSON.stringify(city));
     this.updateVerifyButtonState();
@@ -671,8 +785,7 @@ export class AdminController {
   }
 
   async loadDistricts() {
-    if (!this.#selectedCity || localStorage.getItem("is_admin") !== "true")
-      return;
+    if (!this.#selectedCity || !canEditCity(this.#selectedCity.key)) return;
     try {
       const defaultRes = await ApiService.get(
         `/assets/data/${this.#selectedCity.key}.json`,
@@ -710,8 +823,7 @@ export class AdminController {
   }
 
   async loadRoutes() {
-    if (!this.#selectedCity || localStorage.getItem("is_admin") !== "true")
-      return;
+    if (!this.#selectedCity || !canEditCity(this.#selectedCity.key)) return;
     try {
       const defaultRes = await ApiService.get(
         `/assets/data/${this.#selectedCity.key}.json`,
@@ -757,12 +869,13 @@ export class AdminController {
   async setRouteDifficulty(streetName, difficulty, showToast = true) {
     if (!this.#selectedCity || !streetName) return;
     try {
-      const res = await ApiService.post("/admin/routes/difficulty", {
+      const res = await ApiService.post("/admin/routes/difficulty", this.#withReport({
         cityKey: this.#selectedCity.key,
         streetName,
         difficulty,
-      });
+      }));
 
+      if (this.#isProposal(res)) return;
       if (res.ok) {
         const lower = streetName.toLowerCase().trim();
         if (difficulty === "auto") {
@@ -890,10 +1003,10 @@ export class AdminController {
 
   async #saveDistrict(districtPayload) {
     try {
-      const res = await ApiService.post("/admin/districts", {
+      const res = await ApiService.post("/admin/districts", this.#withReport({
         cityKey: this.#selectedCity.key,
         district: districtPayload,
-      });
+      }));
 
       if (!res.ok) {
         throw new Error(
@@ -902,6 +1015,7 @@ export class AdminController {
       }
 
       this.#adminView.clearActiveDrawing();
+      if (this.#isProposal(res)) return;
       await this.loadDistricts();
     } catch (err) {
       this.#adminView.showToast(err.message);
@@ -911,13 +1025,14 @@ export class AdminController {
   async #deleteDistrict(id) {
     try {
       const res = await ApiService.delete(
-        `/admin/districts/${encodeURIComponent(this.#selectedCity.key)}/${encodeURIComponent(id)}`,
+        `/admin/districts/${encodeURIComponent(this.#selectedCity.key)}/${encodeURIComponent(id)}${this.#reportQuery()}`,
       );
 
       if (!res.ok) {
         throw new Error(res.data?.error || "Erreur lors de la suppression");
       }
 
+      if (this.#isProposal(res)) return;
       await this.loadDistricts();
     } catch (err) {
       this.#adminView.showToast(err.message);
@@ -938,10 +1053,10 @@ export class AdminController {
     }
 
     try {
-      const res = await ApiService.post("/admin/routes", {
+      const res = await ApiService.post("/admin/routes", this.#withReport({
         cityKey: this.#selectedCity.key,
         route: routePayload,
-      });
+      }));
 
       if (!res.ok) {
         const errorData = res.data || {};
@@ -952,6 +1067,7 @@ export class AdminController {
       }
 
       this.#adminView.clearActiveRouteDrawing();
+      if (this.#isProposal(res)) return;
       await this.loadRoutes();
       this.#adminView.showToast(
         I18nService.getInstance().t(
@@ -970,13 +1086,14 @@ export class AdminController {
   async #deleteRoute(id) {
     try {
       const res = await ApiService.delete(
-        `/admin/routes/${encodeURIComponent(this.#selectedCity.key)}/${encodeURIComponent(id)}`,
+        `/admin/routes/${encodeURIComponent(this.#selectedCity.key)}/${encodeURIComponent(id)}${this.#reportQuery()}`,
       );
 
       if (!res.ok) {
         throw new Error(res.data?.error || "Erreur lors de la suppression");
       }
 
+      if (this.#isProposal(res)) return;
       await this.loadRoutes();
     } catch (err) {
       this.#adminView.showToast(err.message);
@@ -984,33 +1101,136 @@ export class AdminController {
   }
 
   async showDashboard() {
-    if (localStorage.getItem("is_admin") !== "true") return;
+    if (!canOpenEditor()) return;
+    const isAdmin = isAdminSession();
+    document
+      .querySelectorAll("#admin-screen .admin-only")
+      .forEach((el) => el.classList.toggle("hidden", !isAdmin));
+    const title = document.querySelector("#admin-screen .admin-dashboard-title");
+    if (title) {
+      title.textContent = isAdmin
+        ? I18nService.getInstance().t("admin.dashboard_title", {}, "Administration")
+        : I18nService.getInstance().t("admin.moderation_dashboard_title", {}, "Modération");
+    }
 
-    const dashboard = document.getElementById("admin-dashboard-view");
-    const districts = document.getElementById("admin-districts-view");
-    const routes = document.getElementById("admin-routes-view");
-    const reports = document.getElementById("admin-reports-view");
-    if (dashboard) dashboard.classList.remove("hidden");
-    if (districts) districts.classList.add("hidden");
-    if (routes) routes.classList.add("hidden");
-    if (reports) reports.classList.add("hidden");
+    this.#showView("admin-dashboard-view");
 
     this.#loadSettings();
     this.#loadPendingReportsCount();
+    this.#loadApplications();
+    this.#panels.refreshDashboard();
 
     if (!this.#selectedCity) {
-      const lastCityRaw = localStorage.getItem("citymaster_last_city");
-      if (lastCityRaw) {
-        try {
-          const lastCity = JSON.parse(lastCityRaw);
-          await this.selectCity(lastCity);
-        } catch (e) {}
-      }
+      const city = this.#defaultCity();
+      if (city) await this.selectCity(city);
     }
   }
 
+  async #loadApplications() {
+    if (!isAdminSession()) return;
+    const list = document.getElementById("admin-applications-list");
+    const badge = document.getElementById("admin-pending-applications-badge");
+    if (!list) return;
+    const res = await ApiService.get("/moderation/applications");
+    if (!res.ok || !Array.isArray(res.data)) return;
+
+    const i18n = I18nService.getInstance();
+    const visible = res.data.filter((a) => a.status === "pending" || a.status === "approved");
+    const pendingCount = visible.filter((a) => a.status === "pending").length;
+    if (badge) {
+      badge.textContent = `${pendingCount}`;
+      badge.classList.toggle("badge-has-pending", pendingCount > 0);
+      badge.classList.toggle("badge-zero", pendingCount === 0);
+    }
+
+    list.replaceChildren();
+    if (visible.length === 0) {
+      const empty = document.createElement("li");
+      empty.className = "admin-application-empty";
+      empty.textContent = i18n.t("admin.applications_empty", {}, "Aucune candidature");
+      list.appendChild(empty);
+      return;
+    }
+
+    const actionsByStatus = {
+      pending: [
+        ["approved", i18n.t("admin.application_approve", {}, "Accepter"), "primary"],
+        ["rejected", i18n.t("admin.application_reject", {}, "Refuser"), "secondary"],
+      ],
+      approved: [["revoked", i18n.t("admin.application_revoke", {}, "Retirer")]],
+    };
+
+    visible.forEach((application) => {
+      const li = document.createElement("li");
+      li.className = `admin-application admin-application-${application.status}`;
+
+      const who = document.createElement("div");
+      who.className = "admin-application-who";
+      const name = document.createElement("strong");
+      name.textContent = application.username;
+      const city = document.createElement("span");
+      city.textContent = application.city_name;
+      who.append(name, city);
+      li.appendChild(who);
+
+      if (application.status === "approved") {
+        const status = document.createElement("span");
+        status.className = "admin-application-status";
+        status.textContent = i18n.t("admin.application_active", {}, "Modérateur");
+        who.appendChild(status);
+      }
+
+      if (application.motivation) {
+        const motivation = document.createElement("p");
+        motivation.className = "admin-application-motivation";
+        motivation.textContent = application.motivation;
+        li.appendChild(motivation);
+      }
+
+      const actions = document.createElement("div");
+      actions.className = "admin-application-actions";
+      let roleSelect = null;
+      if (application.status === "pending") {
+        roleSelect = document.createElement("select");
+        roleSelect.className = "input admin-input-small";
+        roleSelect.setAttribute("aria-label", i18n.t("admin.application_role_label", {}, "Rôle à donner"));
+        ["moderator", "super_moderator"].forEach((role) => {
+          const option = document.createElement("option");
+          option.value = role;
+          option.textContent = i18n.t(`admin.role_${role}`, {}, role);
+          roleSelect.appendChild(option);
+        });
+        actions.appendChild(roleSelect);
+      }
+      actionsByStatus[application.status].forEach(([status, label, variant]) => {
+        const button = document.createElement("button");
+        button.type = "button";
+        button.className = variant === "primary" ? "btn" : "btn secondary";
+        button.textContent = label;
+        button.addEventListener("click", async () => {
+          button.disabled = true;
+          const body = status === "approved" && roleSelect ? { status, role: roleSelect.value } : { status };
+          const result = await ApiService.patch(`/moderation/applications/${application.id}`, body);
+          if (!result.ok) {
+            button.disabled = false;
+            this.#adminView.showToast(
+              result.data?.error || i18n.t("admin.application_error", {}, "Action impossible"),
+              "error",
+            );
+            return;
+          }
+          this.#loadApplications();
+          this.#panels.loadStaff();
+        });
+        actions.appendChild(button);
+      });
+      li.appendChild(actions);
+      list.appendChild(li);
+    });
+  }
+
   async #loadPendingReportsCount() {
-    if (localStorage.getItem("is_admin") !== "true") return;
+    if (!canOpenEditor()) return;
     try {
       const res = await ApiService.get("/reports?status=pending");
       if (res.ok && Array.isArray(res.data)) {
@@ -1033,14 +1253,8 @@ export class AdminController {
   }
 
   async showDistricts() {
-    const dashboard = document.getElementById("admin-dashboard-view");
     const districts = document.getElementById("admin-districts-view");
-    const routes = document.getElementById("admin-routes-view");
-    const reports = document.getElementById("admin-reports-view");
-    if (dashboard) dashboard.classList.add("hidden");
-    if (routes) routes.classList.add("hidden");
-    if (reports) reports.classList.add("hidden");
-    if (districts) districts.classList.remove("hidden");
+    this.#showView("admin-districts-view");
     this.#adminView.setEditMode("district");
 
     const mapEl = document.getElementById("admin-map");
@@ -1053,25 +1267,13 @@ export class AdminController {
 
     this.#adminView.initMap();
     if (!this.#selectedCity) {
-      const lastCityRaw = localStorage.getItem("citymaster_last_city");
-      if (lastCityRaw) {
-        try {
-          const lastCity = JSON.parse(lastCityRaw);
-          await this.selectCity(lastCity);
-        } catch (e) {}
-      }
+      const city = this.#defaultCity();
+      if (city) await this.selectCity(city);
     }
   }
 
   async showRoutes() {
-    const dashboard = document.getElementById("admin-dashboard-view");
-    const districts = document.getElementById("admin-districts-view");
-    const routes = document.getElementById("admin-routes-view");
-    const reports = document.getElementById("admin-reports-view");
-    if (dashboard) dashboard.classList.add("hidden");
-    if (districts) districts.classList.add("hidden");
-    if (reports) reports.classList.add("hidden");
-    if (routes) routes.classList.remove("hidden");
+    this.#showView("admin-routes-view");
     this.#adminView.setEditMode("route");
 
     const mapEl = document.getElementById("admin-map");
@@ -1085,13 +1287,8 @@ export class AdminController {
     this.#adminView.initMap();
 
     if (!this.#selectedCity) {
-      const lastCityRaw = localStorage.getItem("citymaster_last_city");
-      if (lastCityRaw) {
-        try {
-          const lastCity = JSON.parse(lastCityRaw);
-          await this.selectCity(lastCity);
-        } catch (e) {}
-      }
+      const city = this.#defaultCity();
+      if (city) await this.selectCity(city);
     }
 
     await this.#loadSettings();
@@ -1099,20 +1296,12 @@ export class AdminController {
   }
 
   showReports() {
-    const dashboard = document.getElementById("admin-dashboard-view");
-    const districts = document.getElementById("admin-districts-view");
-    const routes = document.getElementById("admin-routes-view");
-    const reports = document.getElementById("admin-reports-view");
-    if (dashboard) dashboard.classList.add("hidden");
-    if (districts) districts.classList.add("hidden");
-    if (routes) routes.classList.add("hidden");
-    if (reports) reports.classList.remove("hidden");
-
+    this.#showView("admin-reports-view");
     this.loadReports();
   }
 
   async loadReports() {
-    if (localStorage.getItem("is_admin") !== "true") return;
+    if (!canOpenEditor()) return;
 
     this.#loadPendingReportsCount();
 
@@ -1162,11 +1351,11 @@ export class AdminController {
       reports,
       (id) => this.#updateReportStatus(id, "resolved"),
       (id) => this.#updateReportStatus(id, "dismissed"),
-      (id) => {
-        if (id) {
-          this.#deleteReport(id);
+      isAdminSession()
+        ? (id) => {
+          if (id) this.#deleteReport(id);
         }
-      },
+        : null,
       (textToCopy) => {
         if (navigator.clipboard) {
           navigator.clipboard.writeText(textToCopy).then(() => {
@@ -1180,6 +1369,7 @@ export class AdminController {
           });
         }
       },
+      (report) => (report.city_key && canEditCity(report.city_key) ? () => this.#fixReport(report) : null),
     );
   }
 

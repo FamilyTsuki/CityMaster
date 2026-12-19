@@ -11,16 +11,6 @@ export class OverpassService {
     this.#apiUrl = apiUrl;
   }
 
-  /**
-   * Voies d'une ville. Ordre de priorité :
-   * 1. fichier généré par le serveur (/assets/data/<ville>.json), revalidé par
-   *    ETag : le cache IndexedDB est réutilisé tant que le fichier n'a pas changé ;
-   * 2. cache IndexedDB seul (hors-ligne ou serveur indisponible) ;
-   * 3. requête Overpass dynamique sur la zone `bbox`.
-   * @param {string|null} bbox
-   * @param {string|null} [cityKey]
-   * @param {object|null} [cityMeta] Métadonnées enregistrées avec le cache (nom, bbox, centre).
-   */
   async fetchStreets(bbox, cityKey = null, cityMeta = null) {
     if (cityKey) {
       let cached = null;

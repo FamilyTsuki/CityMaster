@@ -1,0 +1,163 @@
+import pool, { isDatabaseEnabled } from '../config/database.js';
+import { MODERATOR_APPLICATIONS_FILE } from '../config/paths.js';
+import { readJsonFile, updateJsonFile } from '../utils/jsonStore.js';
+import { sameUsername } from '../utils/identifiers.js';
+
+export const APPLICATION_STATUSES = ['pending', 'approved', 'rejected', 'revoked'];
+const ACTIVE_STATUSES = ['pending', 'approved'];
+export const MAX_PENDING_PER_USER = 5;
+
+const ALLOWED_TRANSITIONS = {
+  approved: ['pending'],
+  rejected: ['pending'],
+  revoked: ['approved'],
+};
+
+export class ApplicationError extends Error {
+  constructor(code) {
+    super(code);
+    this.code = code;
+  }
+}
+
+async function readFileApplications() {
+  const items = await readJsonFile(MODERATOR_APPLICATIONS_FILE, []);
+  return Array.isArray(items) ? items : [];
+}
+
+function newestFirst(a, b) {
+  return new Date(b.created_at) - new Date(a.created_at);
+}
+
+export class ModeratorApplication {
+  static async findActive(username, cityKey) {
+    if (isDatabaseEnabled()) {
+      const result = await pool.query(
+        `SELECT * FROM moderator_applications
+         WHERE LOWER(username) = LOWER($1) AND city_key = $2 AND status = ANY($3)
+         LIMIT 1`,
+        [username, cityKey, ACTIVE_STATUSES],
+      );
+      return result.rows[0] || null;
+    }
+    const items = await readFileApplications();
+    return (
+      items.find(
+        (a) => sameUsername(a.username, username) && a.city_key === cityKey && ACTIVE_STATUSES.includes(a.status),
+      ) || null
+    );
+  }
+
+  static async create({ username, cityKey, cityName, motivation = null }) {
+    if (isDatabaseEnabled()) {
+      const result = await pool.query(
+        `INSERT INTO moderator_applications (username, city_key, city_name, motivation)
+         SELECT $1::text, $2::text, $3::text, $4::text
+         WHERE (SELECT COUNT(*) FROM moderator_applications
+                WHERE LOWER(username) = LOWER($1::text) AND status = 'pending') < $5::int
+         ON CONFLICT DO NOTHING
+         RETURNING *`,
+        [username, cityKey, cityName, motivation, MAX_PENDING_PER_USER],
+      );
+      if (result.rows[0]) return result.rows[0];
+      if (await ModeratorApplication.findActive(username, cityKey)) {
+        throw new ApplicationError('DUPLICATE');
+      }
+      throw new ApplicationError('TOO_MANY_PENDING');
+    }
+    return updateJsonFile(MODERATOR_APPLICATIONS_FILE, [], (items) => {
+      const mine = items.filter((a) => sameUsername(a.username, username));
+      if (mine.some((a) => a.city_key === cityKey && ACTIVE_STATUSES.includes(a.status))) {
+        throw new ApplicationError('DUPLICATE');
+      }
+      if (mine.filter((a) => a.status === 'pending').length >= MAX_PENDING_PER_USER) {
+        throw new ApplicationError('TOO_MANY_PENDING');
+      }
+      const nextId = items.reduce((max, a) => Math.max(max, Number(a.id) || 0), 0) + 1;
+      const application = {
+        id: nextId,
+        username,
+        city_key: cityKey,
+        city_name: cityName,
+        motivation,
+        status: 'pending',
+        reviewed_by: null,
+        reviewed_at: null,
+        created_at: new Date().toISOString(),
+      };
+      items.push(application);
+      return application;
+    });
+  }
+
+  static async findByUsername(username) {
+    if (isDatabaseEnabled()) {
+      const result = await pool.query(
+        'SELECT * FROM moderator_applications WHERE LOWER(username) = LOWER($1) ORDER BY created_at DESC',
+        [username],
+      );
+      return result.rows;
+    }
+    const items = await readFileApplications();
+    return items.filter((a) => sameUsername(a.username, username)).sort(newestFirst);
+  }
+
+  static async getAll(statusFilter = null) {
+    const filter = APPLICATION_STATUSES.includes(statusFilter) ? statusFilter : null;
+    if (isDatabaseEnabled()) {
+      const result = filter
+        ? await pool.query('SELECT * FROM moderator_applications WHERE status = $1 ORDER BY created_at DESC', [filter])
+        : await pool.query('SELECT * FROM moderator_applications ORDER BY created_at DESC');
+      return result.rows;
+    }
+    const items = await readFileApplications();
+    return items.filter((a) => (filter ? a.status === filter : true)).sort(newestFirst);
+  }
+
+  static async updateStatus(id, status, reviewer) {
+    const fromStatuses = ALLOWED_TRANSITIONS[status];
+    if (!fromStatuses) throw new ApplicationError('INVALID_TRANSITION');
+    if (isDatabaseEnabled()) {
+      const result = await pool.query(
+        `UPDATE moderator_applications
+         SET status = $1, reviewed_by = $2, reviewed_at = CURRENT_TIMESTAMP
+         WHERE id = $3 AND status = ANY($4)
+         RETURNING *`,
+        [status, reviewer, id, fromStatuses],
+      );
+      if (result.rows[0]) return result.rows[0];
+      const exists = await pool.query('SELECT 1 FROM moderator_applications WHERE id = $1', [id]);
+      throw new ApplicationError(exists.rowCount ? 'INVALID_TRANSITION' : 'NOT_FOUND');
+    }
+    return updateJsonFile(MODERATOR_APPLICATIONS_FILE, [], (items) => {
+      const item = items.find((a) => Number(a.id) === Number(id));
+      if (!item) throw new ApplicationError('NOT_FOUND');
+      if (!fromStatuses.includes(item.status)) throw new ApplicationError('INVALID_TRANSITION');
+      item.status = status;
+      item.reviewed_by = reviewer;
+      item.reviewed_at = new Date().toISOString();
+      return { ...item };
+    });
+  }
+
+  static async revokeApproved(username, cityKey, reviewer) {
+    if (isDatabaseEnabled()) {
+      await pool.query(
+        `UPDATE moderator_applications
+         SET status = 'revoked', reviewed_by = $3, reviewed_at = CURRENT_TIMESTAMP
+         WHERE LOWER(username) = LOWER($1) AND status = 'approved' AND ($2::text IS NULL OR city_key = $2::text)`,
+        [username, cityKey, reviewer],
+      );
+      return;
+    }
+    await updateJsonFile(MODERATOR_APPLICATIONS_FILE, [], (items) => {
+      for (const item of items) {
+        if (sameUsername(item.username, username) && item.status === 'approved' && (!cityKey || item.city_key === cityKey)) {
+          item.status = 'revoked';
+          item.reviewed_by = reviewer;
+          item.reviewed_at = new Date().toISOString();
+        }
+      }
+    });
+  }
+}

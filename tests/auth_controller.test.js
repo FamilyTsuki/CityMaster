@@ -102,20 +102,11 @@ test("AuthController.login: un compte Google (sans mot de passe) renvoie 401, pa
   assert.equal(res.body.error, "Invalid username or password");
 });
 
-test("AuthController.guestLogin: refuse les pseudos réservés aux comptes et aux administrateurs", async () => {
+test("AuthController.guestLogin: refuse les pseudos des comptes existants", async () => {
   await User.create("registered_player", "hash");
   const taken = createMockRes();
   await AuthController.guestLogin({ body: { username: "Registered_Player" } }, taken);
   assert.equal(taken.statusCode, 409);
-
-  process.env.ADMIN_USERS = "env_boss";
-  try {
-    const reserved = createMockRes();
-    await AuthController.guestLogin({ body: { username: "env_boss" } }, reserved);
-    assert.equal(reserved.statusCode, 409);
-  } finally {
-    process.env.ADMIN_USERS = "";
-  }
 
   const ok = createMockRes();
   await AuthController.guestLogin({ body: { username: "free_guest" } }, ok);

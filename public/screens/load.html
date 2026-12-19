@@ -5,7 +5,6 @@
   aria-label="Écran de chargement"
   data-i18n-aria-label="common.loading"
 >
-  <!-- Structure accessible et de secours pour lecteurs d'écran et compatibilité -->
   <div
     class="loader-container"
     style="
@@ -35,11 +34,8 @@
     </p>
   </div>
 
-  <!-- Plateau d'animation Minimaliste du Vol, Trajectoire en Courbe & Nuage Mystère -->
   <div class="flight-loader-stage" role="main">
-    <!-- Le Ciel & Trajectoire en courbe épurée -->
     <div id="flight-sky" class="flight-sky">
-      <!-- Plateau de Vol Peek : Grille céleste, Globe terrestre, Trajectoire & Texte courbé -->
       <svg
         class="flight-curve-svg"
         viewBox="0 0 1000 560"
@@ -47,7 +43,6 @@
         aria-hidden="true"
       >
         <defs>
-          <!-- Chemin de texte courbé au-dessus de la trajectoire (parallèle au vol, surélevé dans le ciel) -->
           <path
             id="flight-curve-text-path"
             d="M 40 299 Q 500 160 960 330"
@@ -55,9 +50,7 @@
           />
         </defs>
 
-        <!-- 1. Grille céleste (Méridiens et Parallèles strictement concentriques à la trajectoire de vol) -->
         <g class="peek-sky-grid" opacity="0.28">
-          <!-- Parallèles (arcs de même courbure exacte que le vol et la Terre, espacement régulier de 70px) -->
           <path
             d="M -150 159 Q 500 -127 1150 204"
             fill="none"
@@ -95,7 +88,6 @@
             stroke-width="1.2"
           />
 
-          <!-- Méridiens radiaux (rayons perpendiculaires aux parallèles) -->
           <line
             x1="0"
             y1="-30"
@@ -162,9 +154,7 @@
           />
         </g>
 
-        <!-- 2. Étoiles mignonnes de Peek réparties dans l'ensemble du ciel céleste -->
         <g class="peek-sky-stars">
-          <!-- Ciel supérieur -->
           <polygon
             points="120,34 122.9,41 130.5,41.6 124.7,46.5 126.5,53.9 120,50 113.5,53.9 115.3,46.5 109.5,41.6 117.1,41"
             fill="rgba(255, 245, 215, 0.38)"
@@ -190,7 +180,6 @@
             fill="rgba(255, 245, 215, 0.3)"
           />
 
-          <!-- Ciel moyen et flancs (gauche & droite) -->
           <polygon
             points="65,101 67.4,106.7 73.6,107.2 68.9,111.3 70.3,117.3 65,114.1 59.7,117.3 61.1,111.3 56.4,107.2 62.6,106.7"
             fill="rgba(255, 245, 215, 0.32)"
@@ -216,7 +205,6 @@
             fill="rgba(255, 245, 215, 0.35)"
           />
 
-          <!-- Constellations de mi-ciel et étoiles filantes d'arrière-plan -->
           <polygon
             points="110,180 112.6,186.4 119.5,186.9 114.3,191.4 115.9,198.1 110,194.5 104.1,198.1 105.7,191.4 100.5,186.9 107.4,186.4"
             fill="rgba(255, 245, 215, 0.34)"
@@ -243,7 +231,6 @@
           />
         </g>
 
-        <!-- 3. Globe terrestre illustré dézoomé : vue panoramique des continents suivant la courbure de vol -->
         <g class="peek-earth-container">
           <image
             class="peek-earth-img"
@@ -257,7 +244,6 @@
           />
         </g>
 
-        <!-- 4. Texte courbé 'Loading...Loading...Loading...Loading..' de Peek (surélevé) -->
         <text class="peek-loading-curve-text">
           <textPath
             href="#flight-curve-text-path"
@@ -268,8 +254,6 @@
           </textPath>
         </text>
 
-        <!-- 5. Trajectoire de vol (Base grise Peek + Progression rouge Peek) -->
-        <!-- Trajectoire restante (ligne grise/brune Peek) -->
         <path
           class="flight-curve-track peek-track-bg"
           d="M 60 403 Q 500 280 920 426"
@@ -278,7 +262,6 @@
           stroke-width="3"
           stroke-linecap="round"
         />
-        <!-- Trajectoire active (ligne rouge Peek traçant le vol) -->
         <path
           id="flight-curve-progress-line"
           class="flight-curve-progress-line"
@@ -291,7 +274,6 @@
           stroke-dashoffset="874"
         />
 
-        <!-- Points d'arrêt : Point rouge de départ et point gris d'arrivée -->
         <circle cx="60" cy="403" r="7" fill="rgba(230, 57, 70, 0.3)" />
         <circle
           cx="60"
@@ -304,9 +286,7 @@
         <circle cx="920" cy="426" r="4.5" fill="#6e6353" />
       </svg>
 
-      <!-- Monuments le long de la trajectoire et Nuage de Destination (Design épuré) -->
       <div class="flight-monuments">
-        <!-- Monument 1 : Arc de Triomphe à ~28%, visible UNIQUEMENT quand l'avion y arrive -->
         <div id="monument-1" class="monument-item monument-above">
           <img
             class="monument-icon"
@@ -318,7 +298,6 @@
           />
         </div>
 
-        <!-- Monument 2 : Pyramide du Louvre à ~56%, au-dessus du vol -->
         <div id="monument-2" class="monument-item monument-above">
           <img
             class="monument-icon"
@@ -330,7 +309,6 @@
           />
         </div>
 
-        <!-- Monument 3 : Tour Eiffel à ~78%, au-dessus du vol -->
         <div id="monument-3" class="monument-item monument-above">
           <img
             class="monument-icon"
@@ -342,7 +320,6 @@
           />
         </div>
 
-        <!-- Nuage de destination mystère à ~80% : L'avion y disparaît en douceur -->
         <div id="destination-cloud" class="destination-cloud">
           <div class="cloud-body">
             <svg
@@ -352,12 +329,10 @@
               xmlns="http://www.w3.org/2000/svg"
               aria-hidden="true"
             >
-              <!-- Wisp / ombrelle de base Peek -->
               <path
                 d="M14 62 C14 62 26 66 70 66 C114 66 126 62 126 62 C130 62 133 65 127 67 C115 70 70 71 13 67 C7 65 10 62 14 62 Z"
                 fill="rgba(110, 95, 75, 0.2)"
               />
-              <!-- Cumulus multi-lobes Peek -->
               <path
                 d="M26 62 C15 62 10 49 19 40 C17 30 28 20 42 24 C51 9 76 8 88 22 C100 16 114 25 111 37 C123 44 121 60 107 62 Z"
                 fill="#f4ecd8"
@@ -366,14 +341,12 @@
                 stroke-linecap="round"
                 stroke-linejoin="round"
               />
-              <!-- Ombrage intérieur doux Peek -->
               <path
                 d="M30 58 C38 54 49 57 56 51 C63 46 79 47 91 54 C100 58 107 55 105 59 Z"
                 fill="#e5d9bd"
               />
             </svg>
           </div>
-          <!-- Trio de points d'interrogation mystère '???' émergeant du nuage (Style Peek) -->
           <div id="mystery-question-mark" class="mystery-question-mark">
             <div class="question-mark-glyph peek-question-trio">
               <span class="peek-qm qm-left">?</span>
@@ -384,7 +357,6 @@
         </div>
       </div>
 
-      <!-- Avion Minimaliste : Silouhette aérodynamique moderne -->
       <div id="airplane-carrier" class="airplane-carrier flying">
         <div class="plane-wrapper">
           <svg
@@ -393,31 +365,25 @@
             fill="none"
             xmlns="http://www.w3.org/2000/svg"
           >
-            <!-- Fuselage épuré -->
             <path
               d="M8 20 C8 15 20 12 36 12 L66 12 C72 12 76 16 76 20 C76 24 72 28 66 28 L36 28 C20 28 8 25 8 20 Z"
               fill="#f97316"
             />
-            <!-- Ventre / ombre subtile -->
             <path
               d="M12 22 C22 25 38 26 64 26 L66 28 L36 28 C20 28 12 25 12 22 Z"
               fill="#ea580c"
             />
-            <!-- Cockpit minimaliste -->
             <path
               d="M50 14 L62 14 C65 14 67 16 65 19 L48 19 C48 16 49 14 50 14 Z"
               fill="#e0f2fe"
             />
-            <!-- Dérive de queue -->
             <path d="M10 20 L3 7 C2 5 4.5 4 6 5.5 L18 14 Z" fill="#ea580c" />
-            <!-- Aile principale élégante -->
             <path
               d="M34 18 L18 4 C16.5 2.5 18.5 1 20.5 2 L45 16 Z"
               fill="#f97316"
               stroke="#ea580c"
               stroke-width="1"
             />
-            <!-- Hélice / Rotor minimaliste -->
             <g class="plane-propeller">
               <line
                 x1="77"
@@ -434,7 +400,6 @@
         </div>
       </div>
 
-      <!-- Barre de progression au sol fine et épurée -->
       <div class="flight-progress-track">
         <div
           id="flight-progress-bar"
@@ -444,7 +409,6 @@
       </div>
     </div>
 
-    <!-- Informations de vol épurées : Pourcentage & Destination intégrés -->
     <div class="flight-footer-info">
       <div class="flight-percentage-box">
         <span id="flight-percentage" class="flight-percentage-val">0%</span>

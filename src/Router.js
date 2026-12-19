@@ -22,6 +22,15 @@ export class Router {
         const link = e.target.closest('a');
         if (link) {
           const href = link.getAttribute('href');
+          if (href && href.startsWith('#') && !href.startsWith('#/')) {
+            const target = document.getElementById(href.slice(1));
+            if (target) {
+              e.preventDefault();
+              target.focus();
+              target.scrollIntoView({ block: 'start' });
+              return;
+            }
+          }
           if (href && (href.startsWith('/') || href.startsWith('#/'))) {
             e.preventDefault();
             const cleanPath = href.replace(/^#/, '');
@@ -32,7 +41,7 @@ export class Router {
         const routeBtn = e.target.closest(
           '.btn-back-round, .legal-footer-link, .support-footer-link, #room-login-link, #legal-back-btn, #support-back-btn, #support-footer-back-btn, #moderation-back-btn',
         );
-        if (routeBtn) {
+        if (routeBtn && !routeBtn.closest('#admin-screen')) {
           e.preventDefault();
           if (routeBtn.id === 'moderation-back-btn') {
             this.navigate('/support');
@@ -75,10 +84,6 @@ export class Router {
     return this;
   }
 
-  /**
-   * Chemin de la route actuellement affichée.
-   * @returns {string|null}
-   */
   get currentPath() {
     return this.#currentPath;
   }
@@ -87,11 +92,6 @@ export class Router {
     return this.#handleRoute(this.#getPath());
   }
 
-  /**
-   * Affiche la route `path` et met l'URL à jour (sans entrée d'historique
-   * supplémentaire si l'URL ne change pas).
-   * @param {string} path
-   */
   async navigate(path) {
     if (typeof window !== 'undefined' && window.history && this.#getPath() !== path) {
       window.history.pushState({}, '', path);

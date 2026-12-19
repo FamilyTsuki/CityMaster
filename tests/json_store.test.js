@@ -30,7 +30,6 @@ test("updateJsonFile: un fichier corrompu n'est jamais écrasé par des données
   );
   assert.equal(await fs.readFile(target, 'utf8'), '{"bordeaux": [');
 
-  // La file d'attente du fichier continue de fonctionner après une erreur.
   await fs.writeFile(target, '{}', 'utf8');
   await updateJsonFile(target, {}, (data) => {
     data.ok = true;

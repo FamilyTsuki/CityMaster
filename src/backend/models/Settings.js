@@ -2,13 +2,6 @@ import pool, { isDatabaseEnabled } from '../config/database.js';
 import { GLOBAL_SETTINGS_FILE } from '../config/paths.js';
 import { readJsonFile, updateJsonFile } from '../utils/jsonStore.js';
 
-/**
- * Réglages globaux modifiables depuis l'administration.
- * Source de vérité : table `global_settings` en mode PostgreSQL, sinon le
- * fichier global_settings.json (qui reste aussi tenu à jour comme copie en
- * mode PostgreSQL). Le jeu, la liste des difficultés et l'administration
- * lisent tous ces réglages via ce module.
- */
 export const SETTING_VALUES = {
   difficulty_mode: ['length', 'nomenclature', 'center'],
   disable_places: ['true', 'false'],
@@ -20,9 +13,6 @@ const DEFAULT_SETTINGS = {
 };
 
 export class Settings {
-  /**
-   * @returns {Promise<Record<string, string>>}
-   */
   static async getAll() {
     const settings = { ...DEFAULT_SETTINGS };
     try {
@@ -43,10 +33,6 @@ export class Settings {
     return settings;
   }
 
-  /**
-   * Réglages utilisés pour tirer et classer les rues.
-   * @returns {Promise<{ diffMode: string, disablePlaces: boolean }>}
-   */
   static async getGameSettings() {
     const settings = await this.getAll();
     const diffMode = SETTING_VALUES.difficulty_mode.includes(settings.difficulty_mode)
@@ -55,20 +41,10 @@ export class Settings {
     return { diffMode, disablePlaces: settings.disable_places === 'true' };
   }
 
-  /**
-   * @param {string} key
-   * @param {unknown} value
-   * @returns {boolean}
-   */
   static isValid(key, value) {
     return Object.hasOwn(SETTING_VALUES, key) && SETTING_VALUES[key].includes(String(value));
   }
 
-  /**
-   * Enregistre un réglage déjà validé avec isValid().
-   * @param {string} key
-   * @param {unknown} value
-   */
   static async set(key, value) {
     const stored = String(value);
     if (isDatabaseEnabled()) {

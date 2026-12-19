@@ -1,16 +1,15 @@
-/* ==========================================================================
-   CityMaster Support Screen Styles (Harmonized Light & Dark Themes)
-   ========================================================================== */
-
 :root,
 [data-theme="light"] {
-  --support-bg: #fbf7f0;
-  --support-gradient:
-    radial-gradient(circle at 12% 18%, rgba(254, 215, 170, 0.6) 0%, transparent 55%),
-    radial-gradient(circle at 88% 82%, rgba(253, 186, 116, 0.45) 0%, transparent 60%),
-    linear-gradient(155deg, #fefbf6 0%, #fbf5eb 45%, #f6edd9 100%);
-  --support-texture-opacity: 0.12;
+  --support-bg: #f7f4ee;
   --support-bubble-filter: blur(44px);
+  --support-bubble-1: radial-gradient(circle at 35% 35%, rgba(255, 179, 138, 0.7) 0%, rgba(251, 146, 60, 0.45) 50%, rgba(234, 88, 12, 0.15) 85%);
+  --support-bubble-2: radial-gradient(circle at 40% 40%, rgba(254, 215, 170, 0.75) 0%, rgba(253, 186, 116, 0.5) 52%, rgba(249, 115, 22, 0.18) 90%);
+  --support-bubble-3: radial-gradient(circle at 45% 35%, rgba(254, 240, 138, 0.8) 0%, rgba(253, 224, 71, 0.45) 50%, rgba(245, 158, 11, 0.15) 90%);
+  --support-bubble-4: radial-gradient(circle at 35% 45%, rgba(255, 183, 133, 0.7) 0%, rgba(251, 146, 60, 0.45) 50%, rgba(225, 29, 72, 0.12) 90%);
+  --support-bubble-5: radial-gradient(circle at 40% 40%, rgba(254, 215, 170, 0.75) 0%, rgba(251, 191, 36, 0.45) 50%, rgba(217, 119, 6, 0.15) 90%);
+  --support-bubble-6: radial-gradient(circle at 50% 40%, rgba(255, 171, 145, 0.7) 0%, rgba(255, 138, 101, 0.45) 55%, rgba(230, 81, 0, 0.12) 95%);
+  --support-bubble-7: radial-gradient(circle at 45% 45%, rgba(254, 243, 199, 0.8) 0%, rgba(252, 211, 77, 0.48) 52%, rgba(245, 158, 11, 0.16) 92%);
+  --support-bubble-8: radial-gradient(circle at 35% 35%, rgba(255, 204, 188, 0.75) 0%, rgba(255, 171, 145, 0.48) 50%, rgba(230, 81, 0, 0.14) 90%);
   --support-card-bg: rgba(255, 255, 255, 0.94);
   --support-card-border: 1px solid rgba(214, 184, 148, 0.45);
   --support-card-shadow: 0 10px 32px rgba(74, 59, 50, 0.08);
@@ -34,25 +33,19 @@
   --support-title-color: #2b2118;
   --support-title-shadow: 0 2px 10px rgba(194, 65, 12, 0.12);
 
-  /* Bulles lave mode clair : tons abricot, pêche, ambre doux */
-  --support-bubble-1: radial-gradient(circle at 35% 35%, rgba(255, 179, 138, 0.7) 0%, rgba(251, 146, 60, 0.45) 50%, rgba(234, 88, 12, 0.15) 85%);
-  --support-bubble-2: radial-gradient(circle at 40% 40%, rgba(254, 215, 170, 0.75) 0%, rgba(253, 186, 116, 0.5) 52%, rgba(249, 115, 22, 0.18) 90%);
-  --support-bubble-3: radial-gradient(circle at 45% 35%, rgba(254, 240, 138, 0.8) 0%, rgba(253, 224, 71, 0.45) 50%, rgba(245, 158, 11, 0.15) 90%);
-  --support-bubble-4: radial-gradient(circle at 35% 45%, rgba(255, 183, 133, 0.7) 0%, rgba(251, 146, 60, 0.45) 50%, rgba(225, 29, 72, 0.12) 90%);
-  --support-bubble-5: radial-gradient(circle at 40% 40%, rgba(254, 215, 170, 0.75) 0%, rgba(251, 191, 36, 0.45) 50%, rgba(217, 119, 6, 0.15) 90%);
-  --support-bubble-6: radial-gradient(circle at 50% 40%, rgba(255, 171, 145, 0.7) 0%, rgba(255, 138, 101, 0.45) 55%, rgba(230, 81, 0, 0.12) 95%);
-  --support-bubble-7: radial-gradient(circle at 45% 45%, rgba(254, 243, 199, 0.8) 0%, rgba(252, 211, 77, 0.48) 52%, rgba(245, 158, 11, 0.16) 92%);
-  --support-bubble-8: radial-gradient(circle at 35% 35%, rgba(255, 204, 188, 0.75) 0%, rgba(255, 171, 145, 0.48) 50%, rgba(230, 81, 0, 0.14) 90%);
 }
 
 [data-theme="dark"] {
-  --support-bg: #170e0b;
-  --support-gradient:
-    radial-gradient(circle at 10% 15%, rgba(185, 65, 25, 0.45) 0%, transparent 55%),
-    radial-gradient(circle at 90% 85%, rgba(140, 45, 15, 0.35) 0%, transparent 60%),
-    linear-gradient(160deg, #22130f 0%, #170e0b 55%, #100806 100%);
-  --support-texture-opacity: 0.18;
+  --support-bg: #141110;
   --support-bubble-filter: blur(48px);
+  --support-bubble-1: radial-gradient(circle at 35% 35%, #ff6f43 0%, #d84518 45%, #90270a 85%);
+  --support-bubble-2: radial-gradient(circle at 40% 40%, #ff8a3d 0%, #e65100 48%, #a02c05 90%);
+  --support-bubble-3: radial-gradient(circle at 45% 35%, #ffa726 0%, #f57c00 50%, #b23b00 90%);
+  --support-bubble-4: radial-gradient(circle at 35% 45%, #ff7043 0%, #d84315 50%, #8e2305 90%);
+  --support-bubble-5: radial-gradient(circle at 40% 40%, #ff8f00 0%, #e65100 50%, #942903 90%);
+  --support-bubble-6: radial-gradient(circle at 50% 40%, #ff5722 0%, #bf360c 55%, #751b03 95%);
+  --support-bubble-7: radial-gradient(circle at 45% 45%, #ff9800 0%, #f4511e 52%, #9a2400 92%);
+  --support-bubble-8: radial-gradient(circle at 35% 35%, #ff7043 0%, #e64a19 50%, #8d2406 90%);
   --support-card-bg: rgba(50, 30, 26, 0.88);
   --support-card-border: 1px solid rgba(255, 180, 140, 0.22);
   --support-card-shadow: 0 12px 32px rgba(0, 0, 0, 0.4);
@@ -76,36 +69,12 @@
   --support-title-color: #ffffff;
   --support-title-shadow: 0 2px 14px rgba(0, 0, 0, 0.4);
 
-  /* Bulles lave mode sombre : braises, magma et oranges chauds */
-  --support-bubble-1: radial-gradient(circle at 35% 35%, #ff6f43 0%, #d84518 45%, #90270a 85%);
-  --support-bubble-2: radial-gradient(circle at 40% 40%, #ff8a3d 0%, #e65100 48%, #a02c05 90%);
-  --support-bubble-3: radial-gradient(circle at 45% 35%, #ffa726 0%, #f57c00 50%, #b23b00 90%);
-  --support-bubble-4: radial-gradient(circle at 35% 45%, #ff7043 0%, #d84315 50%, #8e2305 90%);
-  --support-bubble-5: radial-gradient(circle at 40% 40%, #ff8f00 0%, #e65100 50%, #942903 90%);
-  --support-bubble-6: radial-gradient(circle at 50% 40%, #ff5722 0%, #bf360c 55%, #751b03 95%);
-  --support-bubble-7: radial-gradient(circle at 45% 45%, #ff9800 0%, #f4511e 52%, #9a2400 92%);
-  --support-bubble-8: radial-gradient(circle at 35% 35%, #ff7043 0%, #e64a19 50%, #8d2406 90%);
 }
 
 body:has(#support-screen.active) {
   background-color: var(--support-bg) !important;
 }
 
-body:has(#support-screen.active) .app-backdrop {
-  opacity: 1 !important;
-  display: block !important;
-}
-
-body:has(#support-screen.active) .backdrop-gradient {
-  background: var(--support-gradient) !important;
-  opacity: 1 !important;
-}
-
-body:has(#support-screen.active) .backdrop-texture {
-  opacity: var(--support-texture-opacity) !important;
-}
-
-/* Adaptation de la barre de navigation sur l'écran support (en mode sombre) */
 [data-theme="dark"] body:has(#support-screen.active) .navbar {
   background-color: rgba(35, 21, 18, 0.88) !important;
   border: 1px solid rgba(255, 180, 140, 0.22) !important;
@@ -134,7 +103,11 @@ body:has(#support-screen.active) .backdrop-texture {
   border-color: rgba(255, 180, 140, 0.45) !important;
 }
 
-/* Grosses boules type lampe à lave qui montent lentement sans jamais redescendre */
+body:has(#support-screen.active) .app-backdrop {
+  opacity: 1 !important;
+  display: block !important;
+}
+
 body:has(#support-screen.active) .ambient-bubbles {
   mix-blend-mode: normal !important;
   opacity: 1 !important;
@@ -333,7 +306,7 @@ body:has(#support-screen.active) .bubble-8 {
   margin: 0 auto;
   box-sizing: border-box;
   text-align: center;
-  animation: slideUp 0.35s cubic-bezier(0.34, 1.56, 0.64, 1);
+  animation: slideUp 0.35s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 .support-header {
@@ -374,7 +347,7 @@ body:has(#support-screen.active) .bubble-8 {
 }
 
 .support-header h1 {
-  font-family: 'Lilita One', 'Plus Jakarta Sans', cursive, sans-serif;
+  font-family: var(--font-display);
   font-size: clamp(2.1rem, 5vw, 2.85rem);
   font-weight: normal;
   color: var(--support-title-color);
@@ -449,7 +422,7 @@ body:has(#support-screen.active) .bubble-8 {
 }
 
 .support-cta-card h2 {
-  font-family: 'Lilita One', 'Plus Jakarta Sans', cursive, sans-serif;
+  font-family: var(--font-display);
   font-size: clamp(1.6rem, 4vw, 2.1rem);
   font-weight: normal;
   color: var(--support-title-color);
@@ -492,18 +465,17 @@ body:has(#support-screen.active) .bubble-8 {
 }
 
 .support-way-item:hover {
-  transform: translateY(-2px);
   border-color: var(--support-item-hover-border);
   box-shadow: var(--shadow-md);
 }
 
 .support-way-icon {
-  font-size: 2rem;
-  line-height: 1;
+  color: var(--text-secondary);
+  line-height: 0;
 }
 
 .support-way-item h3 {
-  font-family: 'Lilita One', 'Plus Jakarta Sans', cursive, sans-serif;
+  font-family: var(--font-display);
   font-size: 1.35rem;
   font-weight: normal;
   color: var(--support-title-color);
@@ -579,7 +551,7 @@ body:has(#support-screen.active) .bubble-8 {
   gap: 0.5rem;
   font-family: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
   font-size: 0.95rem;
-  font-weight: 700;
+  font-weight: 600;
   padding: 0.75rem 1.375rem;
   border-radius: var(--border-radius-sm);
   text-decoration: none !important;
@@ -594,13 +566,12 @@ body:has(#support-screen.active) .bubble-8 {
 
 .kofi-button {
   background-color: var(--primary);
-  color: var(--white) !important;
+  color: var(--on-primary) !important;
   border: 1px solid rgba(255, 255, 255, 0.2);
 }
 
 .kofi-button:hover {
   background-color: var(--primary-hover);
-  transform: translateY(-2px);
   box-shadow: var(--shadow-md);
   filter: none;
 }
@@ -627,7 +598,6 @@ body:has(#support-screen.active) .bubble-8 {
   background-color: var(--support-mod-btn-hover-bg);
   color: var(--support-mod-btn-hover-color) !important;
   border-color: var(--support-item-hover-border);
-  transform: translateY(-2px);
   box-shadow: var(--shadow-md);
   filter: none;
 }

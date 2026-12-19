@@ -3,10 +3,6 @@ import assert from 'node:assert/strict';
 import fs from 'fs';
 import path from 'path';
 
-/**
- * Tests du code navigateur exécuté dans Node avec des doublures minimales
- * de window, history et localStorage.
- */
 function installBrowserStubs(initialPath = '/') {
   const store = {};
   const pushed = [];
@@ -45,7 +41,6 @@ test("Router : revenir à la page d'arrivée met bien l'URL à jour", async () =
 
   await router.init();
   await router.navigate('/setup');
-  // Régression : l'URL restait sur /setup car le routeur se croyait toujours sur '/'.
   await router.navigate('/');
 
   assert.deepEqual(visited, ['/', '/setup', '/']);
@@ -162,12 +157,10 @@ test('Recherche de ville : le loader est masqué lors du clic ou quand la recher
   const roomViewCode = fs.readFileSync('src/views/RoomView.js', 'utf8');
   const adminControllerCode = fs.readFileSync('src/controllers/AdminController.js', 'utf8');
 
-  // Vérification que le loader est désactivé au clic d'une ville
   assert.ok(gameViewCode.includes('hideCityLoader();'), 'GameView masque le loader');
   assert.ok(roomViewCode.includes('hideCityLoader();'), 'RoomView masque le loader');
   assert.ok(adminControllerCode.includes('hideLoader();'), 'AdminController masque le loader');
 
-  // Vérification que le timer de debounce est annulé au clic pour éviter qu'une requête tardive ne réactive le loader
   assert.ok(gameViewCode.includes('clearTimeout(cityDebounceTimer);'), 'GameView annule le timer au clic');
   assert.ok(roomViewCode.includes('clearTimeout(cityDebounceTimer);'), 'RoomView annule le timer au clic');
   assert.ok(adminControllerCode.includes('clearTimeout(debounceTimer);'), 'AdminController annule le timer au clic');

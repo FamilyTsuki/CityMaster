@@ -23,8 +23,6 @@ import {
 
 const OFFLINE_GAME_TOKEN = "offline_token";
 
-// Erreurs du serveur qui rendent la partie sauvegardée inutilisable
-// (jeton expiré ou modifié, partie d'un autre compte, manche déjà jouée...).
 const INVALID_SESSION_CODES = [
   "INVALID_GAME_TOKEN",
   "GAME_SESSION_MISMATCH",
@@ -52,6 +50,7 @@ export class GameController {
   #lastClickedStreetName;
   #lastFeedback;
   #isOfflineGame;
+  #isRevealingPrompt = false;
   #offlineStreets;
   #offlineRoundIndex;
   #offlineScores;
@@ -171,13 +170,22 @@ export class GameController {
         this.#gameView.updateComboBadge(1);
         this.#gameView.showLoading(i18n.t("loading.generating_city"));
 
-        const generateResponse = await ApiService.post("/cities/generate", {
-          cityKey: cityKey,
-          name: cityData.name,
-          osmId: cityData.osmId || cityData.osm_id,
-          osm_id: cityData.osm_id || cityData.osmId,
-          bbox: bbox,
-        });
+        const generation = this.#watchCityGeneration(cityKey);
+        let generateResponse;
+        try {
+          generateResponse = await ApiService.post("/cities/generate", {
+            cityKey: cityKey,
+            name: cityData.name,
+            osmId: cityData.osmId || cityData.osm_id,
+            osm_id: cityData.osm_id || cityData.osmId,
+            bbox: bbox,
+          });
+          if (generateResponse.status === 202) {
+            generateResponse = await generation.result;
+          }
+        } finally {
+          generation.stop();
+        }
 
         let startResponse = generateResponse;
         if (generateResponse.ok) {
@@ -191,8 +199,6 @@ export class GameController {
           });
         }
 
-        // Serveur injoignable : la partie est jouée sans lui si la ville est
-        // enregistrée (pas en salon, dont le classement dépend du serveur).
         if (startResponse.offline && !this.roomCode) {
           isOnline = false;
         } else if (!startResponse.ok) {
@@ -200,7 +206,12 @@ export class GameController {
             this.#handleAuthError();
             return;
           }
-          throw new Error(i18n.formatError(startResponse.data?.error));
+          const retryAfter = startResponse.data?.retryAfter;
+          throw new Error(
+            retryAfter
+              ? i18n.t("errors.overpass_retry", { seconds: retryAfter })
+              : i18n.formatError(startResponse.data?.error),
+          );
         } else {
           startData = startResponse.data;
         }
@@ -349,7 +360,7 @@ export class GameController {
 
       this.#gameView.showScreen("game");
       this.#mapView.invalidateSize();
-      this.#loadNextQuestion();
+      await this.#loadNextQuestion();
       if (this.roomCode) {
         this.#router.navigate(`/room/${this.roomCode}/play`);
       } else {
@@ -364,6 +375,67 @@ export class GameController {
       }
       this.roomCode = null;
     }
+  }
+
+  #watchCityGeneration(cityKey) {
+    const i18n = I18nService.getInstance();
+    const startedAt = Date.now();
+    let progress = null;
+    let pollTimer = null;
+    let tickTimer = null;
+    let resolveResult;
+    const result = new Promise((resolve) => {
+      resolveResult = resolve;
+    });
+    const finishedStatus = { done: 200, empty: 422, failed: 503 };
+    let jobSeen = false;
+
+    const render = () => {
+      const parts = [];
+      if (progress?.status === "running") {
+        parts.push(
+          i18n.t("loading.overpass_server", {
+            server: progress.server,
+            count: progress.serverCount,
+          }),
+        );
+      }
+      parts.push(`${Math.round((Date.now() - startedAt) / 1000)} s`);
+      this.#gameView.showLoadingDetails({
+        why: i18n.t("loading.generating_why"),
+        status: parts.join(" · "),
+      });
+    };
+
+    const poll = async () => {
+      const res = await ApiService.get(`/cities/${encodeURIComponent(cityKey)}/generation`);
+      if (res.ok && res.data) {
+        progress = res.data;
+        // "idle" après un job vu : le serveur a redémarré pendant la génération.
+        const status =
+          finishedStatus[progress.status] ?? (jobSeen && progress.status === "idle" ? 503 : null);
+        jobSeen ||= progress.status !== "idle";
+        if (status) resolveResult({ ok: status === 200, status, data: progress });
+      }
+      if (tickTimer) pollTimer = setTimeout(poll, 2000);
+    };
+
+    const showTimer = setTimeout(() => {
+      tickTimer = setInterval(render, 1000);
+      render();
+      poll();
+    }, 1500);
+
+    return {
+      result,
+      stop: () => {
+        clearTimeout(showTimer);
+        clearTimeout(pollTimer);
+        clearInterval(tickTimer);
+        tickTimer = null;
+        this.#gameView.showLoadingDetails(null);
+      },
+    };
   }
 
   #handleAuthError() {
@@ -404,8 +476,6 @@ export class GameController {
   #startRoundTimer() {
     this.#stopRoundTimer();
 
-    // La durée vient du serveur (même valeur que celle utilisée pour le score) ;
-    // à défaut, elle est déduite de la difficulté de la partie.
     const promptLimit = this.#session?.currentPrompt?.timeLimit;
     this.#totalTime =
       typeof promptLimit === "number" && promptLimit > 0
@@ -460,9 +530,6 @@ export class GameController {
     );
   }
 
-  /**
-   * Abandonne la partie en cours (déconnexion, changement de compte).
-   */
   abandonSession() {
     this.#stopRoundTimer();
     this.roomCode = null;
@@ -474,9 +541,6 @@ export class GameController {
     if (!savedState) return false;
 
     this.#session = GameSession.deserialize(savedState);
-    // Une partie hors-ligne ne peut pas être reprise : ses rues ne sont pas
-    // sauvegardées et son jeton n'est pas reconnu par le serveur. Une partie
-    // d'un autre compte ne doit pas non plus être reprise.
     if (
       !this.#session ||
       this.#session.gameToken === OFFLINE_GAME_TOKEN ||
@@ -604,8 +668,8 @@ export class GameController {
     }
   }
 
-  #loadNextQuestion() {
-    if (!this.#session) return;
+  async #loadNextQuestion() {
+    if (!this.#session || this.#isRevealingPrompt) return;
 
     if (this.#session.nextPrompt) {
       this.#session.currentPrompt = this.#session.nextPrompt;
@@ -615,6 +679,15 @@ export class GameController {
     if (this.#session.isFinished()) {
       this.#endGame();
       return;
+    }
+
+    if (this.#session.currentPrompt?.pending && !this.#isOfflineGame) {
+      this.#isRevealingPrompt = true;
+      try {
+        if (!(await this.#revealPrompt())) return;
+      } finally {
+        this.#isRevealingPrompt = false;
+      }
     }
 
     const prompt = this.#session.currentPrompt;
@@ -648,7 +721,7 @@ export class GameController {
         name: safeStreetName,
       });
       this.#gameView.setInstruction(
-        mode === "sprint" ? `⚡ ${promptText}` : `📍 ${promptText}`,
+        promptText,
       );
     } else if (mode === "identify") {
       if (prompt && prompt.geometry) {
@@ -660,11 +733,46 @@ export class GameController {
       }
       this.#gameView.showBanner(true);
       this.#gameView.setInstruction(
-        `🔎 ${I18nService.getInstance().t("feedback.prompt_identify")}`,
+        I18nService.getInstance().t("feedback.prompt_identify"),
       );
     }
 
     this.#startRoundTimer();
+  }
+
+  async #revealPrompt() {
+    const res = await ApiService.post("/game/prompt", {
+      gameToken: this.#session.gameToken,
+    });
+    if (!this.#session) return false;
+
+    if (res.offline && this.#switchToOfflineGame()) {
+      this.#session.gameToken = OFFLINE_GAME_TOKEN;
+      this.#session.currentPrompt = this.#buildOfflinePrompt(
+        0,
+        this.#session.currentMode,
+        this.#session.difficulty,
+      );
+      return true;
+    }
+
+    if (!res.ok || !res.data?.prompt) {
+      const code = res.data?.code;
+      if (!code && (res.status === 401 || res.status === 403)) {
+        this.#handleAuthError();
+        return false;
+      }
+      const error = new Error(I18nService.getInstance().formatError(res.data?.error));
+      error.code = code;
+      if (!this.#recoverFromInvalidSession(error)) {
+        this.#gameView.showError(error.message);
+      }
+      return false;
+    }
+
+    this.#session.currentPrompt = res.data.prompt;
+    this.#saveState();
+    return true;
   }
 
   #handleMapClick(lat, lng) {
@@ -733,11 +841,6 @@ export class GameController {
     this.#gameView.setActionsState("validate");
   }
 
-  /**
-   * Manche du mode sprint : un clic (ou la fin du temps) envoie directement la réponse.
-   * L'état passe à "submitting" avant l'envoi : un double clic ou un clic au
-   * moment où le temps expire n'envoie qu'une seule réponse.
-   */
   async #submitSprintRound(guess, elapsedSeconds, playFeedback) {
     if (!this.#session || this.#currentStepState !== "guessing") return;
     this.#currentStepState = "submitting";
@@ -760,7 +863,7 @@ export class GameController {
       if (result.isFinished) {
         this.#endGame();
       } else {
-        this.#loadNextQuestion();
+        await this.#loadNextQuestion();
       }
     } catch (err) {
       this.#currentStepState = "guessing";
@@ -783,11 +886,6 @@ export class GameController {
     }
   }
 
-  /**
-   * Si le serveur indique que la partie sauvegardée n'est plus valide, la partie
-   * est abandonnée proprement au lieu de laisser le joueur bloqué sur une erreur.
-   * @returns {boolean} true si l'erreur a été traitée.
-   */
   #recoverFromInvalidSession(err) {
     if (!INVALID_SESSION_CODES.includes(err?.code)) return false;
     const roomCode = this.roomCode;
@@ -834,10 +932,6 @@ export class GameController {
     return res.data;
   }
 
-  /**
-   * Rues pouvant être tirées pour une partie jouée sans le serveur, filtrées
-   * selon la difficulté comme le fait le serveur.
-   */
   #getEligibleStreets(diff, center, seriesCount) {
     let eligibleStreets = this.#allCityStreets.filter((f) => {
       if (
@@ -914,19 +1008,12 @@ export class GameController {
     return eligibleStreets;
   }
 
-  /**
-   * Connexion perdue en cours de partie : la manche en cours et les suivantes
-   * sont jouées sans le serveur, à partir des rues déjà chargées. Le score
-   * acquis est conservé mais ne sera pas enregistré au classement.
-   * Impossible en salon, ou si la rue de la manche en cours est introuvable.
-   * @returns {boolean} true si la partie continue hors-ligne.
-   */
   #switchToOfflineGame() {
     const prompt = this.#session?.currentPrompt;
     if (this.roomCode || !prompt) return false;
 
-    const currentStreet = this.#findPromptStreet(prompt);
-    if (!currentStreet) return false;
+    const currentStreet = prompt.pending ? null : this.#findPromptStreet(prompt);
+    if (!prompt.pending && !currentStreet) return false;
 
     const roundIndex = typeof prompt.roundIndex === "number" ? prompt.roundIndex : 0;
     const totalRounds =
@@ -934,12 +1021,13 @@ export class GameController {
     const remaining = Math.max(1, totalRounds - roundIndex);
     const center = this.#session.city?.center;
     const others = this.#getEligibleStreets(this.#session.difficulty, center, remaining)
-      .filter((f) => f.properties.name !== currentStreet.properties.name)
+      .filter((f) => !currentStreet || f.properties.name !== currentStreet.properties.name)
       .sort(() => 0.5 - Math.random())
-      .slice(0, remaining - 1);
+      .slice(0, currentStreet ? remaining - 1 : remaining);
+    if (!currentStreet && others.length === 0) return false;
 
     this.#isOfflineGame = true;
-    this.#offlineStreets = [currentStreet, ...others];
+    this.#offlineStreets = currentStreet ? [currentStreet, ...others] : others;
     this.#offlineRoundIndex = 0;
     this.#offlineScores = [];
     this.#offlineStreakCount = 0;
@@ -958,10 +1046,6 @@ export class GameController {
     return true;
   }
 
-  /**
-   * Retrouve parmi les rues chargées celle de la manche en cours : par son nom,
-   * ou par sa géométrie en mode identification (le nom n'est pas fourni).
-   */
   #findPromptStreet(prompt) {
     if (prompt.streetName) {
       return (
@@ -1140,7 +1224,7 @@ export class GameController {
 
   #nextStreet() {
     if (!this.#session) return;
-    this.#loadNextQuestion();
+    return this.#loadNextQuestion();
   }
 
   async #checkTextAnswer(answer, forced = false) {

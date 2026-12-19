@@ -65,9 +65,9 @@ docs/                        Cette documentation
 2. **Génération de la ville** : `POST /api/cities/generate` crée `public/assets/data/<ville>.json` depuis Overpass si le fichier n'existe pas encore (une seule génération à la fois par ville).
 3. **Début de partie** : `POST /api/game/start`. Le serveur (`CityStreetsService.getPlayableStreets`) charge le fichier de la ville, applique les modifications de l'administration, calcule la difficulté de chaque rue, tire les rues (`pickStreets`) et renvoie :
    - un **jeton de partie** chiffré (AES-256-GCM) qui contient toute la partie, rues comprises ;
-   - la première consigne (`nextPrompt`), avec la durée de la manche (`timeLimit`).
+   - les paramètres de la première manche (`nextPrompt`, `pending: true`) : numéro, nombre de manches et durée (`timeLimit`), sans la rue.
 4. **Affichage** : le client charge en parallèle la carte et les rues de la ville (`OverpassService.fetchStreets`) pour l'aimantation des clics et l'autocomplétion.
-5. **Chaque manche** : `POST /api/game/submit-round` avec le jeton, la réponse et le temps écoulé. Le serveur calcule le score (`ScoringService.evaluateRound`) et renvoie un nouveau jeton, le retour de la manche, la consigne suivante et le score cumulé.
+5. **Chaque manche** : au moment de l'afficher, le client appelle `POST /api/game/prompt` avec le jeton. Le serveur révèle la rue et note l'heure (la première révélation compte). Puis `POST /api/game/submit-round` avec le jeton, la réponse et le temps écoulé. Le temps retenu ne descend pas sous le temps mesuré par le serveur moins 2 s de marge ; une manche jamais révélée ne donne pas de bonus de temps. Le serveur calcule le score (`ScoringService.evaluateRound`) et renvoie un nouveau jeton, le retour de la manche, les paramètres de la manche suivante (`pending: true`) et le score cumulé. Si `/game/prompt` ne répond pas, la partie continue hors-ligne.
 6. **Fin de partie** : le serveur enregistre lui-même le score final (`Score.create`). Le client affiche le certificat, ou renvoie au salon pour une partie multijoueur.
 
 Le client ne calcule jamais le score d'une partie en ligne. En mode hors-ligne (ville déjà en cache, pas de réseau), le client applique les mêmes règles via `ScoringService`, mais le score n'est pas enregistré.
@@ -145,7 +145,7 @@ Le temps écoulé envoyé par le client n'est pas vérifié par le serveur (le s
 ## Sécurité
 
 - **Authentification** : JWT (30 jours, 3 h pour les invités) dans l'en-tête `Authorization`. Le paramètre `?token=` n'est accepté que pour le flux SSE.
-- **Administration** : `requireAdmin` relit les droits dans le stockage des comptes (identifiant et pseudo du jeton doivent correspondre) ; les invités ne sont jamais administrateurs et ne peuvent pas prendre un pseudo listé dans `ADMIN_USERS`.
+- **Administration** : `requireAdmin` relit les droits dans le stockage des comptes (identifiant et pseudo du jeton doivent correspondre) ; les invités ne sont jamais administrateurs. Le rôle administrateur se donne uniquement sur le serveur (`npm run make-admin`) : ni un pseudo ni l'API ne l'accordent.
 - **Entrées** : clés de ville limitées à `[a-z0-9_]`, modes/difficultés/réglages limités aux valeurs connues, champs de signalement tronqués à la taille des colonnes.
 - **HTML** : tout texte externe (noms de rues OSM, messages du serveur) est soit inséré avec `textContent`, soit passé par `escapeHTML()`.
 - **Limites de débit** : `express-rate-limit` (connexion, global, salons). Derrière un reverse proxy, définir `TRUST_PROXY`.

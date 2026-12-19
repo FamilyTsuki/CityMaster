@@ -729,7 +729,6 @@ export class AdminView {
     }
   }
 
-  /** Mémorise le tracé avant une modification, pour Ctrl + Z. */
   #saveRouteState() {
     this.#routeHistory.push(
       this.#activeRouteSegments.map((seg) => seg.map((pt) => [...pt])),
@@ -737,10 +736,6 @@ export class AdminView {
     if (this.#routeHistory.length > 100) this.#routeHistory.shift();
   }
 
-  /**
-   * Coupe le tronçon au niveau de la liaison la plus proche du clic : les deux
-   * points restent, seul le trait qui les relie disparaît.
-   */
   #cutRouteAt(latlng) {
     const clicked = this.#map.latLngToLayerPoint(latlng);
     let best = null;
@@ -808,7 +803,6 @@ export class AdminView {
         fill: false,
         interactive: false,
       }).addTo(this.#map);
-      // Trait invisible plus large que le tracé : plus facile à toucher au doigt.
       this.#activeLineHitLayer = L.polyline(validSegments, {
         color: "#f43f5e",
         weight: 22,
@@ -1248,7 +1242,7 @@ export class AdminView {
     }
   }
 
-  renderReportsList(reports, onResolve, onDismiss, onDelete, onCopy) {
+  renderReportsList(reports, onResolve, onDismiss, onDelete, onCopy, getFixHandler = () => null) {
     const grid = document.getElementById("admin-reports-grid");
     const emptyMsg = document.getElementById("admin-reports-empty");
     if (!grid) return;
@@ -1408,12 +1402,24 @@ export class AdminView {
         actionsDiv.appendChild(dismissBtn);
       }
 
-      const deleteBtn = document.createElement("button");
-      deleteBtn.type = "button";
-      deleteBtn.className = "btn btn-small btn-delete-item btn-delete-report";
-      deleteBtn.textContent = i18n.t("admin.delete", {}, "Supprimer");
-      deleteBtn.addEventListener("click", () => onDelete(r.id));
-      actionsDiv.appendChild(deleteBtn);
+      const onFix = getFixHandler(r);
+      if (onFix && r.status === "pending") {
+        const fixBtn = document.createElement("button");
+        fixBtn.type = "button";
+        fixBtn.className = "btn btn-small btn-fix-report";
+        fixBtn.textContent = i18n.t("admin.report_fix", {}, "Corriger");
+        fixBtn.addEventListener("click", onFix);
+        actionsDiv.prepend(fixBtn);
+      }
+
+      if (onDelete) {
+        const deleteBtn = document.createElement("button");
+        deleteBtn.type = "button";
+        deleteBtn.className = "btn btn-small btn-delete-item btn-delete-report";
+        deleteBtn.textContent = i18n.t("admin.delete", {}, "Supprimer");
+        deleteBtn.addEventListener("click", () => onDelete(r.id));
+        actionsDiv.appendChild(deleteBtn);
+      }
 
       card.append(headerDiv, metaDiv, descDiv, actionsDiv);
       grid.appendChild(card);

@@ -28,10 +28,10 @@ Les modifications des admins désignent les rues par leur nom, dans des fichiers
 
 1. Sauvegarder (section suivante).
 2. `git status` : vérifier les fichiers suivis modifiés sur le serveur.
-   - `package-lock.json` (parfois réécrit par `npm install`) ne contient aucune donnée : `git checkout package-lock.json`.
+   - `package-lock.json` (réécrit par les anciennes versions de `start.sh`) ne contient aucune donnée : `git checkout package-lock.json`.
    - `uploads/avatar_4.webp` peut apparaître si le joueur a changé d'avatar : ne pas l'annuler, il ne gêne pas la mise à jour.
 3. `git pull --ff-only`
-4. `npm install`, puis redémarrer le serveur (`./start.sh` ou le gestionnaire de processus).
+4. Redémarrer le serveur avec `./start.sh`. Il installe les dépendances avec `npm ci --omit=dev`, qui suit exactement `package-lock.json` sans le réécrire. En cas d'échec, il se replie sur `npm install --no-package-lock`.
 5. Lire le début du journal :
    - `PostgreSQL database tables verified.` : mode PostgreSQL ;
    - `[db] PostgreSQL injoignable ... Nouvelles tentatives en arrière-plan` : la base n'est pas encore prête, le serveur se connectera seul dès qu'elle répondra (connexion et administration répondent 503 en attendant) ;

@@ -7,25 +7,73 @@
   </svg>
 
   <div class="landing-content">
-
     <div class="hero">
-      <h1 class="hero-title" data-i18n="landing.hero_title">Maîtrisez la Géographie de <span class="title-highlight">Votre Ville</span></h1>
-      
-      <div class="hero-actions">
-        <button id="hero-play-btn" class="btn hero-btn paper-btn primary-paper-btn">
-          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" class="action-icon" aria-hidden="true"><polygon points="5 3 19 12 5 21 5 3"></polygon></svg>
-          <span data-i18n="landing.play_now">Jouer maintenant</span>
-        </button>
-        <button id="hero-room-btn" class="btn hero-btn secondary-paper-btn">
-          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" class="action-icon" aria-hidden="true"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path><circle cx="9" cy="7" r="4"></circle><path d="M23 21v-2a4 4 0 0 0-3-3.87"></path><path d="M16 3.13a4 4 0 0 1 0 7.75"></path></svg>
-          <span data-i18n="landing.team_rooms">Compétition Équipe</span>
-        </button>
+      <div class="hero-text">
+        <h1 class="hero-brand">CityMaster</h1>
+        <p class="hero-title" data-i18n="landing.hero_title">Retrouvez chaque rue de <span class="title-highlight">votre ville</span></p>
+        <p class="hero-subtitle" data-i18n="landing.hero_subtitle">Un nom de rue s'affiche, vous la pointez sur la carte. Seul ou en salon avec vos amis, sur n'importe quelle commune de France.</p>
+
+        <div class="hero-actions">
+          <button id="hero-play-btn" class="btn hero-btn primary-paper-btn">
+            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" class="action-icon" aria-hidden="true"><polygon points="6 3 20 12 6 21 6 3"></polygon></svg>
+            <span data-i18n="landing.play_now">Jouer maintenant</span>
+          </button>
+          <button id="hero-room-btn" class="btn hero-btn secondary-paper-btn">
+            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" class="action-icon" aria-hidden="true"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"></path><circle cx="9" cy="7" r="4"></circle><path d="M22 21v-2a4 4 0 0 0-3-3.87"></path><path d="M16 3.13a4 4 0 0 1 0 7.75"></path></svg>
+            <span data-i18n="landing.team_rooms">Jouer entre amis</span>
+          </button>
+        </div>
       </div>
+
+      <figure class="hero-preview" aria-hidden="true">
+        <div class="preview-map">
+          <svg viewBox="0 0 480 340" xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="xMidYMid slice">
+            <rect class="map-ground" width="480" height="340" />
+            <rect class="map-park" x="300" y="68" width="104" height="58" rx="6" />
+            <g class="map-lanes">
+              <path d="M120 61 L 121 144" />
+              <path d="M166 100 L 286 98" />
+              <path d="M-10 108 L 69 107" />
+              <path d="M360 140 L 362.7 245.4" />
+              <path d="M230 142 L 231 218" />
+            </g>
+            <g class="map-streets">
+              <path d="M-10 64 L 490 52" />
+              <path d="M-10 146 L 490 138" />
+              <path d="M-10 252 C 90 224, 170 284, 270 266 S 420 220, 500 246" />
+              <path d="M64 -10 L 75.6 246.1" />
+              <path d="M170 -10 L 158.4 350" />
+              <path d="M282 -10 L 290.8 262" />
+              <path d="M420 -10 L 410.7 350" />
+              <path d="M71 145 L 168 60" />
+              <path d="M74 212 C 150 206, 230 224, 300 218 S 380 204, 414.6 200" />
+            </g>
+            <path class="map-water" d="M-10 268 C 90 240, 170 300, 270 282 S 420 236, 500 262 L 500 350 L -10 350 Z" />
+            <g class="map-streets">
+              <path d="M161.2 261.6 L 158.4 350" />
+              <path d="M413.6 236.6 L 410.7 350" />
+            </g>
+            <path class="map-target" d="M83 211.6 C 150 206, 230 224, 300 218 S 378 204, 406 201" />
+            <path class="map-gap" d="M196 142.7 L 190 214.9" />
+            <circle class="map-hit" cx="190" cy="214.9" r="6" />
+            <circle class="map-guess" cx="196" cy="142.7" r="6" />
+          </svg>
+          <div class="preview-banner">
+            <span class="preview-dots"><i class="ok"></i><i class="ok"></i><i class="now"></i><i></i><i></i></span>
+            <span class="preview-prompt" data-i18n="landing.preview_prompt">Où se trouve : Rue des Tanneurs ?</span>
+          </div>
+          <span class="preview-next" data-i18n="landing.preview_next">Rue suivante</span>
+        </div>
+        <figcaption class="preview-meta">
+          <span data-i18n="landing.preview_feedback">Pas mal ! Vous êtes à 48 m de la rue.</span>
+          <span>920 pts</span>
+        </figcaption>
+      </figure>
     </div>
 
     <div class="landing-footer-actions">
-      <button id="landing-legal-btn" class="legal-footer-link paper-footer-btn" data-i18n="nav.legal">Mentions Légales & RGPD</button>
-      <button id="landing-support-btn" class="support-footer-link paper-footer-btn" data-i18n="nav.support">💖 Soutenir le projet</button>
+      <button id="landing-legal-btn" class="legal-footer-link paper-footer-btn" data-i18n="nav.legal">Mentions légales et RGPD</button>
+      <button id="landing-support-btn" class="support-footer-link paper-footer-btn" data-i18n="nav.support">Soutenir le projet</button>
     </div>
   </div>
 </div>

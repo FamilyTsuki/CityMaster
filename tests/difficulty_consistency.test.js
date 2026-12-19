@@ -77,7 +77,6 @@ test('mots-clés accentués reconnus : « allée », « cité », « chaussée �
 });
 
 test("mode 'center' : le centre-ville est détecté côté serveur", async () => {
-  // Cinq rues de 400 m très proches les unes des autres, et une rue isolée.
   const cluster = Array.from({ length: 5 }, (_, i) =>
     makeStreet(`Rue du Centre ${i + 1}`, { lengthMeters: 400, lat: 47.9 + i * 0.0002, lng: 1.9 }),
   );
@@ -99,7 +98,6 @@ test('/difficulties et /game/start utilisent le même classement', async () => {
   const majors = Array.from({ length: 5 }, (_, i) =>
     makeStreet(`Avenue ${i + 1}`, { lengthMeters: 120, lat: 48.2 + i * 0.002 }),
   );
-  // 250-299 m : rangées « medium » par l'ancien calcul de /difficulties mais « hard » par le jeu.
   const ambiguous = Array.from({ length: 5 }, (_, i) =>
     makeStreet(`Rue Ambiguë ${i + 1}`, { lengthMeters: 270, lat: 48.3 + i * 0.002 }),
   );
@@ -115,8 +113,6 @@ test('/difficulties et /game/start utilisent le même classement', async () => {
 });
 
 test("le réglage admin « places désactivées » s'applique au jeu sans PostgreSQL", async () => {
-  // Régression : le jeu lisait ce réglage uniquement en base alors que
-  // l'administration l'enregistrait aussi (et seulement, en mode local) dans un fichier.
   const places = Array.from({ length: 5 }, (_, i) =>
     makeStreet(`Place Numéro ${i + 1}`, { lengthMeters: 120, lat: 48.5 + i * 0.002 }),
   );

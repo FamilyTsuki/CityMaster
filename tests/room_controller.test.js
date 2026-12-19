@@ -136,8 +136,6 @@ test("Tirage des rues : même test_id, mêmes rues dans le même ordre (code ré
   assert.ok(run1.slice(0, 6).every((n) => n.startsWith("Rue")), "les rues de la difficulté demandée d'abord");
   assert.ok(run1.slice(6).every((n) => n.startsWith("Avenue")), "puis les rues de secours");
 
-  // Valeur obtenue avec l'algorithme d'avant la refonte (v2.17.5) :
-  // un salon créé avant une mise à jour garde exactement les mêmes rues.
   assert.deepEqual(run1, ["Rue D", "Rue C", "Rue F", "Rue A", "Rue B", "Rue E", "Avenue I", "Avenue G"]);
 });
 

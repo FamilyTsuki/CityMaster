@@ -1,4 +1,6 @@
 import { ApiService } from "./ApiService.js";
+import { applyRouteMeta } from "./SeoService.js";
+import { normalizeLang } from "../utils/seo.js";
 
 export class I18nService {
   #currentLang;
@@ -11,11 +13,18 @@ export class I18nService {
       return I18nService.#instance;
     }
     let saved = null;
+    const fromUrl =
+      typeof window !== "undefined" && window.location
+        ? normalizeLang(new URLSearchParams(window.location.search).get("lang"))
+        : null;
     try {
       if (typeof localStorage !== "undefined" && localStorage) {
-        saved = localStorage.getItem("lang");
+        if (fromUrl) localStorage.setItem("lang", fromUrl);
+        saved = fromUrl || localStorage.getItem("lang");
       }
-    } catch (_) {}
+    } catch (_) {
+      saved = fromUrl;
+    }
     const browser = (
       (typeof navigator !== "undefined" && navigator.language) ||
       ""
@@ -162,11 +171,8 @@ export class I18nService {
   translateDOM(root = (typeof document !== 'undefined' ? document : null)) {
     if (!root) return;
 
-    if (typeof document !== 'undefined' && root === document) {
-      const metaTitle = this.t('meta.title');
-      if (metaTitle && metaTitle !== 'meta.title') {
-        document.title = metaTitle;
-      }
+    if (typeof document !== 'undefined' && root === document && typeof window !== 'undefined') {
+      applyRouteMeta(window.location.pathname, this);
     }
 
     const checkEl = (el) => {

@@ -1,7 +1,7 @@
 import bcrypt from "bcrypt";
 import jwt from "jsonwebtoken";
 import { OAuth2Client } from "google-auth-library";
-import { User, getEnvAdmins } from "../models/User.js";
+import { User } from "../models/User.js";
 
 let googleClientInstance = null;
 
@@ -84,7 +84,6 @@ export class AuthController {
         return res.status(401).json({ error: "Invalid username or password" });
       }
       const user = await User.findByUsername(trimmedUsername);
-      // Les comptes créés via Google n'ont pas de mot de passe.
       if (!user || !user.password) {
         return res.status(401).json({ error: "Invalid username or password" });
       }
@@ -111,6 +110,7 @@ export class AuthController {
         token,
         username: user.username,
         isAdmin: user.is_admin,
+        role: user.role || "player",
       });
     } catch (error) {
       console.error("Login error:", error);
@@ -176,6 +176,7 @@ export class AuthController {
         username: user.username,
         profile_image_url: user.profile_image_url || picture,
         isAdmin: user.is_admin,
+        role: user.role || "player",
       });
     } catch (error) {
       console.error("Google Auth Error:", error);
@@ -204,8 +205,7 @@ export class AuthController {
       }
 
       const existingUser = await User.findByUsername(trimmedUsername);
-      const isReservedAdminName = getEnvAdmins().includes(trimmedUsername.toLowerCase());
-      if (existingUser || isReservedAdminName) {
+      if (existingUser) {
         return res.status(409).json({
           error: "This username is already taken by a registered player",
         });

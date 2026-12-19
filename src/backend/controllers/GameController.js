@@ -17,17 +17,6 @@ import {
   normalizeSeriesCount,
 } from '../../services/ScoringService.js';
 
-/**
- * Une partie est entièrement décrite par un jeton chiffré (voir utils/game.js)
- * que le client renvoie à chaque manche : le serveur ne stocke pas les parties.
- *
- * Pour qu'un même jeton ne puisse pas être rejoué (connaître la réponse puis
- * renvoyer le même jeton, ou double envoi après une coupure réseau), le
- * résultat de la dernière manche traitée de chaque partie est gardé en mémoire :
- * - même jeton renvoyé  -> même réponse, sans recalcul ni nouveau score ;
- * - jeton plus ancien   -> refusé (409).
- * Ce cache est perdu au redémarrage du serveur.
- */
 const ROUND_CACHE_TTL_MS = 2 * 60 * 60 * 1000;
 const ROUND_CACHE_MAX_ENTRIES = 2000;
 const processedRounds = new Map();
@@ -52,11 +41,38 @@ function getProcessedRound(gameId) {
   return entry;
 }
 
+const shownPrompts = new Map();
+const NETWORK_GRACE_SECONDS = 2;
+
+function rememberShownPrompt(gameId, round) {
+  const entry = shownPrompts.get(gameId);
+  if (entry && entry.round === round) return;
+  shownPrompts.delete(gameId);
+  shownPrompts.set(gameId, { round, shownAt: Date.now(), expiresAt: Date.now() + ROUND_CACHE_TTL_MS });
+  while (shownPrompts.size > ROUND_CACHE_MAX_ENTRIES) {
+    shownPrompts.delete(shownPrompts.keys().next().value);
+  }
+}
+
+function getShownAt(gameId, round) {
+  const entry = shownPrompts.get(gameId);
+  if (!entry || entry.round !== round || entry.expiresAt < Date.now()) return null;
+  return entry.shownAt;
+}
+
+function measuredElapsed(clientElapsed, shownAt, timeLimit) {
+  if (!shownAt) return timeLimit;
+  const client = Number(clientElapsed);
+  const declared = Number.isFinite(client) && client > 0 ? client : 0;
+  const server = (Date.now() - shownAt) / 1000 - NETWORK_GRACE_SECONDS;
+  return Math.min(timeLimit, Math.max(declared, server));
+}
+
 function parseTestNumber(value) {
   return Number.isInteger(value) && value > 0 && value <= MAX_TEST_NUMBER ? value : null;
 }
 
-function buildPrompt(session) {
+function buildPrompt(session, { reveal = false } = {}) {
   const street = session.streets[session.currentRound];
   const prompt = {
     roundIndex: session.currentRound,
@@ -64,7 +80,9 @@ function buildPrompt(session) {
     mode: session.mode,
     timeLimit: getRoundTimeLimit(street.difficulty),
   };
-  if (session.mode === 'identify') {
+  if (!reveal) {
+    prompt.pending = true;
+  } else if (session.mode === 'identify') {
     prompt.geometry = street.geometry;
   } else {
     prompt.streetName = street.name;
@@ -72,9 +90,6 @@ function buildPrompt(session) {
   return prompt;
 }
 
-/**
- * Paramètres imposés par le salon associé à un numéro de test, s'il existe.
- */
 async function findRoomSettings(testNumber) {
   if (!testNumber || !isDatabaseEnabled()) return null;
   const result = await pool.query(
@@ -82,6 +97,26 @@ async function findRoomSettings(testNumber) {
     [testNumber],
   );
   return result.rows[0] || null;
+}
+
+function readGameSession(req, res, secret) {
+  const { gameToken } = req.body || {};
+  if (!gameToken) {
+    res.status(400).json({ error: 'gameToken is required' });
+    return null;
+  }
+  let session;
+  try {
+    session = decryptGameToken(gameToken, secret);
+  } catch {
+    res.status(400).json({ error: 'Invalid or tampered gameToken', code: 'INVALID_GAME_TOKEN' });
+    return null;
+  }
+  if (session.username !== req.user.username) {
+    res.status(403).json({ error: 'Game session does not belong to you', code: 'GAME_SESSION_MISMATCH' });
+    return null;
+  }
+  return session;
 }
 
 function getSecret(res) {
@@ -165,30 +200,39 @@ export class GameController {
     }
   }
 
+  static async revealPrompt(req, res) {
+    try {
+      const secret = getSecret(res);
+      if (!secret) return;
+      const session = readGameSession(req, res, secret);
+      if (!session) return;
+
+      const processed = getProcessedRound(session.gameId);
+      if (processed && processed.round >= session.currentRound) {
+        return res
+          .status(409)
+          .json({ error: 'This round has already been played', code: 'STALE_GAME_TOKEN' });
+      }
+      if (session.currentRound >= session.streets.length) {
+        return res.status(400).json({ error: 'Game is already finished', code: 'GAME_FINISHED' });
+      }
+
+      rememberShownPrompt(session.gameId, session.currentRound);
+      return res.json({ prompt: buildPrompt(session, { reveal: true }) });
+    } catch (error) {
+      console.error('GameController revealPrompt error:', error);
+      return res.status(500).json({ error: 'Internal server error revealing prompt' });
+    }
+  }
+
   static async submitRound(req, res) {
     try {
       const secret = getSecret(res);
       if (!secret) return;
 
-      const { gameToken, guess, elapsedSeconds } = req.body || {};
-      if (!gameToken) {
-        return res.status(400).json({ error: 'gameToken is required' });
-      }
-
-      let session;
-      try {
-        session = decryptGameToken(gameToken, secret);
-      } catch {
-        return res
-          .status(400)
-          .json({ error: 'Invalid or tampered gameToken', code: 'INVALID_GAME_TOKEN' });
-      }
-
-      if (session.username !== req.user.username) {
-        return res
-          .status(403)
-          .json({ error: 'Game session does not belong to you', code: 'GAME_SESSION_MISMATCH' });
-      }
+      const { guess, elapsedSeconds } = req.body || {};
+      const session = readGameSession(req, res, secret);
+      if (!session) return;
 
       const processed = getProcessedRound(session.gameId);
       if (processed && processed.round === session.currentRound) {
@@ -208,6 +252,7 @@ export class GameController {
       const currentStreet = session.streets[roundIndex];
       const mode = session.mode;
       const hasGuess = guess && typeof guess.lat === 'number' && typeof guess.lng === 'number';
+      const timeLimit = getRoundTimeLimit(currentStreet.difficulty);
 
       const result = evaluateRound({
         mode,
@@ -217,8 +262,8 @@ export class GameController {
             ? getDistanceToStreet(guess.lat, guess.lng, currentStreet.geometry)
             : null,
         answer: guess,
-        elapsedSeconds,
-        timeLimit: getRoundTimeLimit(currentStreet.difficulty),
+        elapsedSeconds: measuredElapsed(elapsedSeconds, getShownAt(session.gameId, roundIndex), timeLimit),
+        timeLimit,
         streakCount: session.streakCount || 0,
       });
       const feedback = buildRoundFeedback(result, currentStreet);

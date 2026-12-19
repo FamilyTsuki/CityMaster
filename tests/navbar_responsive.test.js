@@ -10,10 +10,8 @@ test('navbar responsive theme toggle: structure and adaptive styles', () => {
   assert.match(indexHtml, /id=["']theme-toggle["']/, 'index.html must contain header #theme-toggle');
   assert.match(indexHtml, /id=["']menu-theme-toggle["']/, 'index.html must contain menu #menu-theme-toggle');
 
-  // Verify desktop hides menu-theme-btn
   assert.match(navbarCss, /\.menu-theme-btn\s*\{[^}]*display:\s*none\s*!important/s, 'desktop must hide menu-theme-btn by default');
 
-  // Verify compact class moves theme button to burger menu
   assert.match(
     navbarCss,
     /\.navbar\.nav-compact\s+\.navbar-header-actions\s+#theme-toggle\s*\{[^}]*display:\s*none\s*!important/s,
@@ -25,7 +23,6 @@ test('navbar responsive theme toggle: structure and adaptive styles', () => {
     'nav-compact must show menu-theme-btn when burger is open'
   );
 
-  // Verify media query for mobile screens (<= 540px)
   assert.match(
     navbarCss,
     /@media\s*\(\s*max-width:\s*540px\s*\)\s*\{[\s\S]*?\.navbar-header-actions\s+#theme-toggle\s*\{[^}]*display:\s*none\s*!important/s,

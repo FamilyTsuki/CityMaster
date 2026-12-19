@@ -118,7 +118,7 @@ select:focus {
 
 .dropdown-list li.selected {
   background-color: var(--primary);
-  color: var(--white);
+  color: var(--on-primary);
 }
 
 .dropdown-list li.selected .select-icon {
@@ -208,6 +208,11 @@ input:checked + .slider:before {
 
 .slider.round:before {
   border-radius: 50%;
+}
+
+.switch input:focus-visible + .slider {
+  outline: 2px solid var(--primary);
+  outline-offset: 2px;
 }
 
 @media (max-width: 640px) {

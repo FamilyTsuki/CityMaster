@@ -1,5 +1,6 @@
 import { ApiService } from "../services/ApiService.js";
 import { I18nService } from "../services/I18nService.js";
+import { canOpenEditor, setModeratorCities, setSessionRole } from "../utils/roles.js";
 
 export class AuthController {
   #router;
@@ -69,7 +70,15 @@ export class AuthController {
     this.#authView.setMode(isLogin);
   }
 
-  #persistAuthSession(data) {
+  async #refreshEditorAccess() {
+    const res = await ApiService.get("/profile");
+    if (!res.ok || !res.data) return;
+    setModeratorCities(res.data.moderatorCities);
+    setSessionRole(res.data.role);
+    this.isAuthenticated();
+  }
+
+  async #persistAuthSession(data) {
     localStorage.removeItem("is_guest");
     ApiService.setToken(data.token);
     localStorage.setItem("username", data.username);
@@ -78,6 +87,9 @@ export class AuthController {
     } else {
       localStorage.removeItem("is_admin");
     }
+    setModeratorCities([]);
+    setSessionRole(data.role);
+    await this.#refreshEditorAccess();
     const avatar = data.profileImageUrl || data.profile_image_url;
     if (avatar) {
       localStorage.setItem("citymaster_profile_image", avatar);
@@ -108,7 +120,7 @@ export class AuthController {
       const data = res.data;
 
       if (this.#isLoginMode) {
-        this.#persistAuthSession(data);
+        await this.#persistAuthSession(data);
         this.#authView.clearInputs();
         window.location.href = "/";
       } else {
@@ -143,7 +155,7 @@ export class AuthController {
         throw new Error(res.data?.error || "Erreur Google Auth");
       }
 
-      this.#persistAuthSession(res.data);
+      await this.#persistAuthSession(res.data);
       this.#authView.clearInputs();
       window.location.href = "/";
     } catch (err) {
@@ -158,10 +170,8 @@ export class AuthController {
     const username = localStorage.getItem("username");
     const isGuest = localStorage.getItem("is_guest") === "true";
     const profileImageUrl = localStorage.getItem("citymaster_profile_image");
-    const isAdmin = localStorage.getItem("is_admin") === "true";
-
     if (token && username && !isGuest) {
-      this.#navbarView.setLoggedIn(username, profileImageUrl, isAdmin);
+      this.#navbarView.setLoggedIn(username, profileImageUrl, canOpenEditor());
       return true;
     }
 
@@ -169,10 +179,6 @@ export class AuthController {
     return false;
   }
 
-  /**
-   * Abonne une fonction à la déconnexion (par exemple pour abandonner la partie en cours).
-   * @param {() => void} callback
-   */
   onLogout(callback) {
     if (typeof callback === "function") {
       this.#logoutListeners.push(callback);
@@ -183,9 +189,10 @@ export class AuthController {
     ApiService.clearToken();
     localStorage.removeItem("username");
     localStorage.removeItem("is_admin");
+    setModeratorCities([]);
+    setSessionRole(null);
     localStorage.removeItem("is_guest");
     localStorage.removeItem("citymaster_profile_image");
-    // La partie sauvegardée appartient au compte qui se déconnecte.
     localStorage.removeItem("citymaster_session");
     this.#logoutListeners.forEach((listener) => listener());
     this.isAuthenticated();

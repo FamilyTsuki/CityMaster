@@ -2,18 +2,6 @@ import fs from 'fs/promises';
 import path from 'path';
 import crypto from 'crypto';
 
-/**
- * Accès aux fichiers JSON utilisés comme stockage (personnalisations admin,
- * comptes du mode local, villes découvertes...).
- *
- * - Les lectures distinguent « fichier absent » (valeur par défaut) et
- *   « fichier illisible » (erreur), pour ne jamais écraser un fichier corrompu
- *   avec des données vides.
- * - Les écritures passent par un fichier temporaire puis un renommage :
- *   un arrêt brutal ne laisse jamais un fichier à moitié écrit.
- * - Les mises à jour d'un même fichier sont exécutées l'une après l'autre,
- *   ce qui évite qu'une requête écrase les modifications d'une autre.
- */
 const fileQueues = new Map();
 
 function runExclusive(filePath, task) {
@@ -29,13 +17,6 @@ function runExclusive(filePath, task) {
   return run;
 }
 
-/**
- * Lit un fichier JSON.
- * @template T
- * @param {string} filePath
- * @param {T} fallback Valeur renvoyée (copiée) si le fichier n'existe pas ou est vide.
- * @returns {Promise<T>}
- */
 export async function readJsonFile(filePath, fallback) {
   let content;
   try {
@@ -55,7 +36,6 @@ export async function readJsonFile(filePath, fallback) {
 const DIRECTORY_NOT_WRITABLE = new Set(['EACCES', 'EPERM', 'EROFS']);
 let directWriteWarned = false;
 
-/** Suit un éventuel lien symbolique pour écrire dans le vrai fichier. */
 async function resolveWriteTarget(filePath) {
   try {
     return await fs.realpath(filePath);
@@ -65,16 +45,6 @@ async function resolveWriteTarget(filePath) {
   }
 }
 
-/**
- * Écrit un fichier JSON de façon atomique (fichier temporaire + renommage).
- * - Un lien symbolique est suivi : c'est le fichier pointé qui est remplacé.
- * - Les droits d'un fichier existant sont conservés.
- * - Si le serveur peut modifier le fichier mais pas créer de fichier dans son
- *   dossier, le fichier est réécrit directement (comme avant la v2.19.0).
- * @param {string} filePath
- * @param {unknown} data
- * @returns {Promise<void>}
- */
 export async function writeJsonFile(filePath, data) {
   const content = JSON.stringify(data, null, 2);
   const target = await resolveWriteTarget(filePath);
@@ -109,17 +79,6 @@ export async function writeJsonFile(filePath, data) {
   }
 }
 
-/**
- * Lit, modifie puis réécrit un fichier JSON sans qu'une autre mise à jour
- * du même fichier puisse s'intercaler.
- * Le `mutator` modifie l'objet reçu en place ; sa valeur de retour est renvoyée.
- * S'il lève une erreur, le fichier n'est pas modifié.
- * @template T, R
- * @param {string} filePath
- * @param {T} fallback
- * @param {(data: T) => R | Promise<R>} mutator
- * @returns {Promise<R>}
- */
 export function updateJsonFile(filePath, fallback, mutator) {
   return runExclusive(filePath, async () => {
     const data = await readJsonFile(filePath, fallback);
@@ -129,12 +88,6 @@ export function updateJsonFile(filePath, fallback, mutator) {
   });
 }
 
-/**
- * Écrit un fichier JSON en respectant l'ordre des autres mises à jour du même fichier.
- * @param {string} filePath
- * @param {unknown} data
- * @returns {Promise<void>}
- */
 export function replaceJsonFile(filePath, data) {
   return runExclusive(filePath, () => writeJsonFile(filePath, data));
 }

@@ -415,10 +415,6 @@ export class RoomController {
     }
   }
 
-  /**
-   * Indique si des données reçues concernent encore le salon affiché.
-   * Une réponse peut arriver après que le joueur a quitté ou changé de salon.
-   */
   #isCurrentRoom(roomData) {
     return (
       Boolean(this.#currentRoomCode) &&

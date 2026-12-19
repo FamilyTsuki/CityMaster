@@ -11,6 +11,7 @@ import { ScoreController } from "./controllers/ScoreController.js";
 import { AudioService } from "./services/AudioService.js";
 import { ConfettiService } from "./services/ConfettiService.js";
 import { I18nService } from "./services/I18nService.js";
+import { applyRouteMeta } from "./services/SeoService.js";
 import { AdminView } from "./views/AdminView.js";
 import { AdminController } from "./controllers/AdminController.js";
 import { RoomView } from "./views/RoomView.js";
@@ -20,6 +21,8 @@ import { ChangelogView } from "./views/ChangelogView.js";
 import { NetworkService } from "./services/NetworkService.js";
 import { HapticService } from "./services/HapticService.js";
 import { Router } from "./Router.js";
+import { ModerationController } from "./controllers/ModerationController.js";
+import { canOpenEditor, setModeratorCities, setSessionRole } from "./utils/roles.js";
 
 class App {
   #gameView;
@@ -36,6 +39,7 @@ class App {
   #authController;
   #profileController;
   #adminController;
+  #moderationController;
   #roomController;
   #audioService;
   #flightLoader;
@@ -94,6 +98,7 @@ class App {
     );
     this.#authController.onLogout(() => this.#controller.abandonSession());
     this.#adminController = new AdminController(this.#adminView);
+    this.#moderationController = new ModerationController();
     this.#roomController = new RoomController(
       null,
       this.#roomView,
@@ -146,6 +151,12 @@ class App {
               const data = await res.json();
               if (data && data.isAdmin) {
                 localStorage.setItem("is_admin", "true");
+              } else {
+                localStorage.removeItem("is_admin");
+              }
+              setModeratorCities(data?.moderatorCities);
+              setSessionRole(data?.role);
+              if (canOpenEditor()) {
                 this.#showAdmin();
                 return;
               }
@@ -169,6 +180,7 @@ class App {
       },
       "/moderation": () => {
         this.#gameView.showScreen("moderation");
+        this.#moderationController.load();
       },
       "/load": () => {
         this.#showLoad();
@@ -176,6 +188,10 @@ class App {
     });
 
     this.#router.beforeEach((toPath) => {
+      applyRouteMeta(toPath, I18nService.getInstance());
+      document
+        .querySelectorAll("#loading-screen .loader-brand, #loading-screen .loader-tagline")
+        .forEach((el) => el.remove());
       if (!toPath.startsWith("/room/")) {
         this.#roomController?.stopPolling();
       }
@@ -197,13 +213,13 @@ class App {
     this.#controller.setRouter(this.#router);
     this.#roomController.setRouter(this.#router);
     this.#adminController.setRouter(this.#router);
+    this.#moderationController.setRouter(this.#router);
 
     if (this.#authController.isAuthenticated()) {
       const username = localStorage.getItem("username");
       const cachedAvatar = localStorage.getItem("citymaster_profile_image");
-      const isAdmin = localStorage.getItem("is_admin") === "true";
       this.#gameView.setPlayerName(username);
-      this.#navbarView.setLoggedIn(username, cachedAvatar, isAdmin);
+      this.#navbarView.setLoggedIn(username, cachedAvatar, canOpenEditor());
       this.#profileController.fetchNavAvatar();
     }
 

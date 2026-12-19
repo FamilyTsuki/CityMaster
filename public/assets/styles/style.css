@@ -63,11 +63,6 @@
 }
 
 
-/* ==========================================================================
-   Leaflet Theme & Neumorphic Controls (Light & Dark)
-   ========================================================================== */
-
-/* Layer Control Box & List */
 .leaflet-control-layers,
 .leaflet-control-layers-expanded {
   background: var(--bg-card-solid) !important;
@@ -88,7 +83,7 @@
   border: 1px solid var(--border-color) !important;
   border-radius: var(--border-radius-sm) !important;
   box-shadow: var(--neu-flat) !important;
-  transition: all 0.15s ease;
+  transition: 0.15s ease; transition-property: color, background-color, border-color, box-shadow, opacity, transform;
 }
 
 .leaflet-control-layers-toggle:hover {
@@ -140,7 +135,6 @@
   opacity: 0.8;
 }
 
-/* Zoom Controls */
 .leaflet-bar {
   border: 1px solid var(--border-color) !important;
   border-radius: var(--border-radius-sm) !important;
@@ -152,7 +146,7 @@
   background-color: var(--bg-card-solid) !important;
   color: var(--text-main) !important;
   border-bottom: 1px solid var(--border-color) !important;
-  transition: all 0.15s ease;
+  transition: 0.15s ease; transition-property: color, background-color, border-color, box-shadow, opacity, transform;
 }
 
 .leaflet-bar a:last-child {
@@ -168,7 +162,6 @@
   box-shadow: var(--neu-pressed) !important;
 }
 
-/* Tooltips */
 .leaflet-tooltip {
   background-color: var(--bg-card-solid) !important;
   color: var(--text-main) !important;
@@ -186,7 +179,6 @@
   border-left-color: var(--border-color) !important;
 }
 
-/* Popups */
 .leaflet-popup-content-wrapper {
   background-color: var(--bg-card-solid) !important;
   color: var(--text-main) !important;
@@ -216,7 +208,6 @@
   color: var(--danger) !important;
 }
 
-/* Attribution Control */
 .leaflet-control-attribution {
   background-color: var(--bg-card) !important;
   backdrop-filter: blur(8px);
@@ -234,10 +225,6 @@
 [data-theme="dark"] .leaflet-container {
   background: var(--bg-main) !important;
 }
-
-/* ==========================================================================
-   Application Install Modal (Cross-platform PWA guide)
-   ========================================================================== */
 
 #install-modal.modal-overlay.hidden {
   display: none !important;
@@ -273,7 +260,7 @@
   gap: 1rem !important;
   text-align: left !important;
   margin: auto !important;
-  animation: slideUp 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+  animation: slideUp 0.3s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 .install-modal-header {
@@ -300,9 +287,9 @@
 }
 
 .install-modal-title {
-  font-family: 'Lilita One', 'Plus Jakarta Sans', cursive, sans-serif;
+  font-family: var(--font-display);
   font-size: 1.35rem;
-  font-weight: 900;
+  font-weight: 600;
   color: var(--text-main);
   margin: 0 0 0.15rem 0;
   line-height: 1.2;
@@ -340,7 +327,7 @@
 }
 
 .install-card-platform-title {
-  font-weight: 700;
+  font-weight: 600;
   font-size: 0.92rem;
   color: var(--text-main);
   margin: 0 0 0.5rem 0;

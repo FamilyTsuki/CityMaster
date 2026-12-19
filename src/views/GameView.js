@@ -225,7 +225,7 @@ export class GameView {
             offlineBadge.textContent = I18nService.getInstance().t(
               "offline.offline_ready_badge",
               {},
-              "💾 Hors-ligne",
+              "Hors-ligne",
             );
             li.appendChild(offlineBadge);
           }
@@ -813,7 +813,29 @@ export class GameView {
     }
   }
 
+  showLoadingDetails(details = null) {
+    const container = document.querySelector("#loading-screen .loader-container");
+    if (!container) return;
+    let panel = document.getElementById("loading-details");
+    if (!details) {
+      panel?.remove();
+      return;
+    }
+    if (!panel) {
+      panel = document.createElement("div");
+      panel.id = "loading-details";
+      panel.className = "loading-details";
+      panel.innerHTML =
+        '<p class="loading-details-why"></p>' +
+        '<p class="loading-details-status" aria-live="polite"></p>';
+      container.appendChild(panel);
+    }
+    panel.querySelector(".loading-details-why").textContent = details.why || "";
+    panel.querySelector(".loading-details-status").textContent = details.status || "";
+  }
+
   showLoading(message = null) {
+    this.showLoadingDetails(null);
     const loadingMessage = document.getElementById("loading-message");
     if (loadingMessage) {
       loadingMessage.textContent =

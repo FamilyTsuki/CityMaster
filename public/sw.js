@@ -1,6 +1,4 @@
-const CACHE_NAME = 'citymaster-v98';
-// Caches conservés d'une version à l'autre : le fond de carte et les
-// corrections d'administration doivent rester disponibles hors-ligne.
+const CACHE_NAME = 'citymaster-v117';
 const TILE_CACHE = 'citymaster-tiles-v1';
 const DATA_CACHE = 'citymaster-data-v1';
 const MAX_TILES = 4000;
@@ -8,9 +6,10 @@ const TILE_TRIM_EVERY = 50;
 const KEPT_CACHES = [CACHE_NAME, TILE_CACHE, DATA_CACHE];
 
 const STATIC_ASSETS = [
-  "https://unpkg.com/leaflet@1.9.4/dist/leaflet.css",
-  "https://unpkg.com/leaflet@1.9.4/dist/leaflet.js",
-  "https://cdn.jsdelivr.net/npm/@turf/turf@6/turf.min.js",
+  "/vendor/leaflet/leaflet.css",
+  "/vendor/leaflet/leaflet.js",
+  "/assets/styles/fonts.css",
+  "/vendor/turf.min.js",
   "/",
   "/index.html",
   "/manifest.json",
@@ -70,9 +69,15 @@ const STATIC_ASSETS = [
   "/assets/i18n/fr.json",
   "/assets/i18n/en.json",
   "/src/app.js",
+  "/assets/js/boot.js",
+  "/assets/js/pwa.js",
   "/src/Router.js",
   "/src/models/GameSession.js",
   "/src/utils/security.js",
+  "/src/utils/roles.js",
+  "/src/utils/seo.js",
+  "/src/controllers/ModerationController.js",
+  "/src/controllers/ModerationPanels.js",
   "/src/controllers/AdminController.js",
   "/src/controllers/AuthController.js",
   "/src/controllers/GameController.js",
@@ -85,6 +90,7 @@ const STATIC_ASSETS = [
   "/src/services/FlashMessageService.js",
   "/src/services/HapticService.js",
   "/src/services/I18nService.js",
+  "/src/services/SeoService.js",
   "/src/services/NetworkService.js",
   "/src/services/OverpassService.js",
   "/src/services/RouteDifficultyService.js",
@@ -109,7 +115,8 @@ self.addEventListener("install", (event) => {
     caches.open(CACHE_NAME).then((cache) => {
       return Promise.allSettled(
         STATIC_ASSETS.map((asset) => {
-          return fetch(asset, { cache: "reload" }).then((response) => {
+          const versioned = `${asset}${asset.includes("?") ? "&" : "?"}sw=${CACHE_NAME}`;
+          return fetch(versioned, { cache: "reload" }).then((response) => {
             if (response && response.ok) {
               return cache.put(asset, response);
             }
@@ -176,18 +183,22 @@ self.addEventListener("fetch", (event) => {
     return;
   }
 
-  const isAllowedCdn =
-    url.hostname === "unpkg.com" ||
-    url.hostname.endsWith(".unpkg.com") ||
-    url.hostname === "cdn.jsdelivr.net" ||
-    url.hostname.endsWith(".jsdelivr.net");
-
-  // Les fichiers de villes (souvent plusieurs Mo) sont déjà conservés dans
-  // IndexedDB par l'application : inutile de les dupliquer dans ce cache.
   const isCityDataFile =
     url.pathname.startsWith("/assets/data/") &&
     !url.pathname.startsWith("/assets/data/custom_");
   const isCustomDataFile = url.pathname.startsWith("/assets/data/custom_");
+
+  const isLocalDev =
+    self.location.hostname === "localhost" ||
+    self.location.hostname === "127.0.0.1";
+  const isAppShell =
+    url.origin === self.location.origin &&
+    /^\/(src|screens|vendor|assets\/(styles|js|i18n))\//.test(url.pathname);
+
+  if (isAppShell && !isLocalDev) {
+    event.respondWith(staleWhileRevalidate(event));
+    return;
+  }
 
   event.respondWith(
     fetch(event.request)
@@ -196,8 +207,7 @@ self.addEventListener("fetch", (event) => {
           !isCityDataFile &&
           networkResponse &&
           networkResponse.status === 200 &&
-          (networkResponse.type === "basic" ||
-            (networkResponse.type === "cors" && isAllowedCdn));
+          networkResponse.type === "basic";
 
         if (isCacheable) {
           const responseToCache = networkResponse.clone();
@@ -216,18 +226,39 @@ self.addEventListener("fetch", (event) => {
           const indexPage = await caches.match("/index.html");
           if (indexPage) return indexPage;
         }
-        return caches.match(url.pathname);
+        return (await caches.match(url.pathname)) || Response.error();
       }),
   );
 });
 
+async function staleWhileRevalidate(event) {
+  const cache = await caches.open(CACHE_NAME);
+  const cached = await cache.match(event.request, { ignoreSearch: true });
+
+  const update = fetch(event.request)
+    .then((response) => {
+      const ok =
+        response &&
+        response.status === 200 &&
+        response.type === "basic";
+      if (ok) {
+        const key = new URL(event.request.url);
+        key.search = "";
+        cache.put(key.href, response.clone());
+      }
+      return response;
+    })
+    .catch(() => null);
+
+  if (cached) {
+    event.waitUntil(update);
+    return cached;
+  }
+  return (await update) || Response.error();
+}
+
 let tilePutCount = 0;
 
-/**
- * Tuiles de carte : servies depuis le cache quand elles y sont (elles changent
- * rarement), sinon téléchargées puis conservées. Le cache est borné à
- * MAX_TILES entrées, les plus anciennes étant supprimées en premier.
- */
 async function serveTile(request) {
   const cache = await caches.open(TILE_CACHE);
   const cached = await cache.match(request, { ignoreSearch: true });

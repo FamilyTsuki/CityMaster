@@ -3,11 +3,6 @@ import { initDB, closeDB, isDatabasePending } from '../src/backend/config/databa
 import { ROOT_DIR, USERS_FILE } from '../src/backend/config/paths.js';
 import { User } from '../src/backend/models/User.js';
 
-/**
- * Donne les droits administrateur à un compte existant.
- * Usage : npm run make-admin -- <pseudo> [--revoke]
- * Fonctionne avec PostgreSQL ou, sans base, avec config/users.json.
- */
 const username = process.argv[2];
 const revoke = process.argv.includes('--revoke');
 

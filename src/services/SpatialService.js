@@ -208,12 +208,6 @@ export class SpatialService {
   }
 }
 
-/**
- * Calcule la distance euclidienne / géodésique rapide en mètres entre 2 coordonnées [lng, lat].
- * @param {[number, number]} p1
- * @param {[number, number]} p2
- * @returns {number}
- */
 export function pointDistanceMeters(p1, p2) {
   if (!p1 || !p2) return Infinity;
   const dLng =
@@ -222,12 +216,6 @@ export function pointDistanceMeters(p1, p2) {
   return Math.sqrt(dLng * dLng + dLat * dLat);
 }
 
-/**
- * Raccorde bout-à-bout des segments de coordonnées contigus appartenant à la même voie.
- * @param {Array<Array<[number, number]>>} coordsList - Liste de lignes de coordonnées
- * @param {number} [toleranceMeters=10] - Tolérance de distance aux extrémités pour raccorder
- * @returns {Array<Array<[number, number]>>}
- */
 export function stitchCoordinates(coordsList, toleranceMeters = 10) {
   if (!coordsList || coordsList.length <= 1)
     return coordsList ? [...coordsList] : [];
@@ -277,12 +265,6 @@ export function stitchCoordinates(coordsList, toleranceMeters = 10) {
   return lines;
 }
 
-/**
- * Détermine si une entité de rue est légitimement un rond-point, un carrefour giratoire ou une raquette.
- * @param {Object} [properties={}] - Propriétés de l'entité
- * @param {Array<[number, number]>} [coords=[]] - Coordonnées du tronçon
- * @returns {boolean}
- */
 export function isRoundaboutFeature(properties = {}, coords = []) {
   if (!properties) properties = {};
   const highway = (properties.highway || "").toLowerCase();
@@ -304,16 +286,6 @@ export function isRoundaboutFeature(properties = {}, coords = []) {
   return false;
 }
 
-/**
- * Nettoie les coordonnées d'une voie pour éliminer les boucles fermées artificielles
- * (premier point relié au dernier) et les sauts anormaux (cordes traversant la commune).
- * @param {Array<Array<[number, number]>>} lines - Liste de lignes de coordonnées
- * @param {Object} [properties={}] - Propriétés de la rue
- * @param {Object} [options={}]
- * @param {number} [options.closureToleranceMeters=15] - Tolérance pour détecter une boucle fermée
- * @param {number} [options.maxChordJumpMeters=250] - Distance max d'un segment avant de scinder la ligne
- * @returns {Array<Array<[number, number]>>}
- */
 export function sanitizeStreetCoordinates(
   lines = [],
   properties = {},
@@ -380,12 +352,6 @@ export function sanitizeStreetCoordinates(
   return result;
 }
 
-/**
- * Nettoie une entité GeoJSON de voie pour garantir que sa géométrie ne contient pas
- * de fermeture parasite (premier point relié au dernier) ni de diagonale traversant la commune.
- * @param {Object} feature - GeoJSON Feature
- * @returns {Object}
- */
 export function sanitizeStreetFeature(feature) {
   if (!feature || !feature.geometry) return feature;
   const geomType = feature.geometry.type;
@@ -418,16 +384,6 @@ export function sanitizeStreetFeature(feature) {
   };
 }
 
-/**
- * Fusionne intelligemment (Street Stitching) les entités de rue portant le même toponyme exact.
- * RÈGLE DE SÉCURITÉ : Ne fusionne JAMAIS des rues différentes (toponymes différents, types différents, ou
- * homonymes distants de plus de maxGapMeters).
- * @param {Array<Object>} features - GeoJSON features
- * @param {Object} [options]
- * @param {number} [options.toleranceMeters=10] - Tolérance pour raccorder bout-à-bout
- * @param {number} [options.maxGapMeters=150] - Distance max pour considérer deux segments comme la même voie continue
- * @returns {Array<Object>}
- */
 export function stitchStreetFeatures(features = [], options = {}) {
   const toleranceMeters = options.toleranceMeters ?? 10;
   const maxGapMeters = options.maxGapMeters ?? 150;
@@ -576,23 +532,6 @@ export function stitchStreetFeatures(features = [], options = {}) {
   return [...nonLineFeatures, ...stitchedFeatures];
 }
 
-/**
- * Merges default OSM street features with custom districts and routes,
- * handling overrides, renames, deletions, and intelligent street stitching.
- * @param {Array} defaultFeatures
- * @param {Array} customDistricts
- * @param {Array} customRoutes
- * @returns {Array}
- */
-/**
- * Identifiant envoyé au serveur pour supprimer une voie ou un quartier depuis
- * l'administration : l'id d'un élément personnalisé, sinon le nom de la voie
- * d'origine. Le numéro de position d'une voie d'origine (feature.id) ne
- * convient pas : applyCityCustomizations ne reconnaît les voies d'origine que
- * par leur nom, et ce numéro change quand le fichier de la ville est régénéré.
- * @param {object} feature
- * @returns {string|number}
- */
 export function getCustomizationKey(feature) {
   return feature?.properties?.id ?? feature?.properties?.name ?? '';
 }
@@ -600,17 +539,6 @@ export function getCustomizationKey(feature) {
 const VERTEX_MATCH_METERS = 1;
 const STITCH_TOLERANCE_METERS = 10;
 
-/**
- * Avant la v2.6.0, l'éditeur enregistrait une voie à plusieurs tronçons comme
- * une seule ligne qui enchaînait les tronçons bout à bout : de fausses
- * liaisons traversaient le quartier. La ligne est recoupée entre deux points
- * de la voie d'origine qui n'appartiennent pas au même tronçon (ou qui en
- * sont les deux extrémités). Les points ajoutés ou déplacés par un
- * administrateur ne sont jamais recoupés.
- * @param {object} customRoute Voie personnalisée (LineString)
- * @param {object} originalFeature Voie d'origine de même nom (MultiLineString)
- * @returns {object} La voie corrigée, ou la même voie si rien n'est à recouper.
- */
 export function splitFlattenedRoute(customRoute, originalFeature) {
   if (
     customRoute?.geometry?.type !== "LineString" ||
@@ -668,16 +596,6 @@ export function splitFlattenedRoute(customRoute, originalFeature) {
   };
 }
 
-/**
- * Applique les modifications d'administration aux voies d'origine d'une ville :
- * les voies supprimées (isDeleted) ou remplacées (même id, nom ou nom
- * d'origine) sont retirées, puis les voies et quartiers personnalisés actifs
- * sont ajoutés à la fin. Partagé par le serveur et le navigateur.
- * @param {object[]} defaultFeatures
- * @param {object[]} customDistricts
- * @param {object[]} customRoutes
- * @returns {object[]}
- */
 export function applyCityCustomizations(
   defaultFeatures = [],
   customDistricts = [],
@@ -729,10 +647,6 @@ export function applyCityCustomizations(
   return [...filteredDefaults, ...activeCustom];
 }
 
-/**
- * Voies d'une ville prêtes à afficher : modifications d'administration
- * appliquées, puis tronçons contigus de même nom raccordés.
- */
 export function mergeCityStreets(
   defaultFeatures = [],
   customDistricts = [],

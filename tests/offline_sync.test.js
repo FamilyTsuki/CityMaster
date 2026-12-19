@@ -65,7 +65,6 @@ test("ScoreController: supprime l'ancienne file de scores hors-ligne au démarra
 test("CertificateView: displays offline notice and hides global leaderboard in offline mode", async () => {
   const { CertificateView } = await import("../src/views/CertificateView.js");
 
-  // Mock DOM
   const certElements = {
     "cert-player-name": { textContent: "", style: {} },
     "cert-score": { textContent: "" },
@@ -136,8 +135,9 @@ test("HUD de jeu : positionné sous la barre de navigation", () => {
 test("PWA Auto-Update: SW install uses cache reload, index.html handles controllerchange and updateViaCache", () => {
   const swContent = fs.readFileSync(path.resolve("public/sw.js"), "utf8");
   const indexHtml = fs.readFileSync(path.resolve("public/index.html"), "utf8");
+  const pwaJs = fs.readFileSync(path.resolve("public/assets/js/pwa.js"), "utf8");
+  assert.match(indexHtml, /<script src="\/assets\/js\/pwa\.js/, "index.html must load pwa.js");
 
-  // sw.js cache reload
   assert.match(
     swContent,
     /cache:\s*["']reload["']/,
@@ -149,19 +149,18 @@ test("PWA Auto-Update: SW install uses cache reload, index.html handles controll
     "sw.js must listen for SKIP_WAITING message",
   );
 
-  // index.html controllerchange and updateViaCache
   assert.match(
-    indexHtml,
+    pwaJs,
     /controllerchange/,
     "index.html must listen to controllerchange to refresh active clients",
   );
   assert.match(
-    indexHtml,
+    pwaJs,
     /updateViaCache:\s*["']none["']/,
     "index.html must register sw.js with updateViaCache: 'none'",
   );
   assert.match(
-    indexHtml,
+    pwaJs,
     /visibilitychange/,
     "index.html must check for updates on visibilitychange when mobile PWA resumes",
   );

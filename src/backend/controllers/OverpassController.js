@@ -7,13 +7,9 @@ const OVERPASS_SERVERS = [
   'https://z.overpass-api.de/api/interpreter',
 ];
 
-// Les requêtes envoyées par le client font quelques centaines de caractères :
-// la limite empêche d'utiliser ce relais pour des requêtes arbitraires lourdes.
 const MAX_QUERY_LENGTH = 2000;
 const REQUEST_TIMEOUT_MS = 20000;
 
-// Cache borné en taille totale (et non en nombre d'entrées), car une réponse
-// peut peser plusieurs dizaines de Mo.
 const CACHE_TTL_MS = 24 * 60 * 60 * 1000;
 const CACHE_MAX_BYTES = 100 * 1024 * 1024;
 const CACHE_MAX_ENTRY_BYTES = 20 * 1024 * 1024;

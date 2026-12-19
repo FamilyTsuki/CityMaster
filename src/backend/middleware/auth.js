@@ -1,13 +1,8 @@
 import jwt from 'jsonwebtoken';
-import { User, isUserAdmin } from '../models/User.js';
+import { User, ZONE_ROLES } from '../models/User.js';
+import { StaffService } from '../services/StaffService.js';
 import { isDatabasePending } from '../config/database.js';
 
-/**
- * Extrait le jeton JWT de l'en-tête Authorization.
- * Le paramètre ?token= n'est accepté que pour les flux SSE (GET .../stream),
- * car EventSource ne permet pas d'envoyer d'en-tête ; partout ailleurs il
- * finirait dans les journaux et l'historique du navigateur.
- */
 function extractToken(req) {
   const authHeader = req.headers['authorization'];
   const headerToken = authHeader && authHeader.split(' ')[1];
@@ -38,9 +33,6 @@ export const authenticateToken = (req, res, next) => {
   });
 };
 
-/**
- * Authentification facultative : renseigne req.user si un jeton valide est fourni.
- */
 export const optionalAuth = (req, res, next) => {
   const token = extractToken(req);
   if (!token || !process.env.JWT_SECRET) return next();
@@ -50,11 +42,6 @@ export const optionalAuth = (req, res, next) => {
   });
 };
 
-/**
- * Refuse temporairement (503) les routes qui lisent ou écrivent des comptes ou
- * des données d'administration tant que PostgreSQL est attendu mais pas encore
- * joignable (voir isDatabasePending).
- */
 export const requireAccountStorage = (req, res, next) => {
   if (isDatabasePending()) {
     res.set('Retry-After', '10');
@@ -65,26 +52,42 @@ export const requireAccountStorage = (req, res, next) => {
   next();
 };
 
-/**
- * Réservé aux administrateurs. Les droits sont relus dans le stockage des
- * comptes (et non dans le jeton) : un administrateur retiré perd l'accès
- * immédiatement. Les sessions invité ne sont jamais administrateur.
- */
-export const requireAdmin = (req, res, next) => {
+function requestedCityKeys(req) {
+  return [req.params?.cityKey, req.params?.key, req.query?.cityKey, req.body?.cityKey].filter(
+    (value) => value !== undefined && value !== null && value !== '',
+  );
+}
+
+export const requireRole = (roles, { zone = false } = {}) => (req, res, next) => {
+  const denied = () => res.status(403).json({ error: 'Access denied' });
   authenticateToken(req, res, () => requireAccountStorage(req, res, async () => {
-    if (!req.user || req.user.is_guest || !req.user.id) {
-      return res.status(403).json({ error: 'Admin access required' });
-    }
+    if (!req.user || req.user.is_guest || !req.user.id) return denied();
     try {
       const dbUser = await User.findForSession(req.user);
-      if (dbUser && isUserAdmin(dbUser)) {
-        req.user.is_admin = true;
-        return next();
+      if (!dbUser) return denied();
+      const access = await StaffService.getAccess(dbUser);
+      const isAdmin = access.role === 'admin';
+      if (!isAdmin && !roles.includes(access.role)) return denied();
+      if (zone && !isAdmin) {
+        const cityKeys = requestedCityKeys(req);
+        if (cityKeys.length === 0 || cityKeys.some((value) => typeof value !== 'string')) return denied();
+        const allowed = new Set(access.cities.map((c) => c.key));
+        if (!cityKeys.every((value) => allowed.has(value))) return denied();
       }
-      return res.status(403).json({ error: 'Admin access required' });
+      req.user.is_admin = isAdmin;
+      req.access = { ...access, isAdmin };
+      return next();
     } catch (err) {
-      console.error('Error checking admin status:', err);
-      return res.status(500).json({ error: 'Unable to verify admin access' });
+      console.error('Error checking access rights:', err);
+      return res.status(500).json({ error: 'Unable to verify access rights' });
     }
   }));
 };
+
+export const requireAdmin = requireRole([]);
+
+export const requireCityEditor = requireRole(ZONE_ROLES, { zone: true });
+
+export const requireCityValidator = requireRole(['super_moderator'], { zone: true });
+
+export const requireReportReviewer = requireRole(ZONE_ROLES);

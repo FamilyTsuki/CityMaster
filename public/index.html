@@ -6,14 +6,30 @@
       name="viewport"
       content="width=device-width, initial-scale=1.0, viewport-fit=cover"
     />
-    <meta
-      name="description"
-      content="CityMaster - Jeu géographique éducatif et interactif basé sur OpenStreetMap. Maîtrisez la carte de votre ville !"
-    />
+    <meta name="description" content="Quiz de géographie gratuit sur les rues de votre ville : un nom de rue s'affiche, retrouvez-la sur la carte OpenStreetMap. Seul ou entre amis, sur toutes les communes de France." />
+    <meta name="robots" content="index, follow" />
+    <link rel="canonical" href="https://citymaster.tsuki-dev.fr/" />
+    <link rel="alternate" hreflang="fr" href="https://citymaster.tsuki-dev.fr/" />
+    <link rel="alternate" hreflang="en" href="https://citymaster.tsuki-dev.fr/?lang=en" />
+    <link rel="alternate" hreflang="x-default" href="https://citymaster.tsuki-dev.fr/" />
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="CityMaster" />
+    <meta property="og:url" content="https://citymaster.tsuki-dev.fr/" />
+    <meta property="og:title" content="CityMaster - Jeu de géographie pour apprendre les rues de sa ville" />
+    <meta property="og:description" content="Quiz de géographie gratuit sur les rues de votre ville : un nom de rue s'affiche, retrouvez-la sur la carte OpenStreetMap. Seul ou entre amis, sur toutes les communes de France." />
+    <meta property="og:locale" content="fr_FR" />
+    <meta property="og:image" content="https://citymaster.tsuki-dev.fr/assets/images/icon-512.png" />
+    <meta property="og:image:width" content="512" />
+    <meta property="og:image:height" content="512" />
+    <meta property="og:image:alt" content="Logo CityMaster" />
+    <meta name="twitter:card" content="summary" />
+    <meta name="twitter:title" content="CityMaster - Jeu de géographie pour apprendre les rues de sa ville" />
+    <meta name="twitter:description" content="Quiz de géographie gratuit sur les rues de votre ville : un nom de rue s'affiche, retrouvez-la sur la carte OpenStreetMap. Seul ou entre amis, sur toutes les communes de France." />
+    <meta name="twitter:image" content="https://citymaster.tsuki-dev.fr/assets/images/icon-512.png" />
     <meta
       name="theme-color"
       media="(prefers-color-scheme: light)"
-      content="#fbf7f0"
+      content="#f7f4ee"
     />
     <meta
       name="theme-color"
@@ -28,96 +44,74 @@
       content="black-translucent"
     />
     <meta name="apple-mobile-web-app-title" content="CityMaster" />
-    <title>CityMaster - Jeu Géographique Interactif</title>
+    <title>CityMaster - Jeu de géographie pour apprendre les rues de sa ville</title>
+    <script type="application/ld+json">
+      {
+        "@context": "https://schema.org",
+        "@type": "WebApplication",
+        "name": "CityMaster",
+        "url": "https://citymaster.tsuki-dev.fr/",
+        "description": "Quiz de géographie gratuit sur les rues de votre ville : un nom de rue s’affiche, retrouvez-la sur la carte OpenStreetMap. Seul ou entre amis, sur toutes les communes de France.",
+        "applicationCategory": "GameApplication",
+        "genre": ["Jeu de géographie", "Quiz", "Jeu éducatif"],
+        "operatingSystem": "Web",
+        "inLanguage": ["fr", "en"],
+        "isAccessibleForFree": true,
+        "image": "https://citymaster.tsuki-dev.fr/assets/images/icon-512.png",
+        "offers": { "@type": "Offer", "price": "0", "priceCurrency": "EUR" }
+      }
+    </script>
 
-    <link rel="manifest" href="/manifest.json?v=2.21.3" />
+    <link rel="manifest" href="/manifest.json?v=2.27.0" />
     <link
       rel="icon"
       type="image/png"
       sizes="32x32"
-      href="/favicon.png?v=2.21.3"
+      href="/favicon.png?v=2.27.0"
       id="dynamic-favicon"
     />
     <link
       rel="icon"
       type="image/svg+xml"
-      href="/assets/images/icon.svg?v=2.21.3"
+      href="/assets/images/icon.svg?v=2.27.0"
     />
     <link
       rel="icon"
       type="image/png"
       sizes="192x192"
-      href="/assets/images/icon-192.png?v=2.21.3"
+      href="/assets/images/icon-192.png?v=2.27.0"
     />
     <link
       rel="shortcut icon"
       type="image/x-icon"
-      href="/favicon.ico?v=2.21.3"
+      href="/favicon.ico?v=2.27.0"
     />
     <link
       rel="apple-touch-icon"
       sizes="180x180"
-      href="/assets/images/apple-touch-icon.png?v=2.21.3"
+      href="/assets/images/apple-touch-icon.png?v=2.27.0"
     />
 
-    <script>
-      (function () {
-        const savedTheme = localStorage.getItem("theme");
-        if (
-          savedTheme === "dark" ||
-          (!savedTheme &&
-            window.matchMedia("(prefers-color-scheme: dark)").matches)
-        ) {
-          document.documentElement.setAttribute("data-theme", "dark");
-        } else {
-          document.documentElement.setAttribute("data-theme", "light");
-        }
+    <script src="/assets/js/boot.js?v=2.27.0"></script>
 
-        const fav = document.getElementById("dynamic-favicon");
-        if (fav) {
-          fav.href = "/favicon.png?v=2.21.3";
-        }
-
-        let savedLang = null;
-        try {
-          savedLang = localStorage.getItem("lang");
-        } catch (_) {}
-        const browserLang = (
-          (typeof navigator !== "undefined" && navigator.language) ||
-          ""
-        )
-          .toLowerCase()
-          .startsWith("en")
-          ? "en"
-          : "fr";
-        const targetLang = savedLang || browserLang;
-        document.documentElement.lang = targetLang;
-        document.documentElement.classList.add("i18n-loading");
-
-        if (targetLang === "en") {
-          document.title = "CityMaster - Master your city";
-        }
-      })();
-    </script>
-
-    <link
-      rel="stylesheet"
-      href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"
-      crossorigin=""
-    />
-    <link rel="preconnect" href="https://fonts.googleapis.com" />
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link rel="stylesheet" href="/vendor/leaflet/leaflet.css?v=2.27.0" />
     <link
       rel="preload"
-      as="style"
-      href="https://fonts.googleapis.com/css2?family=Lilita+One&family=Titan+One&family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&display=swap"
+      as="font"
+      type="font/woff2"
+      href="/vendor/fonts/plus-jakarta-sans/plus-jakarta-sans-latin-400-normal.woff2"
+      crossorigin
     />
     <link
-      href="https://fonts.googleapis.com/css2?family=Lilita+One&family=Titan+One&family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&display=swap"
-      rel="stylesheet"
+      rel="preload"
+      as="font"
+      type="font/woff2"
+      href="/vendor/fonts/bricolage-grotesque/bricolage-grotesque-latin-opsz-normal.woff2"
+      crossorigin
     />
+    <link rel="stylesheet" href="/assets/styles/fonts.css?v=2.27.0" />
     <script src="https://accounts.google.com/gsi/client" async defer></script>
-    <link rel="stylesheet" href="/assets/styles/style.css?v=2.21.3" />
+    <link rel="stylesheet" href="/assets/styles/style.css?v=2.27.0" />
   </head>
   <body>
     <a href="#app" class="skip-link" data-i18n="nav.skip_link"
@@ -400,8 +394,6 @@
     </nav>
 
     <div id="app-backdrop" class="app-backdrop" aria-hidden="true">
-      <div class="backdrop-gradient"></div>
-      <div class="backdrop-texture"></div>
       <div class="ambient-bubbles">
         <div class="bubble bubble-1 group-1"></div>
         <div class="bubble bubble-2 group-1"></div>
@@ -415,6 +407,11 @@
     </div>
 
     <main id="app" role="main" tabindex="-1">
+      <noscript>
+        <p class="noscript-message" data-i18n="meta.noscript">
+          CityMaster est un jeu de géographie gratuit : un nom de rue s'affiche, vous la retrouvez sur la carte de votre commune. Activez JavaScript pour jouer.
+        </p>
+      </noscript>
       <div id="loading-screen" class="screen active">
         <div class="loader-container">
           <div
@@ -423,6 +420,8 @@
             aria-label="Chargement en cours"
             data-i18n-aria-label="common.loading"
           ></div>
+          <h1 class="loader-brand">CityMaster</h1>
+          <p class="loader-tagline" data-i18n="meta.loader_tagline">Le jeu de géographie pour apprendre les rues de votre ville.</p>
           <p
             id="loading-message"
             aria-live="polite"
@@ -430,31 +429,14 @@
           >
             Chargement de CityMaster...
           </p>
-          <script>
-            (function () {
-              if (document.documentElement.lang === "en") {
-                const lm = document.getElementById("loading-message");
-                if (lm) lm.textContent = "Loading CityMaster...";
-                const ls = document.querySelector(".loader-spinner");
-                if (ls) ls.setAttribute("aria-label", "Loading in progress");
-              }
-            })();
-          </script>
         </div>
       </div>
     </main>
 
-    <script
-      src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"
-      crossorigin=""
-    ></script>
-    <script
-      src="https://cdn.jsdelivr.net/npm/@turf/turf@6/turf.min.js"
-      crossorigin=""
-    ></script>
-    <script type="module" src="/src/app.js?v=2.21.3"></script>
+    <script src="/vendor/leaflet/leaflet.js?v=2.27.0" defer></script>
+    <script src="/vendor/turf.min.js?v=2.27.0" defer></script>
+    <script type="module" src="/src/app.js?v=2.27.0"></script>
 
-    <!-- Modale d'installation : seules les étapes de la plateforme détectée sont affichées -->
     <div
       id="install-modal"
       class="modal-overlay hidden"
@@ -538,148 +520,6 @@
       </div>
     </div>
 
-    <script>
-      if ("serviceWorker" in navigator) {
-        let refreshing = false;
-
-        navigator.serviceWorker.addEventListener("controllerchange", () => {
-          if (refreshing) return;
-          refreshing = true;
-          window.location.reload();
-        });
-
-        window.addEventListener("load", () => {
-          navigator.serviceWorker
-            .register("/sw.js?v=2.21.3", { updateViaCache: "none" })
-            .then((reg) => {
-              if (reg.waiting) {
-                reg.waiting.postMessage({ type: "SKIP_WAITING" });
-              }
-
-              reg.addEventListener("updatefound", () => {
-                const newWorker = reg.installing;
-                if (newWorker) {
-                  newWorker.addEventListener("statechange", () => {
-                    if (
-                      newWorker.state === "installed" &&
-                      navigator.serviceWorker.controller
-                    ) {
-                      newWorker.postMessage({ type: "SKIP_WAITING" });
-                    }
-                  });
-                }
-              });
-
-              reg.update().catch(() => {});
-
-              document.addEventListener("visibilitychange", () => {
-                if (document.visibilityState === "visible") {
-                  reg.update().catch(() => {});
-                }
-              });
-
-              window.addEventListener("online", () => {
-                reg.update().catch(() => {});
-              });
-
-              setInterval(() => {
-                reg.update().catch(() => {});
-              }, 30 * 60 * 1000);
-            })
-            .catch((err) => {
-              console.error("ServiceWorker registration failed:", err);
-            });
-        });
-      }
-
-      let deferredPrompt = null;
-      window.addEventListener("beforeinstallprompt", (e) => {
-        e.preventDefault();
-        deferredPrompt = e;
-      });
-
-      const installBtn = document.getElementById("pwa-install-btn");
-      const installModal = document.getElementById("install-modal");
-      const installCloseBtn = document.getElementById(
-        "install-modal-close-btn",
-      );
-      const installShowAllBtn = document.getElementById("install-show-all-btn");
-
-      // Déjà lancée comme application installée : les boutons d'installation sont masqués.
-      const isStandalone =
-        window.matchMedia("(display-mode: standalone)").matches ||
-        window.navigator.standalone === true;
-      if (isStandalone) {
-        document.documentElement.classList.add("is-standalone");
-      }
-
-      const detectInstallPlatform = () => {
-        const ua = navigator.userAgent;
-        const isIOS =
-          /iPad|iPhone|iPod/.test(ua) ||
-          (/Macintosh/.test(ua) && navigator.maxTouchPoints > 1);
-        if (isIOS) return "ios";
-        if (/Android/.test(ua)) return "android";
-        if (/Firefox\//.test(ua)) return "unsupported";
-        if (/Chrome\/|Chromium\/|Edg\//.test(ua)) return "desktop";
-        if (/Macintosh/.test(ua) && /Safari\//.test(ua)) return "mac";
-        return "unsupported";
-      };
-
-      const showInstallPlatforms = (platform) => {
-        if (!installModal) return;
-        installModal
-          .querySelectorAll("[data-install-platform]")
-          .forEach((el) => {
-            const p = el.getAttribute("data-install-platform");
-            el.hidden = platform
-              ? p !== platform
-              : p === "unsupported";
-          });
-        if (installShowAllBtn) installShowAllBtn.hidden = !platform;
-      };
-
-      const openInstallModal = () => {
-        if (deferredPrompt) {
-          deferredPrompt.prompt();
-          deferredPrompt.userChoice.then(() => {
-            deferredPrompt = null;
-          });
-        } else if (installModal) {
-          showInstallPlatforms(detectInstallPlatform());
-          installModal.classList.remove("hidden");
-        }
-      };
-
-      if (installShowAllBtn) {
-        installShowAllBtn.onclick = () => showInstallPlatforms(null);
-      }
-
-      if (installBtn) {
-        installBtn.onclick = (e) => {
-          e.preventDefault();
-          openInstallModal();
-        };
-      }
-
-      if (installCloseBtn && installModal) {
-        installCloseBtn.onclick = () => installModal.classList.add("hidden");
-        installModal.onclick = (e) => {
-          if (e.target === installModal) installModal.classList.add("hidden");
-        };
-      }
-
-      document.addEventListener("click", (e) => {
-        if (e.target.closest(".open-install-modal")) {
-          e.preventDefault();
-          openInstallModal();
-        }
-      });
-
-      window.addEventListener("appinstalled", () => {
-        document.documentElement.classList.add("is-standalone");
-        if (installModal) installModal.classList.add("hidden");
-      });
-    </script>
+    <script src="/assets/js/pwa.js?v=2.27.0"></script>
   </body>
 </html>
