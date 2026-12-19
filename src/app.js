@@ -11,6 +11,7 @@ import { ScoreController } from "./controllers/ScoreController.js";
 import { AudioService } from "./services/AudioService.js";
 import { ConfettiService } from "./services/ConfettiService.js";
 import { I18nService } from "./services/I18nService.js";
+import { applyRouteMeta } from "./services/SeoService.js";
 import { AdminView } from "./views/AdminView.js";
 import { AdminController } from "./controllers/AdminController.js";
 import { RoomView } from "./views/RoomView.js";
@@ -187,6 +188,10 @@ class App {
     });
 
     this.#router.beforeEach((toPath) => {
+      applyRouteMeta(toPath, I18nService.getInstance());
+      document
+        .querySelectorAll("#loading-screen .loader-brand, #loading-screen .loader-tagline")
+        .forEach((el) => el.remove());
       if (!toPath.startsWith("/room/")) {
         this.#roomController?.stopPolling();
       }
