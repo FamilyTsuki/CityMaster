@@ -3,6 +3,25 @@
 Toutes les modifications notables apportées au projet CityMaster sont documentées dans ce fichier.
 Le format est basé sur [Keep a Changelog](https://keepachangelog.com/fr/1.0.0/) et ce projet adhère à [Semantic Versioning](https://semver.org/lang/fr/).
 
+## [2.27.0] - 2026-12-19
+
+### Ajouté
+- `robots.txt` et `sitemap.xml` générés par le serveur, avec les variantes `fr` / `en` de chaque page publique.
+- Balises Open Graph, Twitter Card, `canonical`, `hreflang` et données structurées `WebApplication` dans `index.html`.
+- Paramètre `?lang=en` pour ouvrir le site directement en anglais.
+
+### Modifié
+- Titre, description, `canonical` et `robots` sont injectés côté serveur selon la page, puis mis à jour à chaque navigation. Les pages privées (partie, profil, salon, admin) sont en `noindex`.
+- L'écran de chargement initial contient un titre et une phrase de présentation ; un message `noscript` est ajouté.
+
+### Corrigé
+- Une adresse inconnue renvoie `404` au lieu de la page d'accueil en `200`, et un fichier absent n'est plus remplacé par le HTML de l'application.
+
+### Tests
+- `tests/seo.test.js` : robots, sitemap, méta par page, langue, `404`.
+
+---
+
 ## [2.26.0] - 2026-12-15
 
 ### Ajouté
