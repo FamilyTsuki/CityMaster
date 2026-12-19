@@ -407,6 +407,11 @@
     </div>
 
     <main id="app" role="main" tabindex="-1">
+      <noscript>
+        <p class="noscript-message" data-i18n="meta.noscript">
+          CityMaster est un jeu de géographie gratuit : un nom de rue s'affiche, vous la retrouvez sur la carte de votre commune. Activez JavaScript pour jouer.
+        </p>
+      </noscript>
       <div id="loading-screen" class="screen active">
         <div class="loader-container">
           <div
@@ -415,6 +420,8 @@
             aria-label="Chargement en cours"
             data-i18n-aria-label="common.loading"
           ></div>
+          <h1 class="loader-brand">CityMaster</h1>
+          <p class="loader-tagline" data-i18n="meta.loader_tagline">Le jeu de géographie pour apprendre les rues de votre ville.</p>
           <p
             id="loading-message"
             aria-live="polite"
