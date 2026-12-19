@@ -135,7 +135,7 @@ export class Router {
       }
     }
 
-    matchedRoute = this.#routes['/'];
+    matchedRoute = this.#routes['*'] || this.#routes['/'];
     if (matchedRoute) {
       await matchedRoute({});
     }
