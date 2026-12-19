@@ -1,7 +1,61 @@
 {
   "meta": {
-    "title": "CityMaster - Interactive Geography Game",
-    "description": "CityMaster - Educational and interactive geography game based on OpenStreetMap. Master your city map"
+    "title": "CityMaster - Geography game to learn your city's streets",
+    "description": "Free geography quiz about the streets of your city: a street name appears, find it on the OpenStreetMap map. Play solo or with friends, in any town in France.",
+    "loader_tagline": "The geography game to learn the streets of your city.",
+    "noscript": "CityMaster is a free geography game: a street name appears and you find it on your town's map. Enable JavaScript to play.",
+    "routes": {
+      "home": {
+        "title": "CityMaster - Geography game to learn your city's streets",
+        "description": "Free geography quiz about the streets of your city: a street name appears, find it on the OpenStreetMap map. Play solo or with friends, in any town in France."
+      },
+      "setup": {
+        "title": "Choose a city and play - CityMaster",
+        "description": "Pick a town in France, a game mode and a difficulty, then find its streets on the map."
+      },
+      "support": {
+        "title": "Support the project - CityMaster",
+        "description": "CityMaster is free and ad-free. Find out how to support the project or report a map error."
+      },
+      "changelog": {
+        "title": "What's new and release history - CityMaster",
+        "description": "CityMaster release history: new features, fixes and improvements."
+      },
+      "legal": {
+        "title": "Legal notice and privacy - CityMaster",
+        "description": "Legal notice, personal data and licences (OpenStreetMap, ODbL) for CityMaster."
+      },
+      "login": {
+        "title": "Log in - CityMaster"
+      },
+      "register": {
+        "title": "Create an account - CityMaster"
+      },
+      "play": {
+        "title": "Game in progress - CityMaster"
+      },
+      "room": {
+        "title": "Multiplayer room - CityMaster"
+      },
+      "certificate": {
+        "title": "Game result - CityMaster"
+      },
+      "profile": {
+        "title": "My profile - CityMaster"
+      },
+      "admin": {
+        "title": "Map editor - CityMaster"
+      },
+      "moderation": {
+        "title": "Moderation - CityMaster"
+      },
+      "load": {
+        "title": "Loading city - CityMaster"
+      },
+      "not_found": {
+        "title": "Page not found - CityMaster"
+      }
+    }
   },
   "common": {
     "back": "Back",

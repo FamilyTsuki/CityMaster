@@ -1,7 +1,61 @@
 {
   "meta": {
-    "title": "CityMaster - Jeu Géographique Interactif",
-    "description": "CityMaster - Jeu géographique éducatif et interactif basé sur OpenStreetMap. Maîtrisez la carte de votre ville"
+    "title": "CityMaster - Jeu de géographie pour apprendre les rues de sa ville",
+    "description": "Quiz de géographie gratuit sur les rues de votre ville : un nom de rue s'affiche, retrouvez-la sur la carte OpenStreetMap. Seul ou entre amis, sur toutes les communes de France.",
+    "loader_tagline": "Le jeu de géographie pour apprendre les rues de votre ville.",
+    "noscript": "CityMaster est un jeu de géographie gratuit : un nom de rue s'affiche, vous la retrouvez sur la carte de votre commune. Activez JavaScript pour jouer.",
+    "routes": {
+      "home": {
+        "title": "CityMaster - Jeu de géographie pour apprendre les rues de sa ville",
+        "description": "Quiz de géographie gratuit sur les rues de votre ville : un nom de rue s'affiche, retrouvez-la sur la carte OpenStreetMap. Seul ou entre amis, sur toutes les communes de France."
+      },
+      "setup": {
+        "title": "Choisir une ville et jouer - CityMaster",
+        "description": "Choisissez une commune de France, un mode de jeu et une difficulté, puis retrouvez ses rues sur la carte."
+      },
+      "support": {
+        "title": "Soutenir le projet - CityMaster",
+        "description": "CityMaster est gratuit et sans publicité. Découvrez comment soutenir le projet ou signaler une erreur sur la carte."
+      },
+      "changelog": {
+        "title": "Nouveautés et historique des versions - CityMaster",
+        "description": "Historique des versions de CityMaster : nouvelles fonctionnalités, corrections et améliorations du jeu."
+      },
+      "legal": {
+        "title": "Mentions légales et confidentialité - CityMaster",
+        "description": "Mentions légales, données personnelles et licences (OpenStreetMap, ODbL) de CityMaster."
+      },
+      "login": {
+        "title": "Connexion - CityMaster"
+      },
+      "register": {
+        "title": "Créer un compte - CityMaster"
+      },
+      "play": {
+        "title": "Partie en cours - CityMaster"
+      },
+      "room": {
+        "title": "Salon multijoueur - CityMaster"
+      },
+      "certificate": {
+        "title": "Résultat de la partie - CityMaster"
+      },
+      "profile": {
+        "title": "Mon profil - CityMaster"
+      },
+      "admin": {
+        "title": "Éditeur de carte - CityMaster"
+      },
+      "moderation": {
+        "title": "Modération - CityMaster"
+      },
+      "load": {
+        "title": "Chargement de la ville - CityMaster"
+      },
+      "not_found": {
+        "title": "Page introuvable - CityMaster"
+      }
+    }
   },
   "common": {
     "back": "Retour",
