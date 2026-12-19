@@ -505,6 +505,7 @@ body:has(#load-screen.active) .app-backdrop {
 #landing-screen .paper-footer-btn {
   background: none;
   border: 0;
+  text-decoration: none;
   padding: 4px 0;
   color: var(--text-muted);
   font-family: var(--font-ui);

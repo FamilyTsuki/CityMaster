@@ -54,6 +54,10 @@
       },
       "not_found": {
         "title": "Page not found - CityMaster"
+      },
+      "help": {
+        "title": "How to play - Street quiz for your city | CityMaster",
+        "description": "CityMaster rules: Target, Sprint and Identify modes, difficulty levels, rooms with friends and frequently asked questions."
       }
     }
   },
@@ -94,7 +98,8 @@
     "changelog_title": "View release notes",
     "changelog_aria": "CityMaster version history",
     "support": "Support the project",
-    "support_title": "Support CityMaster's development"
+    "support_title": "Support CityMaster's development",
+    "help": "How to play"
   },
   "changelog": {
     "title": "Release Notes",
@@ -641,5 +646,33 @@
     "status_rejected": "Declined",
     "status_revoked": "Rights removed",
     "error_limit": "You already have 5 pending applications"
+  },
+  "not_found": {
+    "title": "Page not found",
+    "text": "This address does not match any CityMaster page. It may have moved, or the link is incomplete.",
+    "help_link": "How to play"
+  },
+  "help": {
+    "title": "How to play CityMaster",
+    "subtitle": "A geography quiz to learn the streets of your city, built on OpenStreetMap data.",
+    "rules_title": "The idea",
+    "rules_text": "Pick a town in France. A street name appears: click on the map where you think it is. The closer you get, the more points you score.",
+    "modes_title": "Game modes",
+    "mode_target": "<strong>Target</strong>: place each street on the map, with no time limit.",
+    "mode_sprint": "<strong>Sprint</strong>: find as many streets as you can against the clock.",
+    "mode_identify": "<strong>Identify</strong>: a street is highlighted on the map, type its name.",
+    "levels_title": "Levels",
+    "levels_text": "Easy sticks to main roads, Medium adds streets, Hard includes housing estates and small lanes. A level dedicated to estates and neighbourhoods is also available.",
+    "rooms_title": "Play with friends",
+    "rooms_text": "Create a room, share its code and compete with your friends on the same town.",
+    "faq_title": "Frequently asked questions",
+    "faq_free_q": "Is the game free?",
+    "faq_free_a": "Yes, CityMaster is free and ad-free. No account is needed to play; an account keeps your scores and puts you on the leaderboard.",
+    "faq_city_q": "Which cities are available?",
+    "faq_city_a": "Every town in France that exists on OpenStreetMap, from big cities to small villages. The first game in a town can take a few seconds while its streets are fetched.",
+    "faq_error_q": "A street is missing or misplaced, what can I do?",
+    "faq_error_a": "Streets come from OpenStreetMap. You can report an error from the game; a moderator for that town will review it.",
+    "faq_install_q": "Can I play on mobile?",
+    "faq_install_a": "Yes, the game runs in the browser on a phone, tablet or computer, and can be installed as an app."
   }
 }

@@ -5,6 +5,7 @@ export const DEFAULT_LANG = 'fr';
 export const SEO_ROUTES = [
   { path: '/', key: 'home', indexable: true, priority: '1.0' },
   { path: '/setup', key: 'setup', indexable: true, priority: '0.8' },
+  { path: '/aide', key: 'help', indexable: true, priority: '0.7' },
   { path: '/support', key: 'support', indexable: true, priority: '0.5' },
   { path: '/changelog', key: 'changelog', indexable: true, priority: '0.4' },
   { path: '/legal', key: 'legal', indexable: true, priority: '0.3' },

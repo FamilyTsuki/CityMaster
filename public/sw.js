@@ -65,6 +65,8 @@ const STATIC_ASSETS = [
   "/screens/changelog.html",
   "/screens/support.html",
   "/screens/moderation.html",
+  "/screens/help.html",
+  "/screens/notfound.html",
   "/CHANGELOG.md",
   "/assets/i18n/fr.json",
   "/assets/i18n/en.json",
