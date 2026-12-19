@@ -1,5 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import path from 'node:path';
 import { createApp } from '../src/backend/app.js';
 import { matchSeoRoute, buildUrl } from '../src/utils/seo.js';
 
@@ -71,4 +73,29 @@ test('matchSeoRoute reconnaît les routes à paramètre et rejette les inconnues
   assert.equal(matchSeoRoute('/legal/').key, 'legal');
   assert.equal(matchSeoRoute('/inconnue'), null);
   assert.equal(buildUrl('/legal', 'fr'), 'https://citymaster.tsuki-dev.fr/legal');
+});
+
+test('la page /aide est indexable et listée dans le sitemap', async () => {
+  const res = await fetch(`${baseUrl}/aide`);
+  assert.equal(res.status, 200);
+  assert.match(await res.text(), /<title>Comment jouer - Quiz des rues de votre ville \| CityMaster<\/title>/);
+  const sitemap = await (await fetch(`${baseUrl}/sitemap.xml`)).text();
+  assert.match(sitemap, /<loc>https:\/\/citymaster\.tsuki-dev\.fr\/aide<\/loc>/);
+});
+
+test('le routeur affiche la route * pour une adresse inconnue', async () => {
+  const { Router } = await import('../src/Router.js');
+  const calls = [];
+  const router = new Router({
+    '/': () => calls.push('home'),
+    '*': () => calls.push('notfound'),
+  });
+  await router.navigate('/adresse-inconnue');
+  await router.navigate('/');
+  assert.deepEqual(calls, ['notfound', 'home']);
+});
+
+test('Google Sign-In n’est plus chargé sur toutes les pages', () => {
+  const html = fs.readFileSync(path.resolve('public/index.html'), 'utf8');
+  assert.doesNotMatch(html, /accounts\.google\.com\/gsi\/client/);
 });

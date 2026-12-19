@@ -1,4 +1,4 @@
-const CACHE_NAME = 'citymaster-v117';
+const CACHE_NAME = 'citymaster-v118';
 const TILE_CACHE = 'citymaster-tiles-v1';
 const DATA_CACHE = 'citymaster-data-v1';
 const MAX_TILES = 4000;
@@ -65,6 +65,8 @@ const STATIC_ASSETS = [
   "/screens/changelog.html",
   "/screens/support.html",
   "/screens/moderation.html",
+  "/screens/help.html",
+  "/screens/notfound.html",
   "/CHANGELOG.md",
   "/assets/i18n/fr.json",
   "/assets/i18n/en.json",

@@ -185,6 +185,12 @@ class App {
       "/load": () => {
         this.#showLoad();
       },
+      "/aide": () => {
+        this.#gameView.showScreen("help");
+      },
+      "*": () => {
+        this.#gameView.showScreen("notfound");
+      },
     });
 
     this.#router.beforeEach((toPath) => {
@@ -364,6 +370,8 @@ class App {
           "changelog",
           "support",
           "moderation",
+          "help",
+          "notfound",
         ];
         const parser = new DOMParser();
         const appContainer = document.getElementById("app");

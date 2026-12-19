@@ -54,6 +54,10 @@
       },
       "not_found": {
         "title": "Page introuvable - CityMaster"
+      },
+      "help": {
+        "title": "Comment jouer - Quiz des rues de votre ville | CityMaster",
+        "description": "Règles de CityMaster : modes Cible, Sprint et Identification, niveaux de difficulté, salons entre amis et questions fréquentes."
       }
     }
   },
@@ -94,7 +98,8 @@
     "changelog_title": "Voir les notes de version",
     "changelog_aria": "Historique des versions de CityMaster",
     "support": "Soutenir le projet",
-    "support_title": "Soutenir le développement de CityMaster"
+    "support_title": "Soutenir le développement de CityMaster",
+    "help": "Comment jouer"
   },
   "changelog": {
     "title": "Notes de Version",
@@ -641,5 +646,33 @@
     "status_rejected": "Refusée",
     "status_revoked": "Droits retirés",
     "error_limit": "Vous avez déjà 5 candidatures en attente"
+  },
+  "not_found": {
+    "title": "Page introuvable",
+    "text": "Cette adresse ne correspond à aucune page de CityMaster. Elle a peut-être été déplacée, ou le lien est incomplet.",
+    "help_link": "Comment jouer"
+  },
+  "help": {
+    "title": "Comment jouer à CityMaster",
+    "subtitle": "Un quiz de géographie pour apprendre les rues de votre ville, à partir des données OpenStreetMap.",
+    "rules_title": "Le principe",
+    "rules_text": "Choisissez une commune de France. Un nom de rue s'affiche : cliquez sur la carte là où vous pensez qu'elle se trouve. Plus vous êtes proche, plus vous marquez de points.",
+    "modes_title": "Les modes de jeu",
+    "mode_target": "<strong>Cible</strong> : placez chaque rue sur la carte, sans limite de temps.",
+    "mode_sprint": "<strong>Sprint</strong> : enchaînez le plus de rues possible contre la montre.",
+    "mode_identify": "<strong>Identification</strong> : une rue est mise en évidence sur la carte, tapez son nom.",
+    "levels_title": "Les niveaux",
+    "levels_text": "Facile se limite aux grands axes, Moyen ajoute les rues, Difficile inclut les lotissements et les petites voies. Un niveau dédié aux lotissements et quartiers est aussi proposé.",
+    "rooms_title": "Jouer entre amis",
+    "rooms_text": "Créez un salon, partagez son code et affrontez vos amis sur la même commune.",
+    "faq_title": "Questions fréquentes",
+    "faq_free_q": "Le jeu est-il gratuit ?",
+    "faq_free_a": "Oui, CityMaster est gratuit et sans publicité. Aucun compte n'est nécessaire pour jouer ; un compte permet de garder ses scores et d'apparaître au classement.",
+    "faq_city_q": "Quelles villes sont disponibles ?",
+    "faq_city_a": "Toutes les communes de France présentes sur OpenStreetMap, des grandes villes aux petits villages. La première partie sur une commune peut prendre quelques secondes, le temps de récupérer ses rues.",
+    "faq_error_q": "Une rue manque ou est mal placée, que faire ?",
+    "faq_error_a": "Les rues viennent d'OpenStreetMap. Vous pouvez signaler une erreur depuis le jeu ; elle sera vérifiée par un modérateur de la commune.",
+    "faq_install_q": "Peut-on jouer sur mobile ?",
+    "faq_install_a": "Oui, le jeu fonctionne dans le navigateur d'un téléphone, d'une tablette ou d'un ordinateur, et peut être installé comme une application."
   }
 }
