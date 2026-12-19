@@ -7,6 +7,7 @@ export class AuthController {
   #authView;
   #navbarView;
   #isLoginMode = true;
+  #googleSignInStarted = false;
   #logoutListeners = [];
 
   constructor(router, authView, navbarView) {
@@ -27,9 +28,6 @@ export class AuthController {
       this.#handleAuthSubmit(username, password),
     );
     this.#authView.onSwitchMode(() => this.#toggleMode());
-    this.#authView.initGoogleSignIn((credential) =>
-      this.#handleGoogleLogin(credential),
-    );
 
     this.#navbarView.onThemeToggle(() => this.#toggleTheme());
     this.#navbarView.onLoginClick(() => this.#router.navigate("/login"));
@@ -68,6 +66,15 @@ export class AuthController {
   setMode(isLogin) {
     this.#isLoginMode = isLogin;
     this.#authView.setMode(isLogin);
+    this.#initGoogleSignInOnce();
+  }
+
+  #initGoogleSignInOnce() {
+    if (this.#googleSignInStarted) return;
+    this.#googleSignInStarted = true;
+    this.#authView.initGoogleSignIn((credential) =>
+      this.#handleGoogleLogin(credential),
+    );
   }
 
   async #refreshEditorAccess() {

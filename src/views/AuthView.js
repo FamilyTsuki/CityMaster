@@ -272,6 +272,7 @@ export class AuthView {
   #continuousAnimFrameId = null;
   #mouseIdleTimeoutId = null;
   #themeObserver = null;
+  #googleScriptPromise = null;
 
   #tailSideFactor = 1;
   #greyTailSideFactor = -1;
@@ -1701,6 +1702,21 @@ export class AuthView {
     setMascotState("default", true);
   }
 
+  #loadGoogleScript() {
+    if (window.google?.accounts?.id) return Promise.resolve();
+    if (!this.#googleScriptPromise) {
+      this.#googleScriptPromise = new Promise((resolve) => {
+        const script = document.createElement("script");
+        script.src = "https://accounts.google.com/gsi/client";
+        script.async = true;
+        script.addEventListener("load", resolve, { once: true });
+        script.addEventListener("error", resolve, { once: true });
+        document.head.appendChild(script);
+      });
+    }
+    return this.#googleScriptPromise;
+  }
+
   async initGoogleSignIn(callback) {
     try {
       const res = await ApiService.get("/config", { includeAuth: false });
@@ -1717,6 +1733,8 @@ export class AuthView {
         }
         return;
       }
+
+      await this.#loadGoogleScript();
 
       const renderButton = () => {
         const targetBtn = document.getElementById("google-login-btn");
