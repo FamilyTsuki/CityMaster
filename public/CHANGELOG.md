@@ -3,6 +3,20 @@
 Toutes les modifications notables apportées au projet CityMaster sont documentées dans ce fichier.
 Le format est basé sur [Keep a Changelog](https://keepachangelog.com/fr/1.0.0/) et ce projet adhère à [Semantic Versioning](https://semver.org/lang/fr/).
 
+## [2.28.0] - 2026-12-19
+
+### Ajouté
+- Page `/aide` : règles, modes de jeu, niveaux, salons et questions fréquentes. Lien « Comment jouer » dans le pied de page de l'accueil.
+- Écran « Page introuvable » pour les adresses inconnues, au lieu de l'accueil.
+
+### Amélioré
+- Le script Google Sign-In n'est chargé qu'à l'ouverture de la connexion ou de l'inscription.
+
+### Tests
+- `/aide` dans le sitemap, route `*` du routeur, absence du script Google dans `index.html`.
+
+---
+
 ## [2.27.0] - 2026-12-19
 
 ### Ajouté
