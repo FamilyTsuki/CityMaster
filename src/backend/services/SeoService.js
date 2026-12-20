@@ -12,6 +12,7 @@ import {
 } from '../../utils/seo.js';
 
 const INDEX_PATH = path.join(PUBLIC_DIR, 'index.html');
+const LANDING_PATH = path.join(PUBLIC_DIR, 'screens', 'landing.html');
 const dictionaries = new Map();
 
 function loadDictionary(lang) {
@@ -39,6 +40,30 @@ const escapeHtml = (value) =>
 
 const setAttr = (html, pattern, value) =>
   html.replace(pattern, (_, before, after) => `${before}${escapeHtml(value)}${after}`);
+
+export function translateTemplate(html, t) {
+  return html.replace(
+    /(<([a-z0-9]+)\b[^>]*\bdata-i18n="([^"]+)"[^>]*>)([\s\S]*?)(<\/\2>)/g,
+    (match, open, tag, key, inner, close) => {
+      const value = t(key);
+      if (!value || value === key) return match;
+      const content = value.includes('<') ? value : escapeHtml(value);
+      return `${open}${content}${close}`;
+    },
+  );
+}
+
+function prerenderLanding(html, lang, t) {
+  const landing = translateTemplate(fs.readFileSync(LANDING_PATH, 'utf8'), t).replace(
+    '<div id="landing-screen" class="screen">',
+    `<div id="landing-screen" class="screen active" data-prerender-lang="${lang}">`,
+  );
+  return html
+    .replace('<div id="loading-screen" class="screen active">', '<div id="loading-screen" class="screen">')
+    .replace(/\s*<h1 class="loader-brand">[^<]*<\/h1>/, '')
+    .replace(/\s*<p class="loader-tagline"[^>]*>[^<]*<\/p>/, '')
+    .replace('<main id="app" role="main" tabindex="-1">', `<main id="app" role="main" tabindex="-1">\n${landing}`);
+}
 
 export function resolvePage(pathname, query = {}) {
   const route = matchSeoRoute(pathname);
@@ -72,6 +97,9 @@ export function renderIndexHtml({ route, lang, pathname = '/' }) {
   }
   html = setAttr(html, /(<link\s+rel="alternate"\s+hreflang="x-default"\s+href=")[^"]*(")/, buildUrl(canonicalPath, DEFAULT_LANG));
   html = html.replace(/(data-i18n="meta\.loader_tagline"\s*>)[^<]*(<)/, (_, a, b) => `${a}${escapeHtml(t('meta.loader_tagline'))}${b}`);
+  if (route?.key === 'home') {
+    html = prerenderLanding(html, lang, t);
+  }
   return html;
 }
 

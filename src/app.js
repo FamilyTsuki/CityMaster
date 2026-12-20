@@ -387,8 +387,11 @@ class App {
 
         const i18n = I18nService.getInstance();
         const i18nPromise = i18n.init();
+        const pendingScreens = screens.filter(
+          (screen) => !document.getElementById(`${screen}-screen`),
+        );
         const templatesPromise = Promise.all(
-          screens.map(async (screen) => {
+          pendingScreens.map(async (screen) => {
             const response = await fetch(`/screens/${screen}.html`);
             if (!response.ok) {
               throw new Error(`Failed to load screen template: ${screen}`);
