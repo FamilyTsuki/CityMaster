@@ -3,6 +3,14 @@
 Toutes les modifications notables apportées au projet CityMaster sont documentées dans ce fichier.
 Le format est basé sur [Keep a Changelog](https://keepachangelog.com/fr/1.0.0/) et ce projet adhère à [Semantic Versioning](https://semver.org/lang/fr/).
 
+## [2.28.2] - 2026-12-20
+
+### Corrigé
+- Le bouton Google n'est plus recréé à chaque redimensionnement de la fenêtre : seulement s'il déborde ou s'il peut gagner au moins 40 px.
+- L'emplacement du bouton Google a une hauteur fixe de 44 px, avec un cadre vide pendant le chargement : les éléments du formulaire ne bougent plus.
+
+---
+
 ## [2.28.1] - 2026-12-20
 
 ### Amélioré
