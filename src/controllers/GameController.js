@@ -1,4 +1,5 @@
 import { GameSession } from "../models/GameSession.js";
+import { loadMapLibs } from "../services/MapLibsService.js";
 import { OverpassService } from "../services/OverpassService.js";
 import {
   SpatialService,
@@ -126,6 +127,7 @@ export class GameController {
     seriesCount = null,
   ) {
     try {
+      await loadMapLibs();
       const mode = selectedMode || "target";
       const diff = difficulty || "hard";
       localStorage.setItem("citymaster_last_difficulty", diff);

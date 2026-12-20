@@ -92,6 +92,7 @@ const STATIC_ASSETS = [
   "/src/services/FlashMessageService.js",
   "/src/services/HapticService.js",
   "/src/services/I18nService.js",
+  "/src/services/MapLibsService.js",
   "/src/services/SeoService.js",
   "/src/services/NetworkService.js",
   "/src/services/OverpassService.js",

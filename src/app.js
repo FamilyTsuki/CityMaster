@@ -12,6 +12,7 @@ import { AudioService } from "./services/AudioService.js";
 import { ConfettiService } from "./services/ConfettiService.js";
 import { I18nService } from "./services/I18nService.js";
 import { applyRouteMeta } from "./services/SeoService.js";
+import { MAP_ROUTE_PATTERN, loadMapLibs, preloadMapLibsWhenIdle } from "./services/MapLibsService.js";
 import { AdminView } from "./views/AdminView.js";
 import { AdminController } from "./controllers/AdminController.js";
 import { RoomView } from "./views/RoomView.js";
@@ -193,8 +194,15 @@ class App {
       },
     });
 
-    this.#router.beforeEach((toPath) => {
+    this.#router.beforeEach(async (toPath) => {
       applyRouteMeta(toPath, I18nService.getInstance());
+      if (MAP_ROUTE_PATTERN.test(toPath)) {
+        try {
+          await loadMapLibs();
+        } catch (err) {
+          console.error("Map libraries failed to load:", err);
+        }
+      }
       document
         .querySelectorAll("#loading-screen .loader-brand, #loading-screen .loader-tagline")
         .forEach((el) => el.remove());
@@ -254,6 +262,7 @@ class App {
     });
 
     this.#router.init();
+    preloadMapLibsWhenIdle();
   }
 
   #showSetup() {
