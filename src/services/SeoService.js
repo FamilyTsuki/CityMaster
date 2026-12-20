@@ -4,6 +4,7 @@ import {
   buildUrl,
   getRouteMeta,
   matchSeoRoute,
+  normalizeLang,
 } from '../utils/seo.js';
 
 const setContent = (selector, value) => {
@@ -21,7 +22,11 @@ export function applyRouteMeta(pathname, i18n) {
   const route = matchSeoRoute(pathname);
   const { title, description } = getRouteMeta(route, (key) => i18n.t(key));
   if (!title || title.startsWith('meta.')) return;
-  const lang = i18n.currentLang || DEFAULT_LANG;
+  const urlLang =
+    typeof window !== 'undefined' && window.location
+      ? normalizeLang(new URLSearchParams(window.location.search).get('lang'))
+      : null;
+  const lang = urlLang || DEFAULT_LANG;
   const indexable = Boolean(route?.indexable);
   const canonicalPath = indexable ? route.path : pathname;
   const canonical = buildUrl(canonicalPath, lang);
