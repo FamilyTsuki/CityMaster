@@ -1,4 +1,4 @@
-const CACHE_NAME = 'citymaster-v118';
+const CACHE_NAME = 'citymaster-v120';
 const TILE_CACHE = 'citymaster-tiles-v1';
 const DATA_CACHE = 'citymaster-data-v1';
 const MAX_TILES = 4000;
@@ -92,6 +92,7 @@ const STATIC_ASSETS = [
   "/src/services/FlashMessageService.js",
   "/src/services/HapticService.js",
   "/src/services/I18nService.js",
+  "/src/services/MapLibsService.js",
   "/src/services/SeoService.js",
   "/src/services/NetworkService.js",
   "/src/services/OverpassService.js",

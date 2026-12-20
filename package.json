@@ -1,6 +1,6 @@
 {
   "name": "citymaster",
-  "version": "2.28.0",
+  "version": "2.28.2",
   "description": "Geographic serious game using OpenStreetMap and Turf.js",
   "type": "module",
   "main": "server.js",

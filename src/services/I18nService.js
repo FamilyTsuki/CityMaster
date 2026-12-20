@@ -25,7 +25,9 @@ export class I18nService {
     } catch (_) {
       saved = fromUrl;
     }
-    const browser = (
+    const userAgent = (typeof navigator !== "undefined" && navigator.userAgent) || "";
+    const isCrawler = /bot|crawl|spider|slurp|facebookexternalhit/i.test(userAgent);
+    const browser = !isCrawler && (
       (typeof navigator !== "undefined" && navigator.language) ||
       ""
     )

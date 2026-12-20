@@ -1,8 +1,6 @@
 export class SpatialService {
-  #turf;
-
-  constructor() {
-    this.#turf = window.turf;
+  get #turf() {
+    return typeof window !== "undefined" ? window.turf : undefined;
   }
 
   calculateBuffer(lineGeoJSON, radiusMeters = 20) {

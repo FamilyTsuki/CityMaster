@@ -29,13 +29,17 @@
     .startsWith("en")
     ? "en"
     : "fr";
-  const targetLang = savedLang || browserLang;
+  const urlLang = new URLSearchParams(window.location.search).get("lang");
+  const isCrawler = /bot|crawl|spider|slurp|facebookexternalhit/i.test(
+    navigator.userAgent || "",
+  );
+  const targetLang =
+    (urlLang === "fr" || urlLang === "en" ? urlLang : null) ||
+    savedLang ||
+    (isCrawler ? "fr" : browserLang);
   document.documentElement.lang = targetLang;
   document.documentElement.classList.add("i18n-loading");
 
-  if (targetLang === "en") {
-    document.title = "CityMaster - Master your city";
-  }
 })();
 
 document.addEventListener("DOMContentLoaded", () => {

@@ -690,3 +690,8 @@ body:has(#load-screen.active) .app-backdrop {
     width: auto;
   }
 }
+
+html.i18n-loading[lang="en"] #landing-screen[data-prerender-lang="fr"] .landing-content,
+html.i18n-loading[lang="fr"] #landing-screen[data-prerender-lang="en"] .landing-content {
+  visibility: hidden;
+}

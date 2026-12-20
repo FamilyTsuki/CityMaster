@@ -271,7 +271,7 @@ export class AuthView {
   #greyEarTwitchTimeoutId = null;
   #continuousAnimFrameId = null;
   #mouseIdleTimeoutId = null;
-  #themeObserver = null;
+  #resizeListenerAttached = false;
   #googleScriptPromise = null;
 
   #tailSideFactor = 1;
@@ -1736,23 +1736,34 @@ export class AuthView {
 
       await this.#loadGoogleScript();
 
-      const renderButton = () => {
+      let initialized = false;
+      let renderedWidth = 0;
+      const renderButton = ({ onlyIfResized = false } = {}) => {
         const targetBtn = document.getElementById("google-login-btn");
         if (!targetBtn) return false;
 
         if (window.google?.accounts?.id) {
-          window.google.accounts.id.initialize({
-            client_id: config.googleClientId,
-            callback: (res) => {
-              callback(res.credential);
-            },
-          });
-          targetBtn.replaceChildren();
-
           const containerWidth = targetBtn.parentElement
             ? Math.floor(targetBtn.parentElement.clientWidth)
             : 380;
           const btnWidth = Math.min(Math.max(containerWidth || 360, 200), 400);
+
+          if (onlyIfResized && renderedWidth) {
+            const overflows = btnWidth < renderedWidth;
+            const canGrow = renderedWidth < 400 && btnWidth - renderedWidth >= 40;
+            if (!overflows && !canGrow) return true;
+          }
+
+          if (!initialized) {
+            window.google.accounts.id.initialize({
+              client_id: config.googleClientId,
+              callback: (res) => {
+                callback(res.credential);
+              },
+            });
+            initialized = true;
+          }
+          renderedWidth = btnWidth;
 
           window.google.accounts.id.renderButton(targetBtn, {
             theme: "outline",
@@ -1767,25 +1778,14 @@ export class AuthView {
         return false;
       };
 
-      if (!this.#themeObserver) {
-        this.#themeObserver = new MutationObserver((mutations) => {
-          for (const m of mutations) {
-            if (m.attributeName === "data-theme") {
-              renderButton();
-            }
-          }
-        });
-        this.#themeObserver.observe(document.documentElement, {
-          attributes: true,
-          attributeFilter: ["data-theme"],
-        });
-
+      if (!this.#resizeListenerAttached) {
+        this.#resizeListenerAttached = true;
         let resizeTimer = null;
         window.addEventListener("resize", () => {
           clearTimeout(resizeTimer);
           resizeTimer = setTimeout(() => {
-            renderButton();
-          }, 150);
+            renderButton({ onlyIfResized: true });
+          }, 250);
         });
       }
 

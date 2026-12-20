@@ -3,6 +3,29 @@
 Toutes les modifications notables apportées au projet CityMaster sont documentées dans ce fichier.
 Le format est basé sur [Keep a Changelog](https://keepachangelog.com/fr/1.0.0/) et ce projet adhère à [Semantic Versioning](https://semver.org/lang/fr/).
 
+## [2.28.2] - 2026-12-20
+
+### Corrigé
+- Le bouton Google n'est plus recréé à chaque redimensionnement de la fenêtre : seulement s'il déborde ou s'il peut gagner au moins 40 px.
+- L'emplacement du bouton Google a une hauteur fixe de 44 px, avec un cadre vide pendant le chargement : les éléments du formulaire ne bougent plus.
+
+---
+
+## [2.28.1] - 2026-12-20
+
+### Amélioré
+- L'accueil est rendu par le serveur dans le HTML (texte traduit, écran visible sans attendre le JavaScript).
+- Leaflet et Turf ne sont plus chargés au démarrage : ils sont préchargés en arrière-plan après l'affichage, et attendus avant l'ouverture d'une carte (partie, éditeur, modération).
+
+### Corrigé
+- Les robots d'indexation recevaient la version anglaise de l'accueil (langue du navigateur) ; ils reçoivent désormais le français, sauf `?lang=en`.
+- La balise `canonical` suivait la langue choisie dans l'interface au lieu de l'adresse de la page.
+
+### Tests
+- Accueil pré-rendu (FR et EN), absence de Leaflet et Turf dans `index.html`.
+
+---
+
 ## [2.28.0] - 2026-12-19
 
 ### Ajouté
