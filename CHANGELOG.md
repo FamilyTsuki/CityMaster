@@ -3,6 +3,21 @@
 Toutes les modifications notables apportées au projet CityMaster sont documentées dans ce fichier.
 Le format est basé sur [Keep a Changelog](https://keepachangelog.com/fr/1.0.0/) et ce projet adhère à [Semantic Versioning](https://semver.org/lang/fr/).
 
+## [2.28.4] - 2026-12-20
+
+### Modifié
+- Nouveau style pour l'arbre à chat de la page de connexion.
+
+---
+
+## [2.28.3] - 2026-12-20
+
+### Corrigé
+- Connexion / inscription : la carte est centrée verticalement sur ordinateur au lieu d'être collée sous la barre de navigation.
+- Bouton Google en thème sombre : plus de cadre blanc ni d'ombre qui débordaient de la colonne du formulaire.
+
+---
+
 ## [2.28.2] - 2026-12-20
 
 ### Corrigé
